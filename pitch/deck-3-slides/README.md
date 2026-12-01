@@ -37,3 +37,10 @@ commit 85f3e94 (vanilla n=5, all add-ons n=3). Update it if the data changes.
 `team-gripper-pitch.pdf` is this version as a PDF: 3 pages, 16:9, exported on 2026-12-01 at 15:53 CET with the
 plots of commit 63aecb4. To make it again: open the HTML in Chrome, print, "Save as PDF" (the file has a print
 layout with one slide per page).
+
+## Latest version (2026-12-01, 16:13 CET): `team-gripper-pitch-unitelabs-style.{html,pdf,pptx}`
+
+These three files match each other: device line drawings on slides 1 and 2, and the two graphs on slide 3 redrawn
+as vector graphics from `pitch/data/issues.csv` and `pitch/data/cost.csv` (plain agent, safety review only, all
+add-ons; the "device notes only" runs are not shown). The `.pptx` holds one picture per slide plus the speaker
+notes. `team-gripper-pitch.pdf` and `team-gripper-pitch.html` are earlier versions.
