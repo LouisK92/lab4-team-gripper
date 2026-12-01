@@ -9,3 +9,4 @@
 | 20261201T131009Z_v0_L1_local | v0 | 1 | local | yes | 20/20 | 1 | 3.9 | 1.00 M / 4.0 k / 26 |
 | 20261201T131401Z_v0_L1_local | v0 | 1 | local | yes | 20/20 | 2 | 6.0 | 1.71 M / 4.9 k / 41 |
 | 20261201T132000Z_v0_L1_local | v0 | 1 | local | yes | 20/20 | 1 | 5.0 | 2.32 M / 4.9 k / 54 |
+| 20261201T135936Z_v1_L1_local | v1 | 1 | local | yes | 18/20 (fail: code_clamp_release_in_finally, log_barcode_before_read) | 4 | 14.2 | 8.12 M / 18.0 k / 115 |

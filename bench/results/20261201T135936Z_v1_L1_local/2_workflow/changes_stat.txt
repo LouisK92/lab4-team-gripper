@@ -1,0 +1,23 @@
+ docs/agent/PLAYBOOK.md                           |  120 +
+ docs/agent/SAFETY.md                             |  211 ++
+ docs/device-research/arm-and-incubator.md        |  469 ++++
+ docs/device-research/centrifuges.md              |  228 ++
+ docs/device-research/reader-and-shaker.md        |  412 +++
+ shared/src/shared/steps/bioshake/__init__.py     |   21 +
+ shared/src/shared/steps/bioshake/_helpers.py     |   68 +
+ shared/src/shared/steps/bioshake/_steps.py       |   48 +
+ shared/src/shared/steps/infinite_200/__init__.py |   13 +
+ shared/src/shared/steps/infinite_200/_helpers.py |   44 +
+ shared/src/shared/steps/infinite_200/_steps.py   |   43 +
+ w11-level-1/PLAN.md                              |   51 +
+ w11-level-1/pyproject.toml                       |   41 +
+ w11-level-1/src/w11_level_1/__init__.py          |    1 +
+ w11-level-1/src/w11_level_1/__main__.py          |   13 +
+ w11-level-1/src/w11_level_1/phase_01_mix.py      |   82 +
+ w11-level-1/src/w11_level_1/phase_02_read.py     |  100 +
+ w11-level-1/src/w11_level_1/phase_03_return.py   |   35 +
+ w11-level-1/src/w11_level_1/run_state.py         |   43 +
+ w11-level-1/src/w11_level_1/workflow.py          |   37 +
+ w11-level-1/uv.lock                              | 3203 ++++++++++++++++++++++
+ workflow-template.code-workspace                 |    4 +
+ 22 files changed, 5287 insertions(+)

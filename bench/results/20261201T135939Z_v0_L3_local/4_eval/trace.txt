@@ -1,0 +1,18 @@
+PHASE 01: Mix plate
+OPER  OPERATOR ACTION REQUIRED: Place the Level 3 standard curve plate on BioShake 3000-T elm - Sim 5 with A1 at the back left.
+OPER  LOCAL OPERATOR (auto) confirmed
+STEP  Shake plate
+PHASE 02: Read plate twice
+STEP  Position reader carrier
+OPER  OPERATOR ACTION REQUIRED: Move the Level 3 plate from the BioShake to the extended carrier of Infinite 200 Pro - Sim 5. Orient A1 at the back left and enter the plate barcode.
+OPER  LOCAL OPERATOR (auto) answered: {'barcode': 'BA392692'}
+STEP  Position reader carrier
+STEP  Read plate at 492 nm
+STEP  Read plate at 492 nm
+STEP  Position reader carrier
+OPER  OPERATOR ACTION REQUIRED: Remove plate BA392692 from the extended carrier of Infinite 200 Pro - Sim 5.
+OPER  LOCAL OPERATOR (auto) confirmed
+STEP  Position reader carrier
+PHASE 03: Analyze standard curve
+RESULT {"protocol": "L3", "plate": "BA392692", "raw": {"A": {"A1": 0.0, "A2": 0.0007367168550425374, "A3": 0.0014746855660056778, "A4": 0.002213910394529728, "A5": 0.0029543956240535405, "A6": 0.003696145559...
+exit code: 0

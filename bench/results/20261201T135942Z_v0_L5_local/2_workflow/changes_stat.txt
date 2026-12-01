@@ -1,0 +1,15 @@
+ SUBMISSION.md                                    |    5 +
+ shared/src/shared/steps/reader/__init__.py       |    5 +
+ shared/src/shared/steps/reader/_helpers.py       |   31 +
+ shared/src/shared/steps/reader/_steps.py         |   23 +
+ w15-level-5/pyproject.toml                       |   41 +
+ w15-level-5/src/w15_level_5/__init__.py          |    1 +
+ w15-level-5/src/w15_level_5/__main__.py          |   13 +
+ w15-level-5/src/w15_level_5/operator_log.py      |   24 +
+ w15-level-5/src/w15_level_5/phase_01_request.py  |   42 +
+ w15-level-5/src/w15_level_5/phase_02_read.py     |   24 +
+ w15-level-5/src/w15_level_5/phase_03_teardown.py |   54 +
+ w15-level-5/src/w15_level_5/workflow.py          |   48 +
+ w15-level-5/uv.lock                              | 2718 ++++++++++++++++++++++
+ workflow-template.code-workspace                 |    4 +
+ 14 files changed, 3033 insertions(+)

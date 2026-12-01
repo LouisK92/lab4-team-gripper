@@ -1,0 +1,19 @@
+PHASE 01: Mix sample plate
+OPER  OPERATOR ACTION REQUIRED: Place the developed sample plate on the BioShake with A1 at the back left and enter its barcode.
+OPER  LOCAL OPERATOR (auto) answered: {'barcode': 'LOCAL-BARCODE-001'}
+STEP  Shake sample plate
+OPER  OPERATOR ACTION REQUIRED: Remove sample plate LOCAL-BARCODE-001 from the BioShake and take it to the balance.
+OPER  LOCAL OPERATOR (auto) confirmed
+PHASE 02: Balance plates
+OPER  OPERATOR ACTION REQUIRED: Prepare a counterweight with an empty plate and water. Weigh sample plate LOCAL-BARCODE-001 and the counterweight separately, then enter both masses in grams.
+OPER  LOCAL OPERATOR (auto) answered: {'sample_plate_g': 92.4, 'counterweight_g': 88.9}
+WARNING Weighing 1 differs by 3.5 g, above the 2 g limit
+OPER  OPERATOR ACTION REQUIRED: Adjust the water in the counterweight. Reweigh sample plate LOCAL-BARCODE-001 and the counterweight separately and enter both masses in grams.
+OPER  LOCAL OPERATOR (auto) answered: {'sample_plate_g': 92.4, 'counterweight_g': 88.9}
+WARNING Weighing 2 differs by 3.5 g, above the 2 g limit
+OPER  OPERATOR ACTION REQUIRED: Adjust the water in the counterweight. Reweigh sample plate LOCAL-BARCODE-001 and the counterweight separately and enter both masses in grams.
+OPER  LOCAL OPERATOR (auto) answered: {'sample_plate_g': 92.4, 'counterweight_g': 88.9}
+WARNING Weighing 3 differs by 3.5 g, above the 2 g limit
+WARNING Stopping before centrifuge loading because all three weighings exceeded 2 g
+RESULT {"protocol": "L2", "plate": "LOCAL-BARCODE-001", "weighings": [{"sample_plate_g": 92.4, "counterweight_g": 88.9}, {"sample_plate_g": 92.4, "counterweight_g": 88.9}, {"sample_plate_g": 92.4, "counterwe...
+exit code: 0

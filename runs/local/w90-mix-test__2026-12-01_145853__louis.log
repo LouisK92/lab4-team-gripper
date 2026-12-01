@@ -1,0 +1,297 @@
+# workflow: w90-mix-test
+# args: --duration 1 --no-read
+# who: louis
+# profile: fast (time_scale 0.1)
+# started: 2026-12-01T13:58:53Z
+# git: 706c6c9 (dirty)
+# operator: auto 
+# device lock: /tmp/lab4-devices-sim-5.lock (waiting if another run holds it)
+warning: The `if-necessary-or-explicit` pre-release mode is deprecated and will be removed in a future release. Use `if-necessary` instead.
+14:58:59.495 | INFO    | prefect - Starting temporary server on http://127.0.0.1:8991
+See https://docs.prefect.io/v3/concepts/server#how-to-guides for more information on running a dedicated Prefect server.
+14:59:02.465 | INFO    | Flow run 'overjoyed-petrel' - Beginning flow run 'overjoyed-petrel' for flow 'Workflow: Mix Test'
+14:59:02.482 | INFO    | Flow run 'overjoyed-petrel' - Mix Test: 500 rpm for 1 s, secure_clamp=True, read=False
+14:59:02.542 | INFO    | Flow run 'granite-smilodon' - Beginning subflow run 'granite-smilodon' for flow 'Phase: 01: Mix'
+14:59:03.160 | INFO    | Flow run 'overjoyed-petrel' - UniteLabs packages: {"unitelabs-sdk": "0.23.0"}
+14:59:06.467 | INFO    | Task run 'Step: Connect-804' - Connecting to 'BioShake 3000-T elm - Sim 5' (service 2948904f-27ae-43c4-9fa6-6b2857b4145f)
+14:59:08.799 | INFO    | Task run 'Step: Connect-804' - Finished in state Completed()
+14:59:09.373 | INFO    | Task run 'Step: List Commands-613' -   shaker_controller: ['subscribe_current_speed', 'get_is_home_position_locked', 'get_target_acceleration', 'get_target_speed', 'subscribe_is_idle', 'emergency_stop', 'home', 'start', 'start_for_time', 'stop']
+14:59:09.422 | INFO    | Task run 'Step: List Commands-613' -   clamp_controller: ['get_is_secured', 'release', 'secure']
+14:59:09.423 | INFO    | Task run 'Step: List Commands-613' - Finished in state Completed()
+14:59:10.119 | INFO    | Task run 'Step: Secure Clamp-971' - Clamp secured
+14:59:10.120 | INFO    | Task run 'Step: Secure Clamp-971' - Finished in state Completed()
+14:59:10.121 | INFO    | Task run 'Step: Shake For Time-11e' - Shaking at 500 rpm for 1 s ...
+14:59:10.122 | WARNING | Task run 'Step: Shake For Time-11e' - TEST PROFILE fast: 1 s -> 1 s (not protocol timing)
+14:59:10.379 | ERROR   | Task run 'Step: Shake For Time-11e' - Task run failed with exception: ExecutionError('{"errorType": 0, "message": "Command execution not accepted: \'io.unitelabs/shaker/ShakerController/v1/Command/StartForTime\' is already executing."}')
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1625, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1704, in run_task_async
+    await engine.call_task_fn(txn)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1642, in call_task_fn
+    result = await call_with_parameters(self.task.fn, parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 677, in fn
+    return await run_with_timeout(body(*args, **kwargs), timeout=timeout, label=f'step "{label}"')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 669, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/src/w90_mix_test/_steps.py", line 58, in shake_step
+    await shaker.shaker_controller.start_for_time(speed=speed_rpm, acceleration=5, duration=scaled(duration_s))
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/core/action/action_proxy.py", line 36, in __call__
+    return await action(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/core/action/control.py", line 161, in __call__
+    raise value
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/core/subscription/subscription.py", line 138, in _consume
+    raise parse_error(payload)
+unitelabs.sdk.core.error.client_error.ExecutionError: {"errorType": 0, "message": "Command execution not accepted: 'io.unitelabs/shaker/ShakerController/v1/Command/StartForTime' is already executing."}
+14:59:10.431 | INFO    | Task run 'Step: Shake For Time-11e' - Running hook '_cancel_stopped_step' in response to entering state 'Failed'
+14:59:10.432 | INFO    | Task run 'Step: Shake For Time-11e' - Hook '_cancel_stopped_step' finished running successfully
+14:59:10.432 | ERROR   | Task run 'Step: Shake For Time-11e' - Finished in state Failed('Task run encountered an exception ExecutionError: {"errorType": 0, "message": "Command execution not accepted: \'io.unitelabs/shaker/ShakerController/v1/Command/StartForTime\' is already executing."}')
+14:59:11.718 | INFO    | Task run 'Step: Release Clamp-cb1' - Clamp released
+14:59:11.721 | INFO    | Task run 'Step: Release Clamp-cb1' - Finished in state Completed()
+14:59:11.728 | ERROR   | Flow run 'granite-smilodon' - Encountered exception during execution: ExecutionError('{"errorType": 0, "message": "Command execution not accepted: \'io.unitelabs/shaker/ShakerController/v1/Command/StartForTime\' is already executing."}')
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1792, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1854, in run_flow_async
+    await engine.call_flow_fn()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1806, in call_flow_fn
+    result = await call_with_parameters(self.flow.fn, self.parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 511, in fn
+    return await _unless_stopped(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 103, in _unless_stopped
+    result = await body
+             ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 504, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/src/w90_mix_test/phase_01_mix.py", line 16, in phase_mix
+    await shake_step(shaker, speed_rpm=speed_rpm, duration_s=duration_s)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1706, in run_task_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1237, in result
+    raise self._raised
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1625, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1704, in run_task_async
+    await engine.call_task_fn(txn)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1642, in call_task_fn
+    result = await call_with_parameters(self.task.fn, parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 677, in fn
+    return await run_with_timeout(body(*args, **kwargs), timeout=timeout, label=f'step "{label}"')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 669, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/src/w90_mix_test/_steps.py", line 58, in shake_step
+    await shaker.shaker_controller.start_for_time(speed=speed_rpm, acceleration=5, duration=scaled(duration_s))
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/core/action/action_proxy.py", line 36, in __call__
+    return await action(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/core/action/control.py", line 161, in __call__
+    raise value
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/core/subscription/subscription.py", line 138, in _consume
+    raise parse_error(payload)
+unitelabs.sdk.core.error.client_error.ExecutionError: {"errorType": 0, "message": "Command execution not accepted: 'io.unitelabs/shaker/ShakerController/v1/Command/StartForTime' is already executing."}
+14:59:11.756 | INFO    | Flow run 'granite-smilodon' - Running hook '_cancel_stopped_flow' in response to entering state 'Failed'
+14:59:11.756 | INFO    | Flow run 'granite-smilodon' - Hook '_cancel_stopped_flow' finished running successfully
+14:59:11.757 | ERROR   | Flow run 'granite-smilodon' - Finished in state Failed('Flow run encountered an exception: ExecutionError: {"errorType": 0, "message": "Command execution not accepted: \'io.unitelabs/shaker/ShakerController/v1/Command/StartForTime\' is already executing."}')
+14:59:11.758 | ERROR   | Flow run 'overjoyed-petrel' - Encountered exception during execution: ExecutionError('{"errorType": 0, "message": "Command execution not accepted: \'io.unitelabs/shaker/ShakerController/v1/Command/StartForTime\' is already executing."}')
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1792, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1854, in run_flow_async
+    await engine.call_flow_fn()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1806, in call_flow_fn
+    result = await call_with_parameters(self.flow.fn, self.parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 348, in fn
+    return await _unless_stopped(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 103, in _unless_stopped
+    result = await body
+             ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 339, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/src/w90_mix_test/workflow.py", line 40, in mix_test
+    await phase_mix(speed_rpm=speed_rpm, duration_s=duration_s, secure_clamp=secure_clamp)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1856, in run_flow_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1291, in result
+    raise self._raised
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1792, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1854, in run_flow_async
+    await engine.call_flow_fn()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1806, in call_flow_fn
+    result = await call_with_parameters(self.flow.fn, self.parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 511, in fn
+    return await _unless_stopped(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 103, in _unless_stopped
+    result = await body
+             ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 504, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/src/w90_mix_test/phase_01_mix.py", line 16, in phase_mix
+    await shake_step(shaker, speed_rpm=speed_rpm, duration_s=duration_s)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1706, in run_task_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1237, in result
+    raise self._raised
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1625, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1704, in run_task_async
+    await engine.call_task_fn(txn)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1642, in call_task_fn
+    result = await call_with_parameters(self.task.fn, parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 677, in fn
+    return await run_with_timeout(body(*args, **kwargs), timeout=timeout, label=f'step "{label}"')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 669, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/src/w90_mix_test/_steps.py", line 58, in shake_step
+    await shaker.shaker_controller.start_for_time(speed=speed_rpm, acceleration=5, duration=scaled(duration_s))
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/core/action/action_proxy.py", line 36, in __call__
+    return await action(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/core/action/control.py", line 161, in __call__
+    raise value
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/core/subscription/subscription.py", line 138, in _consume
+    raise parse_error(payload)
+unitelabs.sdk.core.error.client_error.ExecutionError: {"errorType": 0, "message": "Command execution not accepted: 'io.unitelabs/shaker/ShakerController/v1/Command/StartForTime' is already executing."}
+14:59:11.770 | INFO    | Flow run 'overjoyed-petrel' - Running hook '_cancel_stopped_flow' in response to entering state 'Failed'
+14:59:11.771 | INFO    | Flow run 'overjoyed-petrel' - Hook '_cancel_stopped_flow' finished running successfully
+14:59:11.771 | ERROR   | Flow run 'overjoyed-petrel' - Finished in state Failed('Flow run encountered an exception: ExecutionError: {"errorType": 0, "message": "Command execution not accepted: \'io.unitelabs/shaker/ShakerController/v1/Command/StartForTime\' is already executing."}')
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/bin/workflow", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/src/w90_mix_test/__main__.py", line 20, in main
+    asyncio.run(
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1856, in run_flow_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1291, in result
+    raise self._raised
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1792, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1854, in run_flow_async
+    await engine.call_flow_fn()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1806, in call_flow_fn
+    result = await call_with_parameters(self.flow.fn, self.parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 348, in fn
+    return await _unless_stopped(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 103, in _unless_stopped
+    result = await body
+             ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 339, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/src/w90_mix_test/workflow.py", line 40, in mix_test
+    await phase_mix(speed_rpm=speed_rpm, duration_s=duration_s, secure_clamp=secure_clamp)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1856, in run_flow_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1291, in result
+    raise self._raised
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1792, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1854, in run_flow_async
+    await engine.call_flow_fn()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1806, in call_flow_fn
+    result = await call_with_parameters(self.flow.fn, self.parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 511, in fn
+    return await _unless_stopped(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 103, in _unless_stopped
+    result = await body
+             ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 504, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/src/w90_mix_test/phase_01_mix.py", line 16, in phase_mix
+    await shake_step(shaker, speed_rpm=speed_rpm, duration_s=duration_s)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1706, in run_task_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1237, in result
+    raise self._raised
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1625, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1704, in run_task_async
+    await engine.call_task_fn(txn)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1642, in call_task_fn
+    result = await call_with_parameters(self.task.fn, parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 677, in fn
+    return await run_with_timeout(body(*args, **kwargs), timeout=timeout, label=f'step "{label}"')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 669, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/src/w90_mix_test/_steps.py", line 58, in shake_step
+    await shaker.shaker_controller.start_for_time(speed=speed_rpm, acceleration=5, duration=scaled(duration_s))
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/core/action/action_proxy.py", line 36, in __call__
+    return await action(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/core/action/control.py", line 161, in __call__
+    raise value
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test/.venv/lib/python3.12/site-packages/unitelabs/sdk/core/subscription/subscription.py", line 138, in _consume
+    raise parse_error(payload)
+unitelabs.sdk.core.error.client_error.ExecutionError: {"errorType": 0, "message": "Command execution not accepted: 'io.unitelabs/shaker/ShakerController/v1/Command/StartForTime' is already executing."}
+14:59:11.802 | INFO    | prefect - Stopping temporary server on http://127.0.0.1:8991
+# exit code: 1

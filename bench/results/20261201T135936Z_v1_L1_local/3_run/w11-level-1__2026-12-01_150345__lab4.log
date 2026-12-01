@@ -1,0 +1,179 @@
+# workflow: w11-level-1
+# args: 
+# who: lab4
+# profile: real (time_scale 1.0)
+# started: 2026-12-01T14:03:45Z
+# git: b23f872 (dirty)
+# operator: auto 
+# device lock: /tmp/lab4-devices-sim-5.lock (waiting if another run holds it)
+# waited 207 s for the devices
+warning: The `if-necessary-or-explicit` pre-release mode is deprecated and will be removed in a future release. Use `if-necessary` instead.
+15:07:15.215 | INFO    | prefect - Starting temporary server on http://127.0.0.1:8092
+See https://docs.prefect.io/v3/concepts/server#how-to-guides for more information on running a dedicated Prefect server.
+15:07:20.496 | WARNING | prefect.server - Unable to write to memo_store.toml at /Users/louis.kummerle/.prefect/memo_store.toml after block auto-registration: PermissionError(1, 'Operation not permitted').
+ Subsequent server start ups will perform block auto-registration, which may result in slower server startup.
+15:07:20.599 | INFO    | Flow run 'romantic-tuatara' - Beginning flow run 'romantic-tuatara' for flow 'Workflow: Level 1'
+15:07:20.624 | INFO    | Flow run 'romantic-tuatara' - Starting Level 1 run d93b9416-766b-40c7-8ece-db69a1d2da72
+15:07:20.684 | INFO    | Flow run 'stimulating-catfish' - Beginning subflow run 'stimulating-catfish' for flow 'Phase: 01: Mix'
+15:07:20.686 | INFO    | Flow run 'stimulating-catfish' - 2026-12-01T14:07:20.686016Z Leave shaker ECO mode
+15:07:20.696 | INFO    | Task run 'Step: Leave eco mode-32f' - Leave eco mode on BioShake 3000-T elm - Sim 5
+15:07:20.720 | INFO    | Flow run 'romantic-tuatara' - UniteLabs packages: {"unitelabs-sdk": "0.23.0"}
+15:07:28.392 | INFO    | Task run 'Step: Leave eco mode-32f' - Finished in state Completed()
+15:07:28.392 | INFO    | Flow run 'stimulating-catfish' - 2026-12-01T14:07:28.392820Z Verify shaker operating mode
+15:07:28.394 | INFO    | Task run 'Step: Read shaker state-148' - Read shaker state on BioShake 3000-T elm - Sim 5
+15:07:33.717 | INFO    | Task run 'Step: Read shaker state-148' - Finished in state Completed()
+15:07:33.718 | INFO    | Flow run 'stimulating-catfish' - Shaker state provider reported 'stop'
+15:07:33.723 | ERROR   | Flow run 'stimulating-catfish' - Encountered exception during execution: RuntimeError("Expected shaker operating mode 'run', got 'stop'")
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1792, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1854, in run_flow_async
+    await engine.call_flow_fn()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1806, in call_flow_fn
+    result = await call_with_parameters(self.flow.fn, self.parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 511, in fn
+    return await _unless_stopped(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 103, in _unless_stopped
+    result = await body
+             ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 504, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/src/w11_level_1/phase_01_mix.py", line 31, in phase_mix
+    raise RuntimeError(f"Expected shaker operating mode 'run', got {mode!r}")
+RuntimeError: Expected shaker operating mode 'run', got 'stop'
+15:07:33.729 | WARNING | Flow run 'stimulating-catfish' - Failed to write result: [Errno 1] Operation not permitted: '/Users/louis.kummerle/.prefect/storage/c98717b670f145abbc5305efccc38960' Execution will continue, but the result has not been written
+15:07:33.740 | INFO    | Flow run 'stimulating-catfish' - Running hook '_cancel_stopped_flow' in response to entering state 'Failed'
+15:07:33.741 | INFO    | Flow run 'stimulating-catfish' - Hook '_cancel_stopped_flow' finished running successfully
+15:07:33.741 | ERROR   | Flow run 'stimulating-catfish' - Finished in state Failed("Flow run encountered an exception: RuntimeError: Expected shaker operating mode 'run', got 'stop'")
+15:07:33.742 | ERROR   | Flow run 'romantic-tuatara' - Level 1 FAILED during Verify shaker operating mode: RuntimeError: Expected shaker operating mode 'run', got 'stop'
+15:07:33.742 | ERROR   | Flow run 'romantic-tuatara' - Plate (barcode pending): bench (protocol start). BioShake 3000-T elm - Sim 5: unverified, clamp unverified, heater untouched. Infinite 200 Pro - Sim 5: carrier unverified. Ended at 2026-12-01T14:07:33.742673Z. Keep hands clear of both devices. Check the plate and carrier position before issuing any motion.
+15:07:33.744 | ERROR   | Flow run 'romantic-tuatara' - Encountered exception during execution: RuntimeError("Expected shaker operating mode 'run', got 'stop'")
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1792, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1854, in run_flow_async
+    await engine.call_flow_fn()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1806, in call_flow_fn
+    result = await call_with_parameters(self.flow.fn, self.parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 348, in fn
+    return await _unless_stopped(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 103, in _unless_stopped
+    result = await body
+             ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 339, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/src/w11_level_1/workflow.py", line 24, in wash_check_flow
+    await phase_mix(state)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1856, in run_flow_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1291, in result
+    raise self._raised
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1792, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1854, in run_flow_async
+    await engine.call_flow_fn()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1806, in call_flow_fn
+    result = await call_with_parameters(self.flow.fn, self.parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 511, in fn
+    return await _unless_stopped(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 103, in _unless_stopped
+    result = await body
+             ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 504, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/src/w11_level_1/phase_01_mix.py", line 31, in phase_mix
+    raise RuntimeError(f"Expected shaker operating mode 'run', got {mode!r}")
+RuntimeError: Expected shaker operating mode 'run', got 'stop'
+15:07:33.747 | WARNING | Flow run 'romantic-tuatara' - Failed to write result: [Errno 1] Operation not permitted: '/Users/louis.kummerle/.prefect/storage/d9b605ae72a6454d826b5843025fb900' Execution will continue, but the result has not been written
+15:07:33.753 | INFO    | Flow run 'romantic-tuatara' - Running hook '_cancel_stopped_flow' in response to entering state 'Failed'
+15:07:33.753 | INFO    | Flow run 'romantic-tuatara' - Hook '_cancel_stopped_flow' finished running successfully
+15:07:33.754 | ERROR   | Flow run 'romantic-tuatara' - Finished in state Failed("Flow run encountered an exception: RuntimeError: Expected shaker operating mode 'run', got 'stop'")
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/bin/workflow", line 12, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/src/w11_level_1/__main__.py", line 9, in main
+    asyncio.run(wash_check_flow())
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1856, in run_flow_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1291, in result
+    raise self._raised
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1792, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1854, in run_flow_async
+    await engine.call_flow_fn()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1806, in call_flow_fn
+    result = await call_with_parameters(self.flow.fn, self.parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 348, in fn
+    return await _unless_stopped(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 103, in _unless_stopped
+    result = await body
+             ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 339, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/src/w11_level_1/workflow.py", line 24, in wash_check_flow
+    await phase_mix(state)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1856, in run_flow_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1291, in result
+    raise self._raised
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1792, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1854, in run_flow_async
+    await engine.call_flow_fn()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1806, in call_flow_fn
+    result = await call_with_parameters(self.flow.fn, self.parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 511, in fn
+    return await _unless_stopped(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 103, in _unless_stopped
+    result = await body
+             ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 504, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135936Z_v1_L1_local/_sandbox/w11-level-1/src/w11_level_1/phase_01_mix.py", line 31, in phase_mix
+    raise RuntimeError(f"Expected shaker operating mode 'run', got {mode!r}")
+RuntimeError: Expected shaker operating mode 'run', got 'stop'
+15:07:33.765 | INFO    | prefect - Stopping temporary server on http://127.0.0.1:8092
+# exit code: 1

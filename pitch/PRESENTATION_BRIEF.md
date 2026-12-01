@@ -58,6 +58,17 @@ Current candidates (to be replaced by the real v1 output):
   the form, default 1 h timeout).
 - D3 wrong: `"passed": not above_threshold` computed without checking that a plate was read (empty carrier = pass).
 
+Real v1 output (attempt `20261201T135936Z_v1_L1_local`, level 1):
+- D1 right: `except BaseException as error: log(error); await stop_shaker(); await home_shaker(); await release_clamp(); raise`
+  (log the original error, stop and home the shaker before the clamp opens, keep the original error).
+- D2 right: `await ask_operator(prompt, ReaderLoad, timeout=PAUSE_TIMEOUT, description=prompt)` and
+  `if not answer.confirmed: raise ValueError("Shaker loading and hands clear were not confirmed")`
+  (instructions on the form, 120 s timeout instead of 1 h, a "no" stops the run).
+- D3 right: `if any(not isfinite(v) or not 0 <= v <= 4 for v in values): raise ValueError("Reader returned an invalid absorbance")`
+  plus plate tracking that starts at `"UNKNOWN"` and only records a location after the operator confirms it.
+- The reviewer agent found 5 issues in v1's first draft; the author agent fixed 2 and rejected 3 with reasons
+  (one rejection was wrong: it thought extra RESULT keys were not allowed).
+
 Optional: one screenshot/recording of the agent at work and the platform run view: {{DEMO_MEDIA}}.
 
 ---
@@ -121,6 +132,7 @@ level,devices,vanilla_completed,all_addons_completed,notes
 ```
 
 Current vanilla data (level 1, n=3): 3.9 / 6.0 / 5.0 min; 26 / 41 / 54 model calls; 1.0 / 1.7 / 2.3 M input tokens.
+Current all add-ons (v1, level 1, n=1): 14.2 min; 115 model calls; 8.1 M input tokens; 4 local runs (incl. review + fix round).
 Levels 2, 3, 5 (vanilla): all completed locally in 7 to 8 min.
 
 ### Closing slide: vision (15 s)

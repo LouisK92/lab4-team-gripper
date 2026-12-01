@@ -1,0 +1,1 @@
+operator fields: barcode,initials,read_mode,lid_removed,plate_removed,spill,cleaned

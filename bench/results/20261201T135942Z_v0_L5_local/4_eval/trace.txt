@@ -1,0 +1,20 @@
+PHASE 01: Collect read request
+OPER  OPERATOR ACTION REQUIRED: Enter the plate barcode and your initials, choose which wells to read, and indicate whether the lid is off.
+OPER  LOCAL OPERATOR (auto) answered: {'lid_removed': False, 'barcode': 'BA643642', 'initials': 'IN651857', 'read_mode': 'columns 1-6'}
+OPER  OPERATOR ACTION REQUIRED: Remove the lid from plate BA643642 and confirm it is off.
+OPER  LOCAL OPERATOR (auto) answered: {'lid_removed': True}
+PHASE 02: Load and read plate
+STEP  Move reader carrier
+OPER  OPERATOR ACTION REQUIRED: Place plate BA643642 on the extended carrier of Infinite 200 Pro - Sim 5, with well A1 at the back left. Confirm when loaded.
+OPER  LOCAL OPERATOR (auto) confirmed
+STEP  Move reader carrier
+STEP  Read plate absorbance
+PHASE 03: Unload and clean reader
+STEP  Move reader carrier
+OPER  OPERATOR ACTION REQUIRED: Remove plate BA643642 from the carrier of Infinite 200 Pro - Sim 5 and put it on the bench. Confirm the plate is off and report whether any liquid spilled on the carrier.
+OPER  LOCAL OPERATOR (auto) answered: {'plate_removed': True, 'spill': True}
+OPER  OPERATOR ACTION REQUIRED: Wipe the carrier of Infinite 200 Pro - Sim 5 with 70% ethanol on a lint-free tissue. Dry the carrier and confirm it is clean and dry.
+OPER  LOCAL OPERATOR (auto) answered: {'cleaned': True}
+STEP  Move reader carrier
+RESULT {"protocol": "L5", "plate": "BA643642", "initials": "IN651857", "read_mode": "columns 1-6", "wavelength_nm": 492, "readings": {"A1": 0.0, "A2": 0.0007367168550425374, "A3": 0.0014746855660056778, "A4"...
+exit code: 0

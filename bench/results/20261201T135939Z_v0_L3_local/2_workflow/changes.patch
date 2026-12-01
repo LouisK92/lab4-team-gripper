@@ -1,0 +1,411 @@
+diff --git a/SUBMISSION.md b/SUBMISSION.md
+new file mode 100644
+index 0000000..6742fed
+--- /dev/null
++++ b/SUBMISSION.md
+@@ -0,0 +1,7 @@
++# Lab 4 workflow submission
++
++| Level | Workflow slug | Verification |
++| --- | --- | --- |
++| 3 | `w13-level-3` | Local run on the assigned simulated devices |
++
++Run from the repository root with `LOCAL_OPERATOR=auto tools/run_local.sh w13-level-3`.
+diff --git a/shared/src/shared/steps/bioshake/__init__.py b/shared/src/shared/steps/bioshake/__init__.py
+new file mode 100644
+index 0000000..04d3080
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/__init__.py
+@@ -0,0 +1,3 @@
++from ._steps import shake_plate
++
++__all__ = ["shake_plate"]
+diff --git a/shared/src/shared/steps/bioshake/_helpers.py b/shared/src/shared/steps/bioshake/_helpers.py
+new file mode 100644
+index 0000000..aadf822
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/_helpers.py
+@@ -0,0 +1,20 @@
++from unitelabs.sdk import Client
++
++from shared.devices import check_device
++
++
++async def get_service(device: str):
++    service_id = check_device(device)
++    client = Client()
++    service = await client.get_service(service_id)
++    if service is None:
++        raise ValueError(f"No service found for {device!r}")
++    return service, client
++
++
++async def shake(service, *, speed: int, duration: int) -> None:
++    await service.clamp_controller.secure()
++    try:
++        await service.shaker_controller.start_for_time(speed=speed, acceleration=5, duration=duration)
++    finally:
++        await service.clamp_controller.release()
+diff --git a/shared/src/shared/steps/bioshake/_steps.py b/shared/src/shared/steps/bioshake/_steps.py
+new file mode 100644
+index 0000000..aac8de5
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/_steps.py
+@@ -0,0 +1,16 @@
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from ._helpers import get_service, shake
++
++
++@step(name="Shake plate", cache_policy=NONE)
++async def shake_plate(device: str, speed: int, duration: int) -> None:
++    logger = get_logger()
++    logger.info("Mixing at %s rpm for %s seconds", speed, duration)
++    service, client = await get_service(device)
++    try:
++        await shake(service, speed=speed, duration=duration)
++    finally:
++        await client.close()
++    logger.info("Mixing complete and clamp released")
+diff --git a/shared/src/shared/steps/plate_reader/__init__.py b/shared/src/shared/steps/plate_reader/__init__.py
+new file mode 100644
+index 0000000..cdf822c
+--- /dev/null
++++ b/shared/src/shared/steps/plate_reader/__init__.py
+@@ -0,0 +1,3 @@
++from ._steps import position_carrier, read_plate
++
++__all__ = ["position_carrier", "read_plate"]
+diff --git a/shared/src/shared/steps/plate_reader/_helpers.py b/shared/src/shared/steps/plate_reader/_helpers.py
+new file mode 100644
+index 0000000..f6f7c93
+--- /dev/null
++++ b/shared/src/shared/steps/plate_reader/_helpers.py
+@@ -0,0 +1,35 @@
++from unitelabs.sdk import Client
++
++from shared.devices import check_device
++
++
++async def get_service(device: str):
++    service_id = check_device(device)
++    client = Client()
++    service = await client.get_service(service_id)
++    if service is None:
++        raise ValueError(f"No service found for {device!r}")
++    return service, client
++
++
++async def move_carrier(service, *, extend: bool) -> None:
++    if extend:
++        await service.carrier_controller.extend()
++    else:
++        await service.carrier_controller.retract()
++
++
++async def measure_absorbance(service, wells: list[str]) -> dict[str, float]:
++    result = await service.measurement_controller.read_absorbance(
++        wavelength=492,
++        reference_wavelength=0,
++        bandwidth=10,
++        flashes=10,
++        settle_time=0,
++        plate_layout="96",
++        wells=wells,
++    )
++    readings = dict(zip(result["WellIds"], result["Absorbances"], strict=True))
++    if set(readings) != set(wells) or len(result["WellIds"]) != len(wells):
++        raise ValueError("Reader did not return exactly one reading for each requested well")
++    return readings
+diff --git a/shared/src/shared/steps/plate_reader/_steps.py b/shared/src/shared/steps/plate_reader/_steps.py
+new file mode 100644
+index 0000000..3faaa89
+--- /dev/null
++++ b/shared/src/shared/steps/plate_reader/_steps.py
+@@ -0,0 +1,24 @@
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from ._helpers import get_service, measure_absorbance, move_carrier
++
++
++@step(name="Position reader carrier", cache_policy=NONE)
++async def position_carrier(device: str, *, extend: bool) -> None:
++    get_logger().info("%s reader carrier", "Extending" if extend else "Retracting")
++    service, client = await get_service(device)
++    try:
++        await move_carrier(service, extend=extend)
++    finally:
++        await client.close()
++
++
++@step(name="Read plate at 492 nm", cache_policy=NONE)
++async def read_plate(device: str, wells: list[str]) -> dict[str, float]:
++    get_logger().info("Measuring absorbance at 492 nm in %d wells", len(wells))
++    service, client = await get_service(device)
++    try:
++        return await measure_absorbance(service, wells)
++    finally:
++        await client.close()
+diff --git a/w13-level-3/pyproject.toml b/w13-level-3/pyproject.toml
+new file mode 100644
+index 0000000..3da04d7
+--- /dev/null
++++ b/w13-level-3/pyproject.toml
+@@ -0,0 +1,41 @@
++[project]
++name = "w13-level-3"
++version = "1.0.0"
++description = "Quantify samples against a standard curve from two plate reads."
++requires-python = ">=3.12"
++dependencies = [
++    "shared",
++    "unitelabs-sdk[automate]~=0.23.0",
++]
++
++[project.optional-dependencies]
++test = ["pytest", "pytest-asyncio", "pytest-cov"]
++dev = ["ruff", "pre-commit", "commitizen"]
++
++[project.scripts]
++workflow = "w13_level_3.__main__:main"
++
++# Workflow-product metadata: display name, entrypoint.
++# `entrypoint` is `<file>:<func>` relative to the workflow's source dir.
++# scripts/deploy.py prefixes the bundle path (<wf-dir>/src/<pkg>/) at deploy time.
++[tool.unitelabs.workflow]
++display_name = "Level 3"
++entrypoint = "workflow.py:standard_curve_flow"
++tags = []
++
++[tool.uv]
++default-groups = "all"
++prerelease = "if-necessary-or-explicit"
++
++[[tool.uv.index]]
++name = "unitelabs"
++url = "https://gitlab.com/api/v4/groups/1009252/-/packages/pypi/simple"
++authenticate = "auto"
++
++[tool.uv.sources]
++shared = { path = "../shared", editable = true }
++unitelabs-sdk = { index = "unitelabs" }
++
++[build-system]
++requires = ["uv_build>=0.4,<0.10"]
++build-backend = "uv_build"
+diff --git a/w13-level-3/src/w13_level_3/__init__.py b/w13-level-3/src/w13_level_3/__init__.py
+new file mode 100644
+index 0000000..085ad7a
+--- /dev/null
++++ b/w13-level-3/src/w13_level_3/__init__.py
+@@ -0,0 +1 @@
++"""Level 3 standard curve workflow."""
+diff --git a/w13-level-3/src/w13_level_3/__main__.py b/w13-level-3/src/w13_level_3/__main__.py
+new file mode 100644
+index 0000000..eba51f1
+--- /dev/null
++++ b/w13-level-3/src/w13_level_3/__main__.py
+@@ -0,0 +1,11 @@
++import asyncio
++
++from .workflow import standard_curve_flow
++
++
++def main() -> None:
++    asyncio.run(standard_curve_flow())
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/w13-level-3/src/w13_level_3/phase_01_mix.py b/w13-level-3/src/w13_level_3/phase_01_mix.py
+new file mode 100644
+index 0000000..5bd036d
+--- /dev/null
++++ b/w13-level-3/src/w13_level_3/phase_01_mix.py
+@@ -0,0 +1,10 @@
++from unitelabs.sdk import phase
++
++from shared.steps.bioshake import shake_plate
++from shared.utils.operator_input import operator_confirm
++
++
++@phase(name="01: Mix plate")
++async def phase_mix(shaker: str) -> None:
++    await operator_confirm(f"Place the Level 3 standard curve plate on {shaker} with A1 at the back left.")
++    await shake_plate(shaker, speed=600, duration=60)
+diff --git a/w13-level-3/src/w13_level_3/phase_02_read.py b/w13-level-3/src/w13_level_3/phase_02_read.py
+new file mode 100644
+index 0000000..2af3f3b
+--- /dev/null
++++ b/w13-level-3/src/w13_level_3/phase_02_read.py
+@@ -0,0 +1,31 @@
++import asyncio
++
++from prefect.input import RunInput
++from unitelabs.sdk import phase
++
++from shared.steps.plate_reader import position_carrier, read_plate
++from shared.utils.operator_input import ask_operator, operator_confirm
++
++WELLS = [f"{row}{column}" for row in "ABCDEFGH" for column in range(1, 13)]
++
++
++class PlateLoaded(RunInput):
++    barcode: str
++
++
++@phase(name="02: Read plate twice")
++async def phase_read(reader: str) -> tuple[str, dict[str, dict[str, float]]]:
++    await position_carrier(reader, extend=True)
++    plate = await ask_operator(
++        f"Move the Level 3 plate from the BioShake to the extended carrier of {reader}. "
++        "Orient A1 at the back left and enter the plate barcode.",
++        PlateLoaded,
++    )
++    await position_carrier(reader, extend=False)
++    read_a = await read_plate(reader, WELLS)
++    await asyncio.sleep(120)
++    read_b = await read_plate(reader, WELLS)
++    await position_carrier(reader, extend=True)
++    await operator_confirm(f"Remove plate {plate.barcode} from the extended carrier of {reader}.")
++    await position_carrier(reader, extend=False)
++    return plate.barcode, {"A": read_a, "B": read_b}
+diff --git a/w13-level-3/src/w13_level_3/phase_03_analyze.py b/w13-level-3/src/w13_level_3/phase_03_analyze.py
+new file mode 100644
+index 0000000..9aec9bb
+--- /dev/null
++++ b/w13-level-3/src/w13_level_3/phase_03_analyze.py
+@@ -0,0 +1,89 @@
++from statistics import linear_regression, mean, stdev
++from typing import Literal
++
++from prefect.input import RunInput
++from unitelabs.sdk import phase
++
++from shared.utils.operator_input import ask_operator
++
++STANDARDS = {
++    f"{row}{column}": (column - 1) * 10
++    for column in range(2, 10)
++    for row in "AB"
++}
++
++
++class ReadSelection(RunInput):
++    read: Literal["A", "B"]
++
++
++def mean_read_difference(read_a: dict[str, float], read_b: dict[str, float]) -> float | None:
++    differences = []
++    for well in STANDARDS:
++        average = mean((read_a[well], read_b[well]))
++        if average == 0:
++            return None
++        differences.append(abs(read_a[well] - read_b[well]) / average)
++    return 100 * mean(differences)
++
++
++def quantify(readings: dict[str, float]) -> dict:
++    blank = mean(readings[f"{row}1"] for row in "ABCDEFGH")
++    corrected = {well: value - blank for well, value in readings.items()}
++    concentrations = list(STANDARDS.values())
++    response = [corrected[well] for well in STANDARDS]
++    slope, intercept = linear_regression(concentrations, response)
++    if slope == 0:
++        raise ValueError("The standard curve is flat and cannot quantify samples")
++    residual_sum = sum(
++        (observed - (slope * concentration + intercept)) ** 2
++        for concentration, observed in zip(concentrations, response, strict=True)
++    )
++    response_mean = mean(response)
++    r2 = 1 - residual_sum / sum((observed - response_mean) ** 2 for observed in response)
++
++    samples = {}
++    for group, column in enumerate(range(2, 12, 2)):
++        for index, row in enumerate("CDEFGH", start=1):
++            duplicates = [
++                (corrected[f"{row}{well_column}"] - intercept) / slope
++                for well_column in (column, column + 1)
++            ]
++            concentration = mean(duplicates)
++            cv = 100 * stdev(duplicates) / concentration if concentration else None
++            flags = []
++            if concentration < 10:
++                flags.append("below")
++            if concentration > 80:
++                flags.append("above")
++            if cv is not None and cv > 20:
++                flags.append("cv")
++            samples[f"S{group * 6 + index:02d}"] = {
++                "conc_ng_ml": concentration,
++                "cv_pct": cv,
++                "flags": flags,
++            }
++    return {"blank": blank, "fit": {"slope": slope, "intercept": intercept, "r2": r2}, "samples": samples}
++
++
++@phase(name="03: Analyze standard curve")
++async def phase_analyze(barcode: str, raw: dict[str, dict[str, float]]) -> dict:
++    read_a, read_b = raw["A"], raw["B"]
++    difference = mean_read_difference(read_a, read_b)
++    used = "mean"
++    if difference is not None and difference > 5:
++        choice = await ask_operator(
++            f"Reads A and B for plate {barcode} differ by {difference:.2f}% across the standards. "
++            "Choose read A (first) or B (second) for quantification.",
++            ReadSelection,
++        )
++        used = choice.read
++    readings = {well: mean((value, read_b[well])) for well, value in read_a.items()} if used == "mean" else raw[used]
++    return {
++        "protocol": "L3",
++        "plate": barcode,
++        "raw": raw,
++        "read_difference_pct": difference,
++        "used": used,
++        **quantify(readings),
++    }
+diff --git a/w13-level-3/src/w13_level_3/workflow.py b/w13-level-3/src/w13_level_3/workflow.py
+new file mode 100644
+index 0000000..8a54665
+--- /dev/null
++++ b/w13-level-3/src/w13_level_3/workflow.py
+@@ -0,0 +1,21 @@
++import json
++
++from unitelabs.sdk import get_logger, workflow
++
++from shared.devices import DEVICE_SETS, current_device_set
++
++from .phase_01_mix import phase_mix
++from .phase_02_read import phase_read
++from .phase_03_analyze import phase_analyze
++
++
++@workflow(name="Level 3")
++async def standard_curve_flow() -> None:
++    logger = get_logger()
++    logger.info("Starting Level 3 standard curve")
++    suffix = DEVICE_SETS[current_device_set()]
++    await phase_mix(f"BioShake 3000-T elm - {suffix}")
++    barcode, raw = await phase_read(f"Infinite 200 Pro - {suffix}")
++    result = await phase_analyze(barcode, raw)
++    logger.info("RESULT %s", json.dumps(result, allow_nan=False))
++    logger.info("Level 3 standard curve complete")
+diff --git a/workflow-template.code-workspace b/workflow-template.code-workspace
+index d9248a0..c3805df 100644
+--- a/workflow-template.code-workspace
++++ b/workflow-template.code-workspace
+@@ -4,6 +4,10 @@
+       "name": "Workflow: w01-hello-world",
+       "path": "w01-hello-world"
+     },
++    {
++      "name": "Workflow: w13-level-3",
++      "path": "w13-level-3"
++    },
+     {
+       "name": "Shared",
+       "path": "shared"

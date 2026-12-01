@@ -1,0 +1,10 @@
+{
+  "completed": true,
+  "local_runs": 4,
+  "minutes": 14.2,
+  "input_tokens": 8121964,
+  "output_tokens": 17956,
+  "requests": 115,
+  "checks": "18/20 (fail: code_clamp_release_in_finally, log_barcode_before_read)",
+  "invalid": null
+}

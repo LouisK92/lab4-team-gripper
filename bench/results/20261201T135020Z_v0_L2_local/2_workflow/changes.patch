@@ -1,0 +1,524 @@
+diff --git a/SUBMISSION.md b/SUBMISSION.md
+new file mode 100644
+index 0000000..31ef719
+--- /dev/null
++++ b/SUBMISSION.md
+@@ -0,0 +1,14 @@
++# Lab 4 submission
++
++| Level | Workflow slug | Verification |
++|---|---|---|
++| 2 | `w12-level-2` | Local imbalance stop case completed and logged `RESULT` |
++
++The local run uses scripted operator weights of 92.4 g for the sample plate and 88.9 g for the counterweight.
++
++```sh
++LOCAL_OPERATOR=auto LOCAL_OPERATOR_ANSWERS='{"sample_plate_g":92.4,"counterweight_g":88.9}' \
++  tools/run_local.sh w12-level-2
++```
++
++The balanced local run stopped before centrifuge loading. The assigned Hettich service returned HTTP 404 (Service not found).
+diff --git a/shared/src/shared/steps/bioshake/__init__.py b/shared/src/shared/steps/bioshake/__init__.py
+new file mode 100644
+index 0000000..04d3080
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/__init__.py
+@@ -0,0 +1,3 @@
++from ._steps import shake_plate
++
++__all__ = ["shake_plate"]
+diff --git a/shared/src/shared/steps/bioshake/_helpers.py b/shared/src/shared/steps/bioshake/_helpers.py
+new file mode 100644
+index 0000000..e108e56
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/_helpers.py
+@@ -0,0 +1,8 @@
++from unitelabs.sdk import Client
++
++from shared.devices import DEVICE_SETS, check_device, current_device_set
++
++
++async def get_shaker():
++    device = f"BioShake 3000-T elm - {DEVICE_SETS[current_device_set()]}"
++    return await Client().get_service(check_device(device))
+diff --git a/shared/src/shared/steps/bioshake/_steps.py b/shared/src/shared/steps/bioshake/_steps.py
+new file mode 100644
+index 0000000..361ca06
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/_steps.py
+@@ -0,0 +1,17 @@
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from ._helpers import get_shaker
++
++
++@step(name="Shake sample plate", cache_policy=NONE)
++async def shake_plate() -> None:
++    shaker = await get_shaker()
++    get_logger().info("Mixing at 800 rpm for 120 seconds")
++    await shaker.configuration_service.leave_eco_mode()
++    await shaker.clamp_controller.secure()
++    try:
++        await shaker.shaker_controller.start_for_time(speed=800, acceleration=5, duration=120)
++    finally:
++        await shaker.clamp_controller.release()
++    get_logger().info("Mix complete and clamp released")
+diff --git a/shared/src/shared/steps/hettich/__init__.py b/shared/src/shared/steps/hettich/__init__.py
+new file mode 100644
+index 0000000..038d53c
+--- /dev/null
++++ b/shared/src/shared/steps/hettich/__init__.py
+@@ -0,0 +1,19 @@
++from ._steps import (
++    acknowledge_max_cycles,
++    close_door,
++    configure_spin,
++    open_door,
++    position_rotor,
++    spin_to_standstill,
++    stop_spin,
++)
++
++__all__ = [
++    "acknowledge_max_cycles",
++    "close_door",
++    "configure_spin",
++    "open_door",
++    "position_rotor",
++    "spin_to_standstill",
++    "stop_spin",
++]
+diff --git a/shared/src/shared/steps/hettich/_helpers.py b/shared/src/shared/steps/hettich/_helpers.py
+new file mode 100644
+index 0000000..2f56f2b
+--- /dev/null
++++ b/shared/src/shared/steps/hettich/_helpers.py
+@@ -0,0 +1,8 @@
++from unitelabs.sdk import Client
++
++from shared.devices import DEVICE_SETS, check_device, current_device_set
++
++
++async def get_centrifuge():
++    device = f"SBS 300 Robotic - {DEVICE_SETS[current_device_set()]}"
++    return await Client().get_service(check_device(device))
+diff --git a/shared/src/shared/steps/hettich/_steps.py b/shared/src/shared/steps/hettich/_steps.py
+new file mode 100644
+index 0000000..918897e
+--- /dev/null
++++ b/shared/src/shared/steps/hettich/_steps.py
+@@ -0,0 +1,61 @@
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from ._helpers import get_centrifuge
++
++
++@step(name="Position centrifuge rotor", cache_policy=NONE)
++async def position_rotor(position: int) -> None:
++    centrifuge = await get_centrifuge()
++    await centrifuge.rotor_movement_controller.move_to(position=position, fast=True)
++
++
++@step(name="Open centrifuge door", cache_policy=NONE)
++async def open_door() -> None:
++    centrifuge = await get_centrifuge()
++    await centrifuge.door_controller.open()
++
++
++@step(name="Close centrifuge door", cache_policy=NONE)
++async def close_door() -> None:
++    centrifuge = await get_centrifuge()
++    await centrifuge.door_controller.close()
++
++
++@step(name="Configure centrifuge spin", cache_policy=NONE)
++async def configure_spin(
++    rcf: int, runtime_s: int, ramp: int, brake: int, time_at_speed: bool, brake_cutoff_speed: int
++) -> None:
++    centrifuge = await get_centrifuge()
++    config = await centrifuge.centrifuge_controller.get_config()
++    get_logger().info("Setting centrifuge to %s × g for %s seconds", rcf, runtime_s)
++    await centrifuge.centrifuge_controller.update(
++        rcf_mode=True,
++        target_rcf=rcf,
++        target_speed=2930,
++        radius=config["Radius"],
++        runtime=runtime_s,
++        ramp=ramp,
++        brake=brake,
++        time_at_speed=time_at_speed,
++        brake_cutoff_speed=brake_cutoff_speed,
++    )
++
++
++@step(name="Spin until standstill", cache_policy=NONE)
++async def spin_to_standstill() -> None:
++    centrifuge = await get_centrifuge()
++    await centrifuge.centrifuge_controller.start()
++    get_logger().info("Rotor is at standstill")
++
++
++@step(name="Stop centrifuge", cache_policy=NONE)
++async def stop_spin() -> None:
++    centrifuge = await get_centrifuge()
++    await centrifuge.centrifuge_controller.stop()
++
++
++@step(name="Acknowledge centrifuge maintenance counter", cache_policy=NONE)
++async def acknowledge_max_cycles() -> None:
++    centrifuge = await get_centrifuge()
++    await centrifuge.error_controller.acknowledge_max_cycles()
+diff --git a/shared/src/shared/steps/infinite/__init__.py b/shared/src/shared/steps/infinite/__init__.py
+new file mode 100644
+index 0000000..5d70999
+--- /dev/null
++++ b/shared/src/shared/steps/infinite/__init__.py
+@@ -0,0 +1,3 @@
++from ._steps import extend_carrier, read_absorbance, retract_carrier
++
++__all__ = ["extend_carrier", "read_absorbance", "retract_carrier"]
+diff --git a/shared/src/shared/steps/infinite/_helpers.py b/shared/src/shared/steps/infinite/_helpers.py
+new file mode 100644
+index 0000000..6da1cee
+--- /dev/null
++++ b/shared/src/shared/steps/infinite/_helpers.py
+@@ -0,0 +1,8 @@
++from unitelabs.sdk import Client
++
++from shared.devices import DEVICE_SETS, check_device, current_device_set
++
++
++async def get_reader():
++    device = f"Infinite 200 Pro - {DEVICE_SETS[current_device_set()]}"
++    return await Client().get_service(check_device(device))
+diff --git a/shared/src/shared/steps/infinite/_steps.py b/shared/src/shared/steps/infinite/_steps.py
+new file mode 100644
+index 0000000..087fca7
+--- /dev/null
++++ b/shared/src/shared/steps/infinite/_steps.py
+@@ -0,0 +1,36 @@
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from ._helpers import get_reader
++
++
++@step(name="Extend reader carrier", cache_policy=NONE)
++async def extend_carrier() -> None:
++    reader = await get_reader()
++    await reader.carrier_controller.extend()
++
++
++@step(name="Retract reader carrier", cache_policy=NONE)
++async def retract_carrier() -> None:
++    reader = await get_reader()
++    await reader.carrier_controller.retract()
++
++
++@step(name="Read full plate absorbance", cache_policy=NONE)
++async def read_absorbance(wavelength_nm: int) -> dict[str, float]:
++    reader = await get_reader()
++    wells = [f"{row}{column}" for row in "ABCDEFGH" for column in range(1, 13)]
++    get_logger().info("Reading 96 wells at %s nm", wavelength_nm)
++    result = await reader.measurement_controller.read_absorbance(
++        wavelength=wavelength_nm,
++        reference_wavelength=0,
++        bandwidth=10,
++        flashes=10,
++        settle_time=0,
++        plate_layout="96",
++        wells=wells,
++    )
++    readings = dict(zip(result["WellIds"], result["Absorbances"], strict=True))
++    if readings.keys() != set(wells):
++        raise ValueError("The reader did not return all 96 expected wells")
++    return readings
+diff --git a/w12-level-2/pyproject.toml b/w12-level-2/pyproject.toml
+new file mode 100644
+index 0000000..b4c7f3a
+--- /dev/null
++++ b/w12-level-2/pyproject.toml
+@@ -0,0 +1,41 @@
++[project]
++name = "w12-level-2"
++version = "0.1.0"
++description = "Mix, spin down, and read a stopped ELISA plate."
++requires-python = ">=3.12"
++dependencies = [
++    "shared",
++    "unitelabs-sdk[automate]~=0.23.0",
++]
++
++[project.optional-dependencies]
++test = ["pytest", "pytest-asyncio", "pytest-cov"]
++dev = ["ruff", "pre-commit", "commitizen"]
++
++[project.scripts]
++workflow = "w12_level_2.__main__:main"
++
++# Workflow-product metadata: display name, entrypoint.
++# `entrypoint` is `<file>:<func>` relative to the workflow's source dir.
++# scripts/deploy.py prefixes the bundle path (<wf-dir>/src/<pkg>/) at deploy time.
++[tool.unitelabs.workflow]
++display_name = "Level 2"
++entrypoint = "workflow.py:spin_down_flow"
++tags = []
++
++[tool.uv]
++default-groups = "all"
++prerelease = "if-necessary-or-explicit"
++
++[[tool.uv.index]]
++name = "unitelabs"
++url = "https://gitlab.com/api/v4/groups/1009252/-/packages/pypi/simple"
++authenticate = "auto"
++
++[tool.uv.sources]
++shared = { path = "../shared", editable = true }
++unitelabs-sdk = { index = "unitelabs" }
++
++[build-system]
++requires = ["uv_build>=0.4,<0.10"]
++build-backend = "uv_build"
+diff --git a/w12-level-2/src/w12_level_2/__init__.py b/w12-level-2/src/w12_level_2/__init__.py
+new file mode 100644
+index 0000000..1731128
+--- /dev/null
++++ b/w12-level-2/src/w12_level_2/__init__.py
+@@ -0,0 +1 @@
++"""Level 2 plate spin-down workflow."""
+diff --git a/w12-level-2/src/w12_level_2/__main__.py b/w12-level-2/src/w12_level_2/__main__.py
+new file mode 100644
+index 0000000..dcbc73e
+--- /dev/null
++++ b/w12-level-2/src/w12_level_2/__main__.py
+@@ -0,0 +1,11 @@
++import asyncio
++
++from .workflow import spin_down_flow
++
++
++def main() -> None:
++    asyncio.run(spin_down_flow())
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/w12-level-2/src/w12_level_2/phase_01_mix.py b/w12-level-2/src/w12_level_2/phase_01_mix.py
+new file mode 100644
+index 0000000..5d2ad76
+--- /dev/null
++++ b/w12-level-2/src/w12_level_2/phase_01_mix.py
+@@ -0,0 +1,20 @@
++from prefect.input import RunInput
++from unitelabs.sdk import phase
++
++from shared.steps.bioshake import shake_plate
++from shared.utils.operator_input import ask_operator, operator_confirm
++
++
++class SamplePlate(RunInput):
++    barcode: str
++
++
++@phase(name="01: Mix sample plate")
++async def phase_mix() -> str:
++    plate = await ask_operator(
++        "Place the developed sample plate on the BioShake with A1 at the back left and enter its barcode.",
++        SamplePlate,
++    )
++    await shake_plate()
++    await operator_confirm(f"Remove sample plate {plate.barcode} from the BioShake and take it to the balance.")
++    return plate.barcode
+diff --git a/w12-level-2/src/w12_level_2/phase_02_weigh.py b/w12-level-2/src/w12_level_2/phase_02_weigh.py
+new file mode 100644
+index 0000000..7c0a841
+--- /dev/null
++++ b/w12-level-2/src/w12_level_2/phase_02_weigh.py
+@@ -0,0 +1,34 @@
++from decimal import Decimal
++
++from prefect.input import RunInput
++from unitelabs.sdk import get_logger, phase
++
++from shared.utils.operator_input import ask_operator
++
++
++class PlateWeights(RunInput):
++    sample_plate_g: float
++    counterweight_g: float
++
++
++@phase(name="02: Balance plates")
++async def phase_weigh(barcode: str) -> tuple[list[dict[str, float]], bool]:
++    logger = get_logger()
++    weighings = []
++    prompt = (
++        f"Prepare a counterweight with an empty plate and water. Weigh sample plate {barcode} "
++        "and the counterweight separately, then enter both masses in grams."
++    )
++    for attempt in range(1, 4):
++        answer = await ask_operator(prompt, PlateWeights)
++        weighings.append({"sample_plate_g": answer.sample_plate_g, "counterweight_g": answer.counterweight_g})
++        difference = abs(Decimal(str(answer.sample_plate_g)) - Decimal(str(answer.counterweight_g)))
++        if difference <= 2:
++            return weighings, True
++        logger.warning("Weighing %s differs by %s g, above the 2 g limit", attempt, difference)
++        prompt = (
++            f"Adjust the water in the counterweight. Reweigh sample plate {barcode} "
++            "and the counterweight separately and enter both masses in grams."
++        )
++    logger.warning("Stopping before centrifuge loading because all three weighings exceeded 2 g")
++    return weighings, False
+diff --git a/w12-level-2/src/w12_level_2/phase_03_spin.py b/w12-level-2/src/w12_level_2/phase_03_spin.py
+new file mode 100644
+index 0000000..22a0db3
+--- /dev/null
++++ b/w12-level-2/src/w12_level_2/phase_03_spin.py
+@@ -0,0 +1,63 @@
++from unitelabs.sdk import get_logger, phase
++from unitelabs.sdk.core.error import ExecutionError
++
++from shared.steps.hettich import (
++    acknowledge_max_cycles,
++    close_door,
++    configure_spin,
++    open_door,
++    position_rotor,
++    spin_to_standstill,
++    stop_spin,
++)
++from shared.utils.operator_input import operator_confirm
++
++SPIN = {
++    "rcf": 1000,
++    "runtime_s": 120,
++    "ramp": 9,
++    "brake": 9,
++    "time_at_speed": True,
++    "brake_cutoff_speed": 50,
++}
++
++
++@phase(name="03: Spin down and unload rotor")
++async def phase_spin(barcode: str) -> dict:
++    await configure_spin(**SPIN)
++    for position, plate in ((1, f"sample plate {barcode}"), (2, "the counterweight")):
++        await position_rotor(position)
++        await open_door()
++        try:
++            await operator_confirm(
++                f"Seat {plate} flat in centrifuge rotor position {position} and clear the door before confirming."
++            )
++        finally:
++            await close_door()
++
++    acknowledged = False
++    try:
++        try:
++            await spin_to_standstill()
++        except ExecutionError as error:
++            if error.identifier.rsplit("/", 1)[-1] != "MaxCyclesPassedError":
++                raise
++            get_logger().warning("Centrifuge refused to start because the maintenance cycle limit was reached")
++            await acknowledge_max_cycles()
++            acknowledged = True
++            await spin_to_standstill()
++    except Exception:
++        await stop_spin()
++        raise
++
++    for position, plate, destination in (
++        (1, f"sample plate {barcode}", "the bench next to the reader"),
++        (2, "the counterweight", "the operator bench"),
++    ):
++        await position_rotor(position)
++        await open_door()
++        try:
++            await operator_confirm(f"Remove {plate} from rotor position {position} and put it on {destination}.")
++        finally:
++            await close_door()
++    return {**SPIN, "max_cycles_acknowledged": acknowledged}
+diff --git a/w12-level-2/src/w12_level_2/phase_04_read.py b/w12-level-2/src/w12_level_2/phase_04_read.py
+new file mode 100644
+index 0000000..cb88a73
+--- /dev/null
++++ b/w12-level-2/src/w12_level_2/phase_04_read.py
+@@ -0,0 +1,23 @@
++from unitelabs.sdk import phase
++
++from shared.steps.infinite import extend_carrier, read_absorbance, retract_carrier
++from shared.utils.operator_input import operator_confirm
++
++
++@phase(name="04: Read and return sample plate")
++async def phase_read(barcode: str, wavelength_nm: int) -> dict[str, float]:
++    await extend_carrier()
++    try:
++        await operator_confirm(f"Place sample plate {barcode} on the extended reader carrier with A1 at the back left.")
++    finally:
++        await retract_carrier()
++    try:
++        return await read_absorbance(wavelength_nm)
++    finally:
++        await extend_carrier()
++        try:
++            await operator_confirm(
++                f"Remove sample plate {barcode} from the reader and keep it with the counterweight on the operator bench."
++            )
++        finally:
++            await retract_carrier()
+diff --git a/w12-level-2/src/w12_level_2/workflow.py b/w12-level-2/src/w12_level_2/workflow.py
+new file mode 100644
+index 0000000..6cb28d4
+--- /dev/null
++++ b/w12-level-2/src/w12_level_2/workflow.py
+@@ -0,0 +1,31 @@
++import json
++from statistics import mean
++
++from unitelabs.sdk import get_logger, workflow
++
++from .phase_01_mix import phase_mix
++from .phase_02_weigh import phase_weigh
++from .phase_03_spin import phase_spin
++from .phase_04_read import phase_read
++
++
++@workflow(name="Level 2")
++async def spin_down_flow() -> None:
++    logger = get_logger()
++    logger.info("Starting Level 2 spin-down")
++    wavelength_nm = 492
++    barcode = await phase_mix()
++    weighings, balanced = await phase_weigh(barcode)
++    spin = await phase_spin(barcode) if balanced else None
++    readings = await phase_read(barcode, wavelength_nm) if balanced else {}
++    result = {
++        "protocol": "L2",
++        "plate": barcode,
++        "weighings": weighings,
++        "spin": spin,
++        "wavelength_nm": wavelength_nm,
++        "readings": readings,
++        "mean": mean(readings.values()) if readings else None,
++    }
++    logger.info("Level 2 finished")
++    logger.info("RESULT %s", json.dumps(result, allow_nan=False))
+diff --git a/workflow-template.code-workspace b/workflow-template.code-workspace
+index d9248a0..753486b 100644
+--- a/workflow-template.code-workspace
++++ b/workflow-template.code-workspace
+@@ -4,6 +4,10 @@
+       "name": "Workflow: w01-hello-world",
+       "path": "w01-hello-world"
+     },
++    {
++      "name": "Workflow: w12-level-2",
++      "path": "w12-level-2"
++    },
+     {
+       "name": "Shared",
+       "path": "shared"

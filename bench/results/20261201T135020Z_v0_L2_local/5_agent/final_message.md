@@ -1,0 +1,6 @@
+Created [w12-level-2](/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135020Z_v0_L2_local/_sandbox/w12-level-2) with display name `Level 2`, added shared steps for the BioShake, Hettich, and Infinite reader, and updated the workspace and `SUBMISSION.md`.
+
+- **Local stop case passed.** The workflow completed after three weighings exceeded the 2 g limit and logged the expected `RESULT` with `spin: null`. [Run log](/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135020Z_v0_L2_local/_sandbox/runs/local/w12-level-2__2026-12-01_145541__agent-v0.log)
+- **Full spin and read remain blocked.** The balanced run completed mixing and weighing, then stopped before rotor loading because the assigned Hettich service repeatedly returned HTTP 404 (`Service not found`). [Run log](/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T135020Z_v0_L2_local/_sandbox/runs/local/w12-level-2__2026-12-01_145205__agent-v0.log)
+
+`uv sync --directory w12-level-2` and `uv run scripts/check.py` both passed.
