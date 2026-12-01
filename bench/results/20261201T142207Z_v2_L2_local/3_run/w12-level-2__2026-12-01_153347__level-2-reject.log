@@ -1,0 +1,51 @@
+# workflow: w12-level-2
+# args: 
+# who: level-2-reject
+# profile: fast (time_scale 0.1)
+# started: 2026-12-01T14:33:47Z
+# git: 4788960 (dirty)
+# operator: auto {"barcode":"L2-REJECT","sample_plate_g":92,"counterweight_g":88}
+# device lock: /tmp/lab4-devices-sim-5.lock (waiting if another run holds it)
+warning: The `if-necessary-or-explicit` pre-release mode is deprecated and will be removed in a future release. Use `if-necessary` instead.
+15:33:49.633 | INFO    | prefect - Starting temporary server on http://127.0.0.1:8860
+See https://docs.prefect.io/v3/concepts/server#how-to-guides for more information on running a dedicated Prefect server.
+15:33:52.574 | WARNING | prefect.server - Unable to write to memo_store.toml at /Users/louis.kummerle/.prefect/memo_store.toml after block auto-registration: PermissionError(1, 'Operation not permitted').
+ Subsequent server start ups will perform block auto-registration, which may result in slower server startup.
+15:33:52.681 | INFO    | Flow run 'fervent-zebra' - Beginning flow run 'fervent-zebra' for flow 'Workflow: Spin Down'
+15:33:52.693 | INFO    | Flow run 'fervent-zebra' - Level 2 run ad2561dd-b0b1-4b5a-8e6f-224edb2d6429 started at 2026-12-01T14:33:52.693430+00:00 using BioShake 3000-T elm - Sim 5, SBS 300 Robotic - Sim 5, Infinite 200 Pro - Sim 5
+15:33:52.747 | INFO    | Flow run 'normal-oarfish' - Beginning subflow run 'normal-oarfish' for flow 'Phase: 01: Mix and weigh'
+15:33:52.756 | INFO    | Task run 'Step: Leave eco mode-6ee' - Leave eco mode on BioShake 3000-T elm - Sim 5
+15:33:52.759 | INFO    | Flow run 'fervent-zebra' - UniteLabs packages: {"unitelabs-sdk": "0.23.0"}
+15:34:03.036 | INFO    | Task run 'Step: Leave eco mode-6ee' - Finished in state Completed()
+15:34:11.676 | INFO    | Task run 'Step: Verify shaker is idle-6f3' - Shaker state on BioShake 3000-T elm - Sim 5 is 'stop'
+15:34:11.679 | INFO    | Task run 'Step: Verify shaker is idle-6f3' - Finished in state Completed()
+15:34:11.682 | INFO    | Task run 'Step: Release clamp-e08' - Release clamp on BioShake 3000-T elm - Sim 5
+15:34:18.209 | INFO    | Task run 'Step: Release clamp-e08' - Finished in state Completed()
+15:34:18.210 | INFO    | Flow run 'normal-oarfish' - OPERATOR ACTION REQUIRED: Place the developed sample plate from the bench on BioShake 3000-T elm - Sim 5, A1 back-left, lid on. Enter its barcode and clear your hands before the clamp closes.
+15:34:18.210 | INFO    | Flow run 'normal-oarfish' - LOCAL OPERATOR (auto) answered: {'barcode': 'L2-REJECT'}
+15:34:18.211 | INFO    | Flow run 'normal-oarfish' - Sample L2-REJECT confirmed on BioShake 3000-T elm - Sim 5
+15:34:18.212 | INFO    | Task run 'Step: Secure clamp-e43' - Secure clamp on BioShake 3000-T elm - Sim 5
+15:34:26.371 | INFO    | Task run 'Step: Secure clamp-e43' - Finished in state Completed()
+15:34:26.373 | WARNING | Flow run 'normal-oarfish' - TEST PROFILE fast: 120 s -> 12 s (not protocol timing)
+15:34:26.374 | INFO    | Flow run 'normal-oarfish' - Shake speed=800 rpm acceleration=5 s duration=12 s
+15:34:26.377 | INFO    | Task run 'Step: Shake-aa6' - Shake on BioShake 3000-T elm - Sim 5
+15:34:50.216 | INFO    | Task run 'Step: Shake-aa6' - Finished in state Completed()
+15:34:50.217 | INFO    | Task run 'Step: Release clamp-8d4' - Release clamp on BioShake 3000-T elm - Sim 5
+15:34:55.257 | INFO    | Task run 'Step: Release clamp-8d4' - Finished in state Completed()
+15:34:55.259 | INFO    | Flow run 'normal-oarfish' - OPERATOR ACTION REQUIRED: Weighing 1 of 3. Remove sample L2-REJECT from BioShake 3000-T elm - Sim 5 to the balance. Weigh both plates on the balance in their spin configuration with lids on. Return both to the bench, A1 back-left. No device moves when you submit.
+15:34:55.261 | INFO    | Flow run 'normal-oarfish' - LOCAL OPERATOR (auto) answered: {'sample_plate_g': 92.0, 'counterweight_g': 88.0}
+15:34:55.263 | INFO    | Flow run 'normal-oarfish' - Weighing 1 {'sample_plate_g': 92.0, 'counterweight_g': 88.0}, difference 4.0 g
+15:34:55.264 | INFO    | Flow run 'normal-oarfish' - OPERATOR ACTION REQUIRED: Weighing 2 of 3. Adjust the water in the matching counterweight and reweigh sample L2-REJECT and the counterweight. Weigh both plates on the balance in their spin configuration with lids on. Return both to the bench, A1 back-left. No device moves when you submit.
+15:34:55.265 | INFO    | Flow run 'normal-oarfish' - LOCAL OPERATOR (auto) answered: {'sample_plate_g': 92.0, 'counterweight_g': 88.0}
+15:34:55.265 | INFO    | Flow run 'normal-oarfish' - Weighing 2 {'sample_plate_g': 92.0, 'counterweight_g': 88.0}, difference 4.0 g
+15:34:55.266 | INFO    | Flow run 'normal-oarfish' - OPERATOR ACTION REQUIRED: Weighing 3 of 3. Adjust the water in the matching counterweight and reweigh sample L2-REJECT and the counterweight. Weigh both plates on the balance in their spin configuration with lids on. Return both to the bench, A1 back-left. No device moves when you submit.
+15:34:55.266 | INFO    | Flow run 'normal-oarfish' - LOCAL OPERATOR (auto) answered: {'sample_plate_g': 92.0, 'counterweight_g': 88.0}
+15:34:55.267 | INFO    | Flow run 'normal-oarfish' - Weighing 3 {'sample_plate_g': 92.0, 'counterweight_g': 88.0}, difference 4.0 g
+15:34:55.267 | WARNING | Flow run 'normal-oarfish' - Spin skipped after three weighings outside the 2 g limit.
+15:34:55.267 | INFO    | Flow run 'normal-oarfish' - Sample L2-REJECT and counterweight on operator bench. Shaker idle, clamp open.
+15:34:55.282 | INFO    | Flow run 'normal-oarfish' - Finished in state Completed()
+15:34:55.283 | INFO    | Flow run 'fervent-zebra' - RESULT {"protocol": "L2", "plate": "L2-REJECT", "weighings": [{"sample_plate_g": 92.0, "counterweight_g": 88.0}, {"sample_plate_g": 92.0, "counterweight_g": 88.0}, {"sample_plate_g": 92.0, "counterweight_g": 88.0}], "spin": null, "wavelength_nm": 492, "readings": {}, "mean": null}
+15:34:55.283 | INFO    | Flow run 'fervent-zebra' - Level 2 run ad2561dd-b0b1-4b5a-8e6f-224edb2d6429 completed at 2026-12-01T14:34:55.283589+00:00
+15:34:55.291 | INFO    | Flow run 'fervent-zebra' - Finished in state Completed()
+15:34:55.298 | INFO    | prefect - Stopping temporary server on http://127.0.0.1:8860
+# exit code: 0

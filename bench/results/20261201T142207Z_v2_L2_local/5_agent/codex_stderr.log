@@ -5,3 +5,6 @@
 2026-12-01T14:23:36.042412Z ERROR codex_api::endpoint::responses_websocket: failed to connect to Responses WebSocket stage=Unknown
 2026-12-01T14:26:48.408300Z ERROR codex_models_manager::manager: failed to refresh available models: request timed out
 2026-12-01T14:40:29.233193Z ERROR codex_models_manager::manager: failed to refresh available models: request timed out
+2026-12-01T14:45:04.236956Z ERROR codex_models_manager::manager: failed to refresh available models: request timed out
+2026-12-01T14:47:22.178496Z ERROR codex_core::tools::router: error=apply_patch verification failed: Failed to find expected lines in /Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/PLAN.md:
+- The worst success path uses nine 8 s prompts, 120 s of shaking, about 265 s of spin, about 56 s of door/index motion, plus reader and workflow overhead. Actual timing needs local verification.

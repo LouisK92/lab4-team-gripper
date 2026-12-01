@@ -1,0 +1,23 @@
+ SUBMISSION.md                                |    7 +
+ device-notes/README.md                       |   58 +
+ device-notes/bioshake.md                     |   52 +
+ device-notes/hettich.md                      |   78 +
+ device-notes/pf400.md                        |   85 +
+ device-notes/reader.md                       |   60 +
+ device-notes/stx110.md                       |   78 +
+ device-notes/vspin.md                        |   64 +
+ shared/src/shared/steps/bioshake/__init__.py |    5 +
+ shared/src/shared/steps/bioshake/_helpers.py |   15 +
+ shared/src/shared/steps/bioshake/_steps.py   |   33 +
+ shared/src/shared/steps/reader/__init__.py   |    5 +
+ shared/src/shared/steps/reader/_helpers.py   |   45 +
+ shared/src/shared/steps/reader/_steps.py     |   24 +
+ w11-level-1/pyproject.toml                   |   41 +
+ w11-level-1/src/w11_level_1/__init__.py      |    1 +
+ w11-level-1/src/w11_level_1/__main__.py      |   13 +
+ w11-level-1/src/w11_level_1/phase_01_mix.py  |   36 +
+ w11-level-1/src/w11_level_1/phase_02_read.py |   62 +
+ w11-level-1/src/w11_level_1/workflow.py      |   17 +
+ w11-level-1/uv.lock                          | 2718 ++++++++++++++++++++++++++
+ workflow-template.code-workspace             |    4 +
+ 22 files changed, 3501 insertions(+)

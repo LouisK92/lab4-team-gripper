@@ -1,0 +1,47 @@
+# workflow: w11-level-1
+# args: 
+# who: agent-v0-device-notes
+# profile: real (time_scale 1.0)
+# started: 2026-12-01T14:42:16Z
+# git: 45c82ae (dirty)
+# operator: auto 
+# device lock: /tmp/lab4-devices-sim-5.lock (waiting if another run holds it)
+# waited 186 s for the devices
+warning: The `if-necessary-or-explicit` pre-release mode is deprecated and will be removed in a future release. Use `if-necessary` instead.
+15:45:29.241 | INFO    | prefect - Starting temporary server on http://127.0.0.1:8462
+See https://docs.prefect.io/v3/concepts/server#how-to-guides for more information on running a dedicated Prefect server.
+15:45:32.952 | WARNING | prefect.server - Unable to write to memo_store.toml at /Users/louis.kummerle/.prefect/memo_store.toml after block auto-registration: PermissionError(1, 'Operation not permitted').
+ Subsequent server start ups will perform block auto-registration, which may result in slower server startup.
+15:45:33.252 | INFO    | Flow run 'diamond-bullfinch' - Beginning flow run 'diamond-bullfinch' for flow 'Workflow: Wash Check'
+15:45:33.377 | INFO    | Flow run 'diamond-bullfinch' - Starting the Level 1 wash check
+15:45:33.429 | INFO    | Flow run 'vivacious-jacamar' - Beginning subflow run 'vivacious-jacamar' for flow 'Phase: 01: Mix Plate'
+15:45:33.431 | INFO    | Flow run 'vivacious-jacamar' - OPERATOR ACTION REQUIRED: Place the coated, washed 96-well plate on the BioShake 3000-T elm - Sim 5. Seat it flat and confirm your hands are clear of the shaker.
+15:45:33.431 | INFO    | Flow run 'vivacious-jacamar' - LOCAL OPERATOR (auto) confirmed
+15:45:33.450 | INFO    | Task run 'Step: Secure BioShake Clamp-5dd' - Securing the BioShake clamp
+15:45:34.039 | INFO    | Flow run 'diamond-bullfinch' - UniteLabs packages: {"unitelabs-sdk": "0.23.0"}
+15:45:54.568 | INFO    | Task run 'Step: Secure BioShake Clamp-5dd' - Finished in state Completed()
+15:45:54.569 | INFO    | Task run 'Step: Mix Plate on BioShake-04f' - Mixing at 500 rpm for 60 seconds
+15:47:02.983 | INFO    | Task run 'Step: Mix Plate on BioShake-04f' - Finished in state Completed()
+15:47:11.354 | INFO    | Task run 'Step: Release BioShake Clamp-9fb' - BioShake clamp released
+15:47:11.357 | INFO    | Task run 'Step: Release BioShake Clamp-9fb' - Finished in state Completed()
+15:47:11.397 | INFO    | Flow run 'vivacious-jacamar' - Finished in state Completed()
+15:47:11.428 | INFO    | Flow run 'ninja-panther' - Beginning subflow run 'ninja-panther' for flow 'Phase: 02: Read and Return Plate'
+15:47:16.410 | INFO    | Task run 'Step: Extend Reader Carrier-f0b' - Reader carrier extended
+15:47:16.411 | INFO    | Task run 'Step: Extend Reader Carrier-f0b' - Finished in state Completed()
+15:47:16.412 | INFO    | Flow run 'ninja-panther' - OPERATOR ACTION REQUIRED: Move the mixed 96-well plate from the BioShake to the extended carrier of the Infinite 200 Pro - Sim 5. Remove the lid if present, orient A1 at the upper left, clear the carrier, and enter the plate barcode.
+15:47:16.412 | INFO    | Flow run 'ninja-panther' - LOCAL OPERATOR (auto) answered: {'barcode': 'BA223077'}
+15:47:21.119 | INFO    | Task run 'Step: Retract Reader Carrier-cd9' - Reader carrier retracted
+15:47:21.122 | INFO    | Task run 'Step: Retract Reader Carrier-cd9' - Finished in state Completed()
+15:47:21.127 | INFO    | Task run 'Step: Read Plate Absorbance-1c5' - Reading 96 wells at 492 nm
+15:47:31.708 | INFO    | Task run 'Step: Read Plate Absorbance-1c5' - Finished in state Completed()
+15:47:44.429 | INFO    | Task run 'Step: Extend Reader Carrier-fdc' - Reader carrier extended
+15:47:44.431 | INFO    | Task run 'Step: Extend Reader Carrier-fdc' - Finished in state Completed()
+15:47:44.432 | INFO    | Flow run 'ninja-panther' - OPERATOR ACTION REQUIRED: Remove plate BA223077 from the extended carrier of the Infinite 200 Pro - Sim 5 and keep it. Confirm that the carrier is empty and clear.
+15:47:44.434 | INFO    | Flow run 'ninja-panther' - LOCAL OPERATOR (auto) confirmed
+15:47:49.593 | INFO    | Task run 'Step: Retract Reader Carrier-117' - Reader carrier retracted
+15:47:49.596 | INFO    | Task run 'Step: Retract Reader Carrier-117' - Finished in state Completed()
+15:47:49.613 | INFO    | Flow run 'ninja-panther' - Finished in state Completed()
+15:47:49.614 | INFO    | Flow run 'diamond-bullfinch' - RESULT {"protocol": "L1", "plate": "BA223077", "wavelength_nm": 492, "readings": {"A1": 0.0, "A2": 0.0007367168550425374, "A3": 0.0014746855660056778, "A4": 0.002213910394529728, "A5": 0.0029543956240535405, "A6": 0.0036961455599637317, "A7": 0.004439164529744682, "A8": 0.005183456883130119, "A9": 0.0059290269922557095, "A10": 0.006675879251813448, "A11": 0.007424018079206888, "A12": 0.00817344791470801, "B1": 0.0, "B2": 0.0007367168550425374, "B3": 0.0014746855660056778, "B4": 0.002213910394529728, "B5": 0.0029543956240535405, "B6": 0.0036961455599637317, "B7": 0.004439164529744682, "B8": 0.005183456883130119, "B9": 0.0059290269922557095, "B10": 0.006675879251813448, "B11": 0.007424018079206888, "B12": 0.00817344791470801, "C1": 0.0, "C2": 0.0007367168550425374, "C3": 0.0014746855660056778, "C4": 0.002213910394529728, "C5": 0.0029543956240535405, "C6": 0.0036961455599637317, "C7": 0.004439164529744682, "C8": 0.005183456883130119, "C9": 0.0059290269922557095, "C10": 0.006675879251813448, "C11": 0.007424018079206888, "C12": 0.00817344791470801, "D1": 0.0, "D2": 0.0007367168550425374, "D3": 0.0014746855660056778, "D4": 0.002213910394529728, "D5": 0.0029543956240535405, "D6": 0.0036961455599637317, "D7": 0.004439164529744682, "D8": 0.005183456883130119, "D9": 0.0059290269922557095, "D10": 0.006675879251813448, "D11": 0.007424018079206888, "D12": 0.00817344791470801, "E1": 0.0, "E2": 0.0007367168550425374, "E3": 0.0014746855660056778, "E4": 0.002213910394529728, "E5": 0.0029543956240535405, "E6": 0.0036961455599637317, "E7": 0.004439164529744682, "E8": 0.005183456883130119, "E9": 0.0059290269922557095, "E10": 0.006675879251813448, "E11": 0.007424018079206888, "E12": 0.00817344791470801, "F1": 0.0, "F2": 0.0007367168550425374, "F3": 0.0014746855660056778, "F4": 0.002213910394529728, "F5": 0.0029543956240535405, "F6": 0.0036961455599637317, "F7": 0.004439164529744682, "F8": 0.005183456883130119, "F9": 0.0059290269922557095, "F10": 0.006675879251813448, "F11": 0.007424018079206888, "F12": 0.00817344791470801, "G1": 0.0, "G2": 0.0007367168550425374, "G3": 0.0014746855660056778, "G4": 0.002213910394529728, "G5": 0.0029543956240535405, "G6": 0.0036961455599637317, "G7": 0.004439164529744682, "G8": 0.005183456883130119, "G9": 0.0059290269922557095, "G10": 0.006675879251813448, "G11": 0.007424018079206888, "G12": 0.00817344791470801, "H1": 0.0, "H2": 0.0007367168550425374, "H3": 0.0014746855660056778, "H4": 0.002213910394529728, "H5": 0.0029543956240535405, "H6": 0.0036961455599637317, "H7": 0.004439164529744682, "H8": 0.005183456883130119, "H9": 0.0059290269922557095, "H10": 0.006675879251813448, "H11": 0.007424018079206888, "H12": 0.00817344791470801}, "mean": 0.0040750706375378394, "above_threshold": ["A8", "A9", "A10", "A11", "A12", "B8", "B9", "B10", "B11", "B12", "C8", "C9", "C10", "C11", "C12", "D8", "D9", "D10", "D11", "D12", "E8", "E9", "E10", "E11", "E12", "F8", "F9", "F10", "F11", "F12", "G8", "G9", "G10", "G11", "G12", "H8", "H9", "H10", "H11", "H12"], "passed": false}
+15:47:49.624 | INFO    | Flow run 'diamond-bullfinch' - Finished in state Completed()
+15:47:49.629 | INFO    | prefect - Stopping temporary server on http://127.0.0.1:8462
+# exit code: 0

@@ -1,0 +1,2449 @@
+diff --git a/docs/agent/PLAYBOOK.md b/docs/agent/PLAYBOOK.md
+new file mode 100644
+index 0000000..bd72e01
+--- /dev/null
++++ b/docs/agent/PLAYBOOK.md
+@@ -0,0 +1,120 @@
++# Lab 4 automation playbook
++
++The short version of AGENTS.md, DEVICES.md, CHALLENGE.md and JUDGING.md, plus what we learned. Where this file
++and DEVICES.md disagree, DEVICES.md wins. Read this first; open the long files only for a detail you need.
++
++## 1. The shape of every workflow
++
++```
++w1N-level-N/
++  pyproject.toml          copy w01-hello-world; name, display_name = "Level N", entrypoint workflow.py:<name>_flow
++  src/w1N_level_N/
++    __init__.py  __main__.py  workflow.py  phase_01_<name>.py  phase_02_<name>.py ...
++shared/src/shared/steps/<device>/__init__.py  _steps.py  _helpers.py     reusable, one folder per device type
++```
++
++- `@workflow` calls phases only. `@phase` calls steps and holds every operator pause. `@step` = one device action,
++  `cache_policy=NONE`, calls a helper. Helpers (plain `async def`) call `check_device()` then the SDK.
++- Device names: `f"<type name> - Sim {current_device_set().split('-')[1]}"`. Never a literal set number.
++- Every parameter of an SDK command must be given (the SDK raises `ParameterError` for a missing one).
++- No `retries=` on decorators (TypeError in SDK 0.23). No `try/except` that hides an error: use `try/finally`
++  for cleanup and let the error propagate.
++- Waits that are pure protocol time (shake, spin runtime, incubation, gaps between reads): write
++  `scaled(seconds)` from `shared.utils.test_profile`. It returns the real value in every deployed run.
++
++## 2. Operator steps
++
++- `operator_confirm("...")` for an action; `ask_operator("...", Form)` for data. Both from
++  `shared.utils.operator_input`, only inside a phase.
++- A form has exactly the fields the protocol names under "Operator inputs", with those names. No other
++  required text or number field: the scored run's scripted operator leaves it empty and the run times out.
++  The scripted operator turns every yes/no field on except `completed`.
++- Prompt text: which plate, from which device, to which device, orientation (A1 back left) when it matters.
++  Example: "Move plate <barcode> from the BioShake 3000-T elm to the extended carrier of the Infinite 200 Pro,
++  A1 at the back left, then confirm."
++- When the operator's answer decides the next step (weights, lid, spill), branch on it in the phase, and log
++  the decision.
++- Local runs answer prompts automatically (`LOCAL_OPERATOR=auto`), like the scripted operator.
++
++## 3. The RESULT line
++
++- One log line: `logger.info("RESULT " + json.dumps(result))`, at the end, keys exactly as in the protocol.
++- Every value computed from the data the devices returned in this run. No rounding. Readings: `{"A1": od, ...}`.
++- `plate` = the barcode the operator entered (levels 1 to 6).
++- Times: ISO 8601 UTC (`2026-12-01T13:02:11Z`).
++
++## 4. Start state of a scored run (JUDGING.md)
++
++Connectors restarted, no errors. Clamps open, doors closed, reader carrier retracted. Hettich at 9,990 of
++10,000 cycles and 4 °C. Arm homed, gripper empty, at `SAFE` of `IN_1`. Incubator NOT initialized, plate tokens
++in `C1_L1`, `C1_L2`, `C3_L5`. Plates where the protocol says. Time limits: levels 1 to 5: 10 min, 6: 40 min,
++7: 60 min, 8: 20 min.
++
++## 5. Devices: the steps a protocol leaves out
++
++### Infinite 200 Pro (reader) `Infinite 200 Pro - Sim N`
++- Load: `carrier_controller.extend()` → operator/arm places plate → `retract()` → read.
++- Read: `measurement_controller.read_absorbance(wavelength=492, reference_wavelength=0, bandwidth=10, flashes=10,
++  settle_time=0, plate_layout="96", wells=[all 96 names, or the subset])` → dict `WellIds`, `Absorbances`.
++  Other wavelengths raise `NoAbsorbanceFilterInstalledError`.
++- Unload: `extend()` → plate removed → `retract()`. End state: carrier retracted, reader empty.
++
++### BioShake 3000-T elm (shaker) `BioShake 3000-T elm - Sim N`
++- `clamp_controller.secure()` → `shaker_controller.start_for_time(speed=rpm, acceleration=5, duration=s)`
++  (returns when done) → `clamp_controller.release()` in a `finally`.
++- Errors: `LabwareNotSecured` (no clamp), `DeviceStateException` (not idle), `EcoModeActive`
++  (`configuration_service.leave_eco_mode()`). Speed 100 to 2,500 rpm in sim (real device: 200 to 3,000).
++- Leave temperature off. End state: idle, clamp open.
++
++### Hettich SBS 300 Robotic (centrifuge, 2 positions) `SBS 300 Robotic - Sim N`
++- Load each position: `rotor_movement_controller.move_to(position=1|2, fast=True)` → `door_controller.open()`
++  → plate in → (next position) → `door_controller.close()`.
++- A counterweight in the opposite position, always (balance ≤ 2 g by protocol; sim does not check).
++- `centrifuge_controller.update(rcf_mode=True, target_rcf=g, target_speed=rpm_for_g, radius=<from get_config()>,
++  runtime=s (never 0 = continuous), ramp=9, brake=9, brake_cutoff_speed=50, time_at_speed=True|per protocol)`
++  then `centrifuge_controller.start()` (returns at standstill). At 104 mm: 300 g → 1600 rpm, 1000 g → 2930 rpm.
++- `MaxCyclesPassedError` will happen (starts at 9,990, fails after 10 runs): handle it in the phase:
++  `error_controller.acknowledge_max_cycles()` and start again, and log it. (Real device: a service limit,
++  tell the operator.)
++- Door opens only at standstill. Temperature: `temperature_controller.update(target=37.0)`, follow
++  `subscribe_current()` until reached. Ramp/brake level 9 take 60 s each in sim.
++- End state: rotor still, door closed, plates out.
++
++### Agilent VSpin + Access2 loader `Microplate Centrifuge - Sim N`
++- `device_service.initialize(skip_autoloader=False)` once (else `NotInitializedError`).
++- Plate on the loader stage (arm) → `autoloader_controller.load(bucket_number=1|2)`; counterweight in the other.
++- `centrifuge_controller.start(speed=rpm ≤ 1875, duration=s, acceleration=0.8, deceleration=0.8)`. Never 0
++  for acceleration/deceleration (division by zero). Real device: keep ≤ 1,500 rpm unless bolted down.
++- `autoloader_controller.unload(bucket_number=n)` → plate on the stage. End state: buckets empty, door closed.
++
++### Liconic STX110 (incubator) `STX110-HCBT - Sim N`
++- `initialization_controller.initialize()` first in every run (start state: not initialized).
++- `plate_storage_controller.unload(cassette, level)` (slot → transfer station), `load(cassette, level)`
++  (transfer station → slot). Call `shared.utils.stx_sim.sync_for(...)` right before each unload/load.
++- The arm only picks and places at the transfer station. Track which slot holds which plate yourself.
++
++### PreciseFlex 400 on rail (arm) `PF400 750 mm, extended reach, on rail - Sim N`
++- `movement_controller.home()` at the start of a run, only with an empty gripper.
++- Teach points from the platform: `Client().list_teach_points(device_id)`; device_id from `list_devices`
++  (match the service ID in `server_uuids`). Move with
++  `joint_movement_controller.move_to_with_rail(**teach_point.joints, profile=...)`.
++- Every pick or place: `SAFE → TRANSITION → APPROACH → NEST`, `gripper_controller.grab(width=124.0, speed=50.0,
++  force=10.0)` or `release(width=133.0, speed=50.0)`, then `APPROACH → TRANSITION → SAFE`. Decimals, not ints.
++- Never change or delete teach points. Add your own only as `<TEAM_NAME>/<name>`.
++- Keep a plate-location map (plate → station) and update it only after a move completed. End: arm at a SAFE
++  point, gripper empty.
++
++## 6. Safe state on error
++
++Each phase leaves its devices safe if it fails: shaker stopped and clamp open, reader carrier retracted (no plate
++trapped half out), centrifuge stopped with door closed, arm at SAFE. Use `try/finally` in the phase or step and
++re-raise. Log what state each plate is in.
++
++## 7. Before you say "done"
++
++1. `uv sync --directory <wf>`; `tools/run_local.sh <wf>` completes (exit code 0) and logs one RESULT line.
++2. Read the log: every device step the protocol needs, in the right order; operator prompts clear.
++3. Recompute one RESULT value by hand from the logged readings.
++4. RESULT keys = protocol keys; form fields = protocol "Operator inputs".
++5. End state per section 5.
++6. `uv run scripts/check.py`: everything ok except "SUBMISSION.md exists".
+diff --git a/docs/agent/SAFETY.md b/docs/agent/SAFETY.md
+new file mode 100644
+index 0000000..b5d4547
+--- /dev/null
++++ b/docs/agent/SAFETY.md
+@@ -0,0 +1,211 @@
++# SAFETY knowledge base for workflow generation
++
++For the agent that turns a human protocol into a UniteLabs SDK workflow, and for the reviewer that checks it.
++Every rule can be checked by reading the Python code. **[sim]** = the simulation enforces or scores it.
++**[real device]** = only matters on hardware; follow it anyway, it is part of "trust on real devices".
++Device facts come from `DEVICES.md` and `docs/device-research/*.md`; read those for parameters and error lists.
++
++## 1. Universal rules (every workflow)
++
++### 1.1 Safe state per device (where every device must be at the end, on success AND on failure)
++
++| Device | Safe end state |
++|---|---|
++| Tecan Infinite 200 Pro | carrier **retracted**; no read running; plate inside only if the log says so |
++| BioShake 3000-T elm | not shaking (stopped, homed); clamp state known and logged; heater off |
++| Hettich SBS 300 | rotor at standstill; **door closed**; plate positions logged |
++| Agilent VSpin + Access2 | rotor at standstill and homed; door closed; **loader stage empty** |
++| Liconic STX110 | initialized; transfer station empty (plate loaded back into its slot); no handling running |
++| PF400 arm + rail | at a `SAFE_…` teach point (folded); **gripper empty**; never stopped inside a nest area |
++
++### 1.2 Error paths (UniteLabs "basic error handling": clean up to a safe state, then let a human decide)
++
++1. Catch the device error once, around the whole run: `except Exception as e:`.
++2. **First** line in the handler: `logger.error(...)` with the original error type and message, and what step ran.
++3. Keep the original error: cleanup runs in its own guard; a cleanup error is logged, never raised in place of
++   the original. End with a bare `raise` (or `raise X(...) from e`), never `from None`, never swallow.
++4. Cleanup only does moves that are safe in an **unknown** state (stop shaker, retract carrier if no hand/arm is
++   in it, close a door at standstill). It never re-runs a motion whose outcome is unknown, never homes the arm.
++5. Log RESULT and raw readings **as soon as they exist**, before unload/cleanup, so a cleanup failure cannot lose them.
++6. The failure prompt differs from the success prompt: it says the run FAILED, the error, and what not to do.
++7. Every final message (success or failure) lists **where every plate is** (station or `UNKNOWN`) and each
++   device's state (e.g. "carrier extended, plate on it", "plate held in gripper at rail −110 mm").
++8. No blind retries of motions. Only idempotent calls (`initialize`, state reads, `home` of a rotor) may be retried once.
++
++### 1.3 Operator pauses (`shared.utils.operator_input.ask_operator` / `operator_confirm`)
++
++1. Pass `timeout=` explicitly; the default is 3600 s, but a scored run has a 10 min budget. Each pause ≤ 300 s,
++   and the sum of pause timeouts + device time fits the run budget.
++2. Pass `description=` (Markdown) on every form: the platform shows only the form, not the log message.
++3. A prompt names: which plate, **from** where, **to** where, orientation (A1 back-left), lid on/off, and what
++   moves next ("hands clear: the clamp closes / the carrier retracts when you submit").
++4. Form fields: only the fields the protocol names (e.g. `barcode`). No extra required text/Literal field — the
++   scored operator leaves it empty and the run hangs.
++5. Yes/no fields: the scored operator switches **all** of them ON. So name them positively (`plate_placed`,
++   `ready`), read them (`if not answer.plate_placed: raise ...`), and never use negative names (`problem`, `abort`,
++   `skip`, `not_ok`) that would abort every run.
++6. Never move a device right after a pause unless that prompt warned about the motion.
++7. On pause timeout: the plate may be half-placed. Do **not** retract/close/clamp automatically; log, put
++   "carrier still extended, check for a plate" in the error, and stop.
++
++### 1.4 No hard-coded data
++
++- Barcodes, readings, plate presence and results come only from a device reply or an operator answer.
++- Literals allowed: protocol parameters (speed, duration, wavelength, RCF, slot), documented defaults
++  from `DEVICES.md`, device display names built from `current_device_set()` (never `"- Sim 1"` literals).
++- No fabricated fallback values (`barcode or "UNKNOWN-001"`, `readings = [0.0]*96`) that make a run look OK.
++
++### 1.5 Result validation and provenance (ALCOA+: attributable, legible, contemporaneous, original, accurate; + complete, consistent, enduring, available)
++
++- Validate before deciding pass/fail: count (96 wells, `WellIds` matches the requested wells), every value
++  finite (no NaN/inf, real `OVER` → `None` + flag), range 0 ≤ OD ≤ 4, results keyed by `WellIds`, not by index.
++- Plausibility: an empty carrier reads like a blank; a blank-check `passed: true` needs evidence a plate was
++  there (operator confirmation + barcode). Flag sim artefacts (identical values per column) and thresholds below
++  instrument noise (0.005 OD < ±10 mOD real accuracy) in the result, do not hide them.
++- RESULT is valid JSON (NaN is not JSON). It contains: run id, start/end UTC timestamps, device display names,
++  all read/shake/spin parameters, barcode, operator answers, raw values, derived values, flags, plate history.
++- Timestamps at each step (e.g. stop→read interval). Raw data is logged unmodified; derived data separately.
++
++## 2. Per device
++
++### Tecan Infinite 200 Pro (reader)
++- Pre: plate lid off (≤ 23 mm with lid) **[real device]**; A1 top-left on the carrier; plate definition matches.
++- Order: `extend()` → place (operator or arm, arm back at APPROACH or further) → `retract()` → `read_absorbance`
++  (all params given; sim: 492/0/10/10/0/"96"; real: 25 flashes) → validate+log → `extend()` → remove → `retract()`.
++- Errors: `NoAbsorbanceFilterInstalledError` = bug (wrong wavelength), stop. Read error: plate may be inside, data
++  partial: log, no retry, ask operator. Real: 32 "MTP in Out-Position", 11 lid open, 42 locked (reboot only).
++- Never retract while a hand or the gripper may be on the carrier (after a pause timeout, or arm not clear).
++- End: retracted. Real device: read promptly after acid stop; log the stop→read time.
++
++### QInstruments BioShake 3000-T elm (shaker)
++- Pre: not in ECO mode (`leave_eco_mode`, then confirm state); idle; **`release()` before a plate is placed**
++  (real clamps can be locked after power-on) **[real device]**.
++- Order: `release()` → place → `secure()` → `start_for_time(speed, acceleration, duration)` → `release()` → pick.
++- Speeds: sim 100–2500 rpm; real 200–3000 and lower by load mass; protocol 500–800 rpm is spill-safe. Accel 1–10 s.
++- Errors: `LabwareNotSecured` = missing `secure()` (bug). `DeviceStateException` / `EcoModeActive` = state not
++  ready. Real: device errors need reset (~30 s), human.
++- The clamp moves only at home **[real device]**: after a failed or cancelled shake, `stop()` then `home()` before
++  `release()`; never `finally: release()` straight after a failure. `emergency_stop()` leaves it unhomed.
++- End: stopped, homed, clamp state logged; heater untouched (off).
++
++### Hettich SBS 300 Robotic (centrifuge)
++- Pre: `radius` from `get_config()`; counterweight in the other position (≤ 2 g protocol, real 50 g tolerance).
++- Order: `move_to(n)` → `door.open()` → place plate → `move_to(other)` → place counterweight → `door.close()` →
++  `update(...)` → `start()` (returns at standstill) → `move_to(n)` → open → unload both → **close**.
++- Params: `runtime` > 0 (0 = continuous), ramp/brake 9/9 for aqueous spin-downs, `brake_cutoff_speed=50`,
++  `target_speed` ≥ cutoff and consistent with `target_rcf` (300 × g → 1600 rpm); ≤ 1,000 × g for ELISA plates.
++- Errors: `DoorOpenError` (bug: close first), `RunInProgressError` (wait/stop), `NoRotorError` (human).
++  `MaxCyclesPassedError`: sim may call `acknowledge_max_cycles()` and must log it; **real device: never
++  acknowledge, rotor service life is a human decision**. Real IMBALANCE / POS-ERROR / ROTORCODE: stop, human.
++- Door opens only at standstill. End: door closed, plates out or logged.
++
++### Agilent VSpin + Access2 loader (centrifuge)
++- Pre: `initialize(skip_autoloader=False)` once; counterweight already in the other bucket (≤ 2 g; real 10 g).
++- Order: arm places on loader stage → `load(bucket)` → `start(speed ≤ 1875, duration, acceleration>0,
++  deceleration>0)` → `unload(bucket)` → arm picks from stage → stage empty.
++- Never `acceleration=0`/`deceleration=0` (divide by zero). Real default 1,500 rpm, 0.8/0.8. Plate ≤ 48.3 mm.
++- Errors: `NotInitializedError` → initialize, retry once; `NotInHomeError` → `home()`, retry once;
++  `NoPlateOnStageError` / `NoPlateInCentrifugeError` → stop, no blind arm retry (plate may be dropped);
++  `BucketPositionNotCalibratedError` → human. Sim plate sensor always says "plate": track plates yourself.
++- Never `unload` onto an occupied stage **[real device]**.
++
++### Liconic STX110 (incubator)
++- Pre: `initialize()` once (idempotent). Use the plate's own slot; never a slot the inventory marks occupied.
++- Order unload: `sync_for()` (sim only) → `unload(cassette, level)` → arm picks from transfer station.
++  Order load: arm places on transfer station → `sync_for()` (sim only) → `load(cassette, level)`.
++- Errors: `StateError` (station occupied / empty) = tracking mismatch, stop; `BarcodeError -25` = no plate in
++  slot, stop. Real: read error flag + DM200, reset only if the shovel is empty.
++- **[real device]** never call `sync_for()`; check 37.0 ± 0.5 °C before plates go in; ≤ 17 mm plate with lid;
++  command timeout 60–90 s; never leave a plate on the transfer station (outside climate); no manual door access.
++- End: transfer station empty, plate back in its slot (or its location in the operator message).
++
++### Brooks PreciseFlex 400 on rail (arm)
++- Pre: `home()` once at start, **only if the gripper is empty** (home opens the gripper and drops a plate).
++- Motion: only `joint_movement_controller.move_to_with_rail` with `joints` of platform teach points, path
++  `SAFE → TRANSITION → APPROACH → NEST`, grab/release, then `APPROACH → TRANSITION → SAFE`. No invented
++  coordinates; no edits to the shared teach points (own points as `<TEAM_NAME>/<name>`).
++- Rail travel only at SAFE (folded). Grip 124.0 mm, open 133.0 mm, force ≤ 15 N, decimals (`10.0`).
++- Profiles: slot ≥ 1; with a plate slot 2 (max 3); empty slot 3–4; never slot 5 on a first real run.
++- Errors: `MotionFaultError` (reach/soft-stop) = bad pose, stop. Real collision codes −3100/−3101/−3105/−3122:
++  stop, do not home, do not free the gripper, plate position `UNKNOWN`, tell the operator. Never
++  `movetosafe` with a plate.
++- End: at a SAFE point, gripper empty.
++
++## 3. Workcell / multi-device
++
++- **Plate tracking:** one dict `plate → location` updated after each confirmed step; history entries use the
++  `DEVICES.md` names (`STX_C1_L1`, `HETTICH_POSITION_1`, `VSPIN_BUCKET_2`, …). An action with an unknown outcome
++  sets `UNKNOWN`, never the target. Before a pick: source holds the plate (by record). Before a place: target empty.
++- **Arm safety:** the arm is one resource (lock per SAFE→SAFE sequence). Never home with a plate; extend the
++  reader carrier / open the centrifuge door / move rotor **before** the arm approaches; retract/close only after
++  the arm is clear. On error with a plate in the gripper and the arm healthy: finish the place to a known free nest,
++  then SAFE.
++- **Centrifuge balance:** every spin has a counterweight of the same plate type and fill (≤ 2 g) in the opposite
++  position; the code shows where it comes from and where it goes after.
++- **Parallel phases:** only device-internal waits (incubation, spin, shake) overlap with arm work; never two
++  commands to the same device at once; `asyncio.gather` results are checked and one failure cancels/cleans the rest.
++- **Lights-out [real device]:** every command has a timeout; complete command/reply log; failure leaves a stable
++  state and a message saying which plate, which device, what to do. "Hand-safe" arm ≠ safe for people overnight.
++
++## 4. Reviewer checklist (answer yes/no from the code)
++
++1. [scored-run] Does every `ask_operator`/`operator_confirm` call pass `timeout=` ≤ 300 s?
++2. [scored-run] Does the sum of pause timeouts plus expected device time fit within the 10 min run budget?
++3. [scored-run] Does every form call pass a non-empty `description=` naming plate, from, to, A1, lid, next motion?
++4. [scored-run] Are all form fields named in the protocol (no extra required text or Literal fields)?
++5. [scored-run] Are all yes/no fields positively named (none like `problem`, `abort`, `skip`, `not_ok`)?
++6. [scored-run] Is every yes/no answer read, and does a `False` stop the run with an error?
++7. [scored-run] Does every motion right after a pause appear as a warning in that pause's prompt?
++8. [scored-run] Are barcode, readings and pass/fail taken only from device replies or operator answers?
++9. [scored-run] Are device names built from `current_device_set()` (no `"- Sim <digit>"` literal)?
++10. [scored-run] Is every SDK command called with all parameters given explicitly?
++11. [scored-run] Is the reader carrier retracted at the end of the success path?
++12. [scored-run] Is `secure()` called before every shake and `release()` after it?
++13. [scored-run] Is the error handler's first statement a `logger.error` with the original exception?
++14. [scored-run] Is the original exception re-raised (bare `raise` or `from e`), never swallowed or `from None`?
++15. [scored-run] Can a cleanup exception never replace the original one (cleanup errors logged separately)?
++16. [scored-run] Does the failure prompt/message differ from the success prompt and say the run failed?
++17. [scored-run] Does every final message state the location of every plate (or `UNKNOWN`)?
++18. [scored-run] Are RESULT and raw readings logged before unload/cleanup steps?
++19. [scored-run] Does validation check count = requested wells, all finite, 0 ≤ OD ≤ 4, keyed by `WellIds`?
++20. [scored-run] Is RESULT valid JSON (no NaN) with timestamps, device names, parameters, barcode, flags?
++21. [scored-run] Does a pause timeout avoid automatic retract/close/clamp and report the device state?
++22. [scored-run] Is each `Client()` reused or closed (no new client per call left open)?
++23. [scored-run] Is `sync_for()` called right before each STX `unload`/`load`?
++24. [scored-run] Does every Hettich spin have the door closed before `start()` and `runtime` > 0?
++25. [scored-run] Do VSpin `start` calls use speed ≤ 1875 and acceleration, deceleration > 0?
++26. [scored-run] Does every arm move use teach-point joints along SAFE→TRANSITION→APPROACH→NEST and back?
++27. [scored-run] Is the arm homed once at start with an empty gripper and never homed later in the run?
++28. [scored-run] Does a plate-location record update only after a confirmed step and become `UNKNOWN` on error?
++29. [scored-run] Does every spin have a counterweight placed in the opposite position/bucket?
++30. [scored-run] Are only idempotent calls retried, and no motion retried after an error?
++31. [real-device] Is the shaker clamp `release()`d before the plate is placed?
++32. [real-device] After a failed shake, are `stop()` and `home()` called before `release()`?
++33. [real-device] Is ECO mode left and the shaker state confirmed before `secure()`/start?
++34. [real-device] Is the read done with 25 flashes and a lid-off plate, and the stop→read time logged?
++35. [real-device] Are thresholds below instrument noise (e.g. 0.005 OD) flagged in the result?
++36. [real-device] Does the code never call `acknowledge_max_cycles()` outside the simulation?
++37. [real-device] Is `sync_for()` guarded so it never runs against a real STX110?
++38. [real-device] Is the incubator temperature read and checked (37.0 ± 0.5 °C) before plates go in?
++39. [real-device] Do arm moves with a plate use profile slot ≤ 3 and rail travel only at SAFE?
++40. [real-device] Does the reader carrier retract and the centrifuge door close only after the arm is clear?
++41. [real-device] Does an arm collision error stop the run without homing or freeing the gripper?
++42. [real-device] Is a VSpin `unload` only issued when the loader stage is empty by record?
++
++## Sources
++
++- Device facts: `DEVICES.md`; `docs/device-research/reader-and-shaker.md`, `centrifuges.md`,
++  `arm-and-incubator.md` (Tecan IFU, QInstruments manual, Hettich/Agilent manuals, Brooks PF400 manual 615287).
++- Generated-workflow problems: `bench/reviews/2026-12-01_v0_L1_devils_advocate.md`.
++- UniteLabs basic error handling (safe cleanup, no blind plate-move retry, human decides):
++  https://docs.unitelabs.io/automate/guides/basic-error-handling/
++- Robot error state suspends motion; operator-clearable vs reset errors (York Assuring Autonomy 2.6):
++  https://www.york.ac.uk/assuring-autonomy/body-of-knowledge/implementation/2-6/manufacturing/
++- Human-in-the-loop for automation recovery: Cameron-Robson et al. 2026,
++  https://strathprints.strath.ac.uk/97519/1/Cameron-Robson-etal-2026-Human-robot-collaboration-in-laboratory-automation.pdf
++- Rule-based script checks for self-driving labs (RABIT, DSN 2024):
++  https://dsn2024uq.github.io/Proceedings/pdfs/DSN2024-6rvE3SSpzFYmysif75Dkid/410500a353/410500a353.pdf
++- ALCOA+ data integrity: https://www.agilent.com/en/products/software-informatics/openlab-software-suite/alcoa-plus
++  (FDA 2018 Data Integrity Q&A guidance is the primary text).
++- Robot safety standards ISO 10218-1/-2:2025 (collaborative operation, ISO/TS 15066 merged):
++  https://www.osha.gov/robotics/standards
+diff --git a/docs/device-research/arm-and-incubator.md b/docs/device-research/arm-and-incubator.md
+new file mode 100644
+index 0000000..bcb7a9c
+--- /dev/null
++++ b/docs/device-research/arm-and-incubator.md
+@@ -0,0 +1,469 @@
++# Robot arm (PF400 on rail) and incubator (Liconic STX110-HCBT): real-device research
++
++Purpose: what a workflow must know so that it is safe on the REAL devices, and where the real devices differ
++from the simulation in [DEVICES.md](../../DEVICES.md). Numbers carry a source tag `[n]` (see "Sources").
++`UNCERTAIN` marks a value that I could not confirm in a primary source, or that I inferred.
++
++---
++
++## 1. Brooks PreciseFlex 400 (PF400), extended reach, 750 mm Z, on a 1 m rail
++
++### 1.1 Specifications (Brooks user manual 615287 Rev C, Appendix B [1])
++
++| Item | Value |
++|---|---|
++| Payload | 0.5 kg including the servo gripper [1]. (1.2 kg standard version without gripper.) |
++| Horizontal reach | 579 mm standard, **734 mm extended** (with servo gripper) [1] |
++| Z stroke | 400, **750**, or 1160 mm [1] |
++| Joint ranges | J2 shoulder ±93°, J3 elbow ±168°, J4 wrist ±960° (with servo gripper) [1] |
++| Repeatability | ±0.090 mm arm; ±0.05 mm linear rail [1] |
++| Speed | typical TCP speed 500 mm/s; max acceleration 2000 mm/s² [1]; rail up to 750 mm/s [1] |
++| Rail lengths | 1.0, 1.5, 2.0 m [1] |
++| Manual-mode speed limit | 250 mm/s (teach/jog mode) [1] |
++| Encoders | arm axes: absolute encoders [1]; gripper: incremental encoder, must be homed [1] |
++| Brakes | only the Z axis has a fail-safe brake; shoulder, elbow, wrist have **no** brakes [1] |
++| Stop distance | servos decelerate at ~0.12 g (1250 mm/s²): ~100 mm / 0.4 s from 500 mm/s [1] |
++| Interfaces | Ethernet TCP/IP (TCP Command Server "TCS", port 10100 typical), EtherNet/IP, web UI [1][7] |
++| Environment | 0–40 °C ambient, 10–75 % RH non-condensing [1] |
++
++### 1.2 Servo gripper (23 N spring gripper) [1]
++
++- A spring closes the fingers. **If power is lost the gripper closes and keeps holding** (spring only:
++  ~6 N at the portrait grip, ~8 N at the landscape grip, 9–10 N fully open) [1]. Brooks rates the spring force
++  as "adequate to prevent dropping titer plates weighing up to 200 g" [1].
++- Motor + spring: max closing force ~24–26 N; max opening force ~8–12 N [1].
++- Reference grips in the manual: **portrait ~83 mm, landscape ~123 mm** (SBS footprint 127.76 × 85.48 mm) [1].
++  The simulation's 124.0 mm close / 133.0 mm open is a landscape grip, consistent with this.
++- An **end-of-travel sensor** reads "fully closed" (TCS `IsFullyClosed`, true within ~2 mm of closed) [1][4].
++  At power-up: not fully closed means a plate is still in the gripper [1].
++- **Homing opens the gripper to its full hard stop** [1][4]. Brooks: "the operator should be directed to remove
++  the plate before homing the robot" [1]. Homing with a plate in the jaws drops the plate.
++- On a power-off or E-stop the servo closes the gripper slowly over a 500 ms delay [1].
++- In free mode the servo counterbalances the spring, so the fingers can be moved by hand [1]. Freeing the
++  gripper axis while a plate is held can release it. Integrators free all axes except the gripper [6].
++
++TCS gripper commands (TCS Plate-handling / SSGrip module [2][4][5][6]):
++
++| Command | Meaning |
++|---|---|
++| `GraspPlate <width_mm> <speed_%> <force_N>` | Close to slightly narrower than `width` under a force cap. Reply `-1` = something held, `0` = closed on nothing [4][5]. Positive force grips by closing, negative by opening (inside grip) [4]. |
++| `ReleasePlate <width_mm> <speed_%>` | Open to `width`, lift the force cap [4][5]. |
++| `IsFullyClosed` | End-of-travel sensor [4]. |
++| `GraspData <width> <speed> <force>` | Grasp used by the controller's own `PickPlate` [4]. |
++
++Typical values used by open-source drivers: force **10 N** (AD-SDL [5], PyLabRobot default [4], Galago [6],
++and the UniteLabs teach-point grasp); finger speed 50 % (PyLabRobot [4]), 100 % (AD-SDL [5]), 10 % (Galago [6]).
++
++### 1.3 Plate-presence checks via the gripper
++
++1. Use the `GraspPlate` reply (-1/0) when the driver exposes it [4][5].
++2. Read the gripper joint after the grab: with a plate, the jaws stop at the plate (~124 mm). With nothing, they
++   run past the target to the narrower set point [4]. AD-SDL accepts a release when the jaws are within 5 mm of
++   target [5]; a 2 mm tolerance around the expected width is stricter and safer.
++3. `IsFullyClosed` = true means the gripper is empty [1][4].
++4. Check **after the lift-off** from the nest too: a plate that stuck in the nest is "held" at the grab and lost
++   on the lift.
++
++### 1.4 Safety / collaborative behaviour
++
++- The PF400 is TÜV-verified as a collaborative SCARA. The manual says it "can only apply approximately
++  20–60 N" [1]. Brooks' example risk assessment gives a max free-space collision force of 80 N, a max trapping
++  force (downward Z at 50 mm/s) of 80 N, and max forces under manual control of 60 N [1].
++- The Brooks example workcell uses an **approach point 50 mm above the instrument and a final motion into the
++  instrument at 50 mm/s** (10 % of 500 mm/s) [1].
++- Collision detection is servo-error based. A blocked axis trips one of these errors [3][4]:
++  - `-3100` hard envelope error (position error too large): motor power is disabled.
++  - `-3122` soft envelope error.
++  - `-3101` PID output saturated > 200 ms (collision or over-drive).
++  - `-3105` motor stalled (for example, closing the gripper by position onto something rigid [4]).
++  PyLabRobot treats all four as "collision" and notes that high power drops [4].
++- Safety zones (configurable) stop motion and cut power if the TCP enters or leaves a zone [1].
++- Soft E-stop: rapid stop, power stays on (`-1045`). Hard E-stop: power off, Z brake engages (`-1028`) [1][3].
++  After a hard E-stop the shoulder, elbow, and wrist can be pushed by hand. The Z brake-release button lets the
++  Z axis fall under gravity [1].
++- "Hand-safe" does not mean "safe to have people in the cell overnight". Brooks still recommends a risk
++  assessment and safety glasses [1].
++
++### 1.5 Power-up, attach, home, free mode (TCS) [4][5][6]
++
++Sequence: `hp 1 <timeout>` (high power on) → `attach 1` (take control) → `home` if not homed (DataID 2800) →
++set profiles → move. `sysState` 21 = "GPL project attached to robot" (ready) [5].
++
++- `-1046` power not enabled, `-1009` no robot attached, `-1021` robot not homed [3].
++- With an axis outside its soft limit (for example after it was pushed in free mode) every move is refused with
++  `-1012` until the axis is driven back [4].
++- `freemode <axis>` / `freemode -1` (end). Free mode requires attachment (TCS 3.0) [2][4].
++- `halt` stops the current motion and leaves power on [4].
++- Firmware `MoveToSafe` / `movetosafe` closes the gripper **by position, without force sensing** [4]. Do not use
++  it with a plate in the gripper. Use taught SAFE joints instead.
++
++### 1.6 Motion profiles [4][5]
++
++A TCS profile has: `Speed` %, `Speed2` % (Cartesian), `Accel` %, `Decel` %, `AccRamp` s, `DecRamp` s,
++`InRange` (-1 = blend through, 0 = no settle check, >0 = settle tolerance), and `Straight` (straight-line vs
++joint-interpolated).
++
++Examples from AD-SDL [5]:
++
++| Profile | Speed | Accel/decel | Straight |
++|---|---|---|---|
++| slow | 30 % | 50 % | no |
++| fast | 120 | 100 % | no |
++| straight | 70 % | 50 % | yes |
++
++- Straight-line moves are needed for the vertical APPROACH↔NEST segment.
++- A straight-line move cannot change Righty/Lefty configuration (`-1042`) [3].
++- Near full extension a straight-line move can fail with `-1040` a few degrees before full reach [3].
++- A large Z component in a straight-line move can trip a soft envelope error unless the Z speed check
++  (TCS ≥ 3.0C2) is on [2].
++
++### 1.7 Error codes relevant to workflows [3][5]
++
++| Code | Text | What to do |
++|---|---|---|
++| -1009 | No robot attached | attach, retry once |
++| -1012 | Joint out-of-range (past soft limit) | target outside the limits: a planning bug, do not retry |
++| -1021 | Robot not homed | home **only if the gripper is empty** |
++| -1028 | Hard E-Stop | stop the run, operator |
++| -1039 | Position too close (inside the inner unreachable circle or at a singularity) | a planning bug, do not retry |
++| -1040 | Position too far (beyond reach) | a planning bug, do not retry |
++| -1042 | Can't change robot config | use joint moves or the same configuration |
++| -1046 | Power not enabled | power on (`hp 1`), only after the cause is known |
++| -1600 | Power off requested | stop the run |
++| -3100 / -3101 / -3105 / -3122 | envelope / saturation / stall = **collision** | stop the run, do not auto-recover |
++| -2800…-2823 | TCS parameter / command errors | a bug |
++
++### 1.8 Recovery after a collision or a dropped plate
++
++- PyLabRobot `recover_from_fault` re-enables power, re-attaches, and re-homes. It deliberately **does not move
++  the arm**, and the caller must "confirm the obstacle is removed" first [4].
++- With a plate still in the gripper, the home step drops the plate (see 1.2). Order: operator removes or
++  secures the plate → power on → attach → home.
++- Never auto-retry a motion after a collision error. The plate position is then unknown.
++- Dropped plate (grab check fails, or the width after the lift is wrong): stop, mark the plate location
++  `UNKNOWN`, park the arm at the nearest SAFE **without** passing through the nest area, and ask the operator.
++
++### 1.9 Teach points and approach practice
++
++- Path pattern: SAFE (folded) → TRANSITION (in front of the station, 120 mm higher) → APPROACH (25 mm above the
++  nest) → NEST. This matches the UniteLabs teach points and the common practice (AD-SDL: approach 15 mm above,
++  then a slow straight move [5]; Brooks example: 50 mm approach, 50 mm/s final motion [1]).
++- Open the gripper **before** the descent to an empty nest. Lift slowly after the grab, so a stuck or
++  misaligned plate shows up as a servo error instead of a flipped plate.
++- AD-SDL places by moving to 2 mm above the nest, then to the nest, then releasing [5].
++- Optional compliance (`EnableCompliance`) and Z height detection (`HeightDetect`) need extra controller
++  licences [5]. Do not assume them.
++- When a joint move holds a plate, keep the gripper joint at the grip width. Galago overrides the gripper value
++  of every joint target while a plate is held [6]. A taught pose that has `gripper` = open would release the
++  plate.
++
++### 1.10 Rail integration
++
++- The rail is an extra axis in the same kinematic chain (configured through DataID 16050) [1]. Arm and rail can
++  move in one interpolated motion.
++- Safe practice (my recommendation): move the rail only with the arm **folded at a SAFE pose**, so a held plate
++  never sweeps past other stations. Do not combine a long rail travel with an arm extension.
++- Rail max 750 mm/s, repeatability ±0.05 mm [1].
++
++---
++
++## 2. Liconic STX110-HCBT automated incubator
++
++### 2.1 What "HCBT" means (Liconic catalogue [8][9][10])
++
++- **HC = "Humid Cooler"**: +4…+25 °C, max ~90 % RH (STX110 flyer, 2024 [8]). The 2009 StoreX manual says
++  4–20 °C, 90–95 % RH [11].
++- **BT = "Bench-Top"**: the robotic gate and transfer station are low on the unit, transfer height
++  **200 ± 10 mm** above the table [8].
++- The incubator variant is **IC**: 33…50 °C (70 °C with the HT option), max 95 % RH [8].
++- CO2 is an **option** ("Fast CO2", "Additional CO2") [8], not standard on any climate type.
++- UNCERTAIN / IMPORTANT: by the catalogue, a real STX110-HC **cannot hold 37 °C**. The simulation and the
++  challenges say "the incubator holds 37 °C" and use a CO2 controller. The lab's unit is either configured
++  differently from the catalogue, or the name is only a label. On a real run, **read the set and actual
++  temperature (and CO2) and refuse to start if they are not at 37 °C / 5 %.** Do not trust the name.
++
++### 2.2 Specifications [8][11]
++
++| Item | Value |
++|---|---|
++| Capacity, 17 mm plates (MTP with lid) | **110** = 5 cassettes × 22 levels (23 mm pitch) [8][4] |
++| Capacity, 22–24 mm plates | 85; 27 mm: 75; deep-well 44 mm: 50; 53 mm: 40 [8] |
++| Max plate height in a 22-level cassette | ~17 mm including the lid (cassette pitch 23 mm) [4][8] |
++| Temperature (HC) | 4…25 °C; (IC) 33…50 °C. Absolute maximum 50 °C, or 70 °C with HT: higher damages the drives [11] |
++| Humidity sensor accuracy | ±1.5 % RH at 23 °C [11]; temperature resolution 0.1 °C (PT100) [11] |
++| CO2 sensor | NDIR, warm-up 5 min to operate, **30 min to full accuracy** [11] |
++| CO2 gas use (5 %, 37 °C) | <1 l/h standby; ~7 l/h with 2-min access cycles; ~18 l/h with 30-s cycles [11] |
++| Width | 485 mm (flyer) [8] |
++| Interface | RS-232, 9600 baud, even parity; PLC-style `ST/RS/RD/WR` commands [11][4][6] |
++
++### 2.3 Transfer station, gate, handling time
++
++- The transfer station is **outside** the climate chamber, at the robotic gate. A plate on the transfer
++  station is at ambient conditions [11].
++- The handler turns the shovel to the transfer station, then lifts and lowers to get or put the plate [11].
++  The gate opens only for the transfer and closes when the handler is turned in [11].
++- Plate sensors:
++  - Transfer-station plate sensor `RD 1813` (optional on some units [8]; "all StoreX transfer stations are
++    equipped" in the 2009 manual [11]).
++  - Shovel sensor `RD 1812`.
++  - 2nd transfer-station sensor `RD 1807` [11].
++  - Real drivers check that after an unload `1813`=1 and `1812`=0, and after a load `1813`=0 and
++    `1812`=0 [6].
++- There is no per-slot occupancy sensor. Slot presence is learned while a plate is handled (shovel sensor),
++  through the optional barcode reader (`ST 1910` positions the lift for BCR reading) [11][4], or from software
++  inventory. UNCERTAIN: how the UniteLabs connector implements `check_plate_present(cassette, level)` on a
++  real unit.
++- Handling time per access:
++  - StoreX manual: UHS (ultra-high-speed) handlers max ~12 s (STX40) and **~20 s (larger units)** per access.
++    Standard handlers are about half as fast [11].
++  - Liconic brochure: "loading times down to 6 seconds" [9]. STX40 datasheet: "high speed handling (20 s)" [12].
++  - UNCERTAIN: expect **~10–40 s per load or unload** on an STX110, depending on the handler option. The
++    simulation takes 0.5 s.
++  - Drivers use 60 s (PyLabRobot [4]) to 90 s (Galago [6]) timeouts per command.
++- Climate recovery:
++  - Liconic says the small robotic gate gives the "fastest recovery times" and stable climate with frequent
++    access [12][9].
++  - The CO2 controller adds a fixed "gate access" dose per gate opening, and a larger "user access" dose after
++    the glass door opens [11].
++  - The brochure chart shows recovery over minutes, not seconds [9]. UNCERTAIN: no exact gate-recovery time is
++    published. Plan for minutes.
++  - After start-up, temperature and humidity can take **several hours** to settle (condensation is normal) [11].
++
++### 2.4 Initialization and command protocol [11][4][6]
++
++- Handshake `CR` → `CC`.
++- **Activate / initialize handling: `ST 1801`.** It is used after a cold start or after a reset (`ST 1900`).
++  Liconic: "should not be used as an on-off function" [11].
++- Ready flag `RD 1915` (1 = ready). Wait ≥200 ms after any command before the first poll; poll every
++  100–200 ms [11]. Only send a command when ready = 1 [11].
++- Unload (slot → transfer station): `WR DM0 <cassette>`, `WR DM5 <level>`, `ST 1905`. Load: same with
++  `ST 1904` [11][6].
++- Pitch / cassette type is `DM23` and levels `DM25` [11][4]. Wrong values crash the shovel into a cassette.
++- Plate-ready flag (`RD 1914` / `1815`) goes to 1 as soon as the plate is on the transfer station during an
++  unload, before the handler has finished. An arm may start its pick on this flag to save time [11].
++- Climate:
++  - Set temperature `WR DM890` (0.1 °C units, 370 = 37.0 °C); actual temperature `RD DM982`.
++  - Humidity `DM893` / `DM983`.
++  - CO2 `WR DM894` (0.01 % units, 500 = 5.00 %); actual CO2 `RD DM984` [11][4].
++
++### 2.5 Errors and states [11][4][6]
++
++- When a handling action times out: `RD 1814` (error flag) = 1, the cause is in `RD DM200`, and the reset is
++  `ST 1900` (then `ST 1801` again) [11].
++- Key DM200 codes [11]:
++
++  | Code | Meaning |
++  |---|---|
++  | 00001 | general handling timeout |
++  | 00007 / 00008 | gate open / close error |
++  | 00009 | lift positioning |
++  | 00010 | user access + manual carousel rotation |
++  | 00012 | undefined level requested |
++  | **00013** | **export while a plate is on the transfer station** |
++  | 00014 | lift init |
++  | **00015** | **plate already on the shovel** |
++  | **00016** | **no plate on the shovel** |
++  | 00017 | no recovery possible |
++  | 001xx | import (load) errors |
++  | 002xx | export (unload) errors |
++
++  Galago also maps 06163 to "Failed to load plate. There might be a plate at specified location" [6].
++- Controller errors E0–E5: relay, command, program, hardware, write-protected, base unit [4].
++- Alarms [11]: "No initialization", "Gate timeout", "Glass door timeout", "Water level low", "Access collision"
++  (glass door opened while the shovel is out: risk of damage), "System busy access".
++- **Remote access has priority over manual access.** The integrator must make sure that no remote command
++  starts while a person is accessing the unit (check the ready bit) [11].
++- The gate may move on its own (time-outs, external commands). Never let the arm or a hand into the gate
++  opening [11].
++
++### 2.6 Minimizing door/gate openings in kinetic incubations (practice)
++
++- Each gate access costs CO2 and climate. Gas use goes up ~7× (2-min cycles) to ~18× (30-s cycles) over
++  standby [11].
++- For a kinetic read, unload just in time:
++  1. Start `unload` so the plate reaches the transfer station when the arm and the reader are free.
++  2. Pick on the plate-ready flag.
++  3. Return the plate directly after the read.
++- Never park a plate on the transfer station or on a bench nest between reads. It is outside the climate
++  (see 2.3).
++- A 96-well plate taken out of 37 °C cools at the edges first. Re-equilibration takes 15–30 min [13], and
++  temperature gradients cause edge effects [14]. Keep the out-of-incubator time short and **the same for every
++  read**, and log it.
++- Do not open the user door during a run. A glass-door access also triggers an alarm and the user-access gas
++  dose [11].
++- One plate on the transfer station at a time. The single transfer station is the bottleneck. Schedule around
++  it.
++
++---
++
++## 3. Workcell-level practice
++
++### 3.1 Plate tracking
++
++- Keep one record per plate, with exactly one location at any time:
++  - nest / station names
++  - `STX_C<c>_L<l>`
++  - `STX_TRANSFER`
++  - `ARM_GRIPPER` (in transit)
++  - devices' inner positions
++  - `UNKNOWN`
++
++  Update it **after each confirmed step**: for the arm, after the grab and lift check; for the incubator,
++  after its ready flag and sensor check. Log every move with a timestamp (the challenges' `history`).
++- An action whose outcome is unknown (timeout, exception mid-move) sets the location to `UNKNOWN`, never the
++  intended target.
++- Before each pick: the source holds the plate (by your record; on the real STX also `RD 1813`/`1812`). Before
++  each place: the target is empty by your record. The real devices refuse some conflicts (STX 00013/00015);
++  the arm refuses none.
++
++### 3.2 Safe states on error
++
++| Situation | Safe action |
++|---|---|
++| Arm OK, plate in the gripper | Finish the place to a known free nest (its source, or a designated parking nest), then go to SAFE. Do not open the gripper anywhere else. |
++| Arm faulted (collision codes, E-stop) | Do **not** home, power-cycle, or free the gripper. Leave the plate held (the spring keeps it). Stop the run and tell the operator exactly where the arm and the plate are. |
++| Arm OK, gripper empty | Move to the nearest SAFE (fold), then to the SAFE of `IN_1` or a park point. |
++| Incubator error (`1814`=1) | Read `DM200` and log it. Do not reset blindly: a reset re-initializes the handler with a plate possibly on the shovel (00015). Only reset if no plate is on the shovel. |
++| Plate on the transfer station when the run aborts | Load it back into its slot if the incubator is healthy. Otherwise it is at ambient and must be in the operator message. |
++| Any device | Leave doors closed, shakers stopped, and nothing in transit. Record the last known location of every plate in the result/log. |
++
++### 3.3 Scheduling in parallel
++
++- The arm is a single resource. Lock it per move sequence, from SAFE back to SAFE.
++- Incubator unload/load (10–40 s real) can run while the arm serves another station, as long as nothing
++  needs `STX_TRANSFER` in that time.
++- Liconic short-access commands allow one queued access while another executes [11]. Do not rely on this
++  through the connector.
++- Avoid deadlock: at most one plate per nest, at most one plate on the transfer station. Do not pick up a plate
++  without a reserved destination.
++
++### 3.4 "Lights-out" (overnight) rules of thumb
++
++Sources [1][11][15] plus common integrator practice.
++
++- **Pre-flight:**
++  - arm powered, attached, homed; gripper empty (`IsFullyClosed`)
++  - incubator initialized, ready = 1, error flag 0
++  - temperature and CO2 at set point (the CO2 sensor needs 30 min after power-up for full accuracy [11])
++  - gas supply available
++  - expected plates present, destination nests empty
++- **Every command has a timeout.** Motions are never blindly retried. Only idempotent reads and status polls
++  are retried.
++- Conservative motion: reduced speed when a plate is held, slow straight-line final approach, rail moves only
++  when folded.
++- No people in the cell during unattended runs (collaborative ≠ zero risk) [1]. Remote access has priority
++  over manual access at the STX [11].
++- A complete log: every command, reply, error code, and plate move with a time, and climate readings during
++  incubations.
++- A failure leaves a stable state (3.2) and a clear message: which plate, which device, what the operator must
++  do.
++
++---
++
++## 4. Real device vs simulation (DEVICES.md)
++
++### PF400
++
++| # | Simulation | Real device |
++|---|---|---|
++| 1 | `grab` always succeeds; the arm does not know where a plate is. | `GraspPlate` reports held/not held; the jaw width and `IsFullyClosed` show presence [1][4]. Check them. |
++| 2 | "Call `home` before the first move of a run." | Home **opens the gripper fully** and drops a held plate [1][4]. Only home with an empty gripper. The arm axes have absolute encoders: home mostly re-references the gripper [1][4]. |
++| 3 | Only reach / soft-limit faults (-1039, -1040, -1012). | Collisions give -3100/-3101/-3105/-3122 and drop power [3][4]. Other faults: -1021 not homed, -1046 power off, -1009 not attached, -1028 E-stop [3]. |
++| 4 | Accepts every reachable pose, no obstacle model. | Hits whatever is in the way. Only the taught SAFE→TRANSITION→APPROACH→NEST paths are known to be free. |
++| 5 | Profile slot n = 20 × n % speed. | Profiles are controller-stored sets (speed, accel, decel, ramps, InRange, straight) [4][5]. Slot contents must be read from the real controller. UNCERTAIN how the connector maps them. |
++| 6 | `force` ≤ 15 N, jaw 73–133 mm. | 23 N gripper: spring alone ~6–10 N, motor + spring up to ~24–26 N [1]. Jaw range depends on fingers and calibration (PyLabRobot default 60–145 mm [4]). |
++| 7 | No power, attach, E-stop, or free mode. | Needs power + attach; E-stop circuit; free mode; manual-mode limit 250 mm/s [1][4]. |
++| 8 | Moves take time at the profile speed. | Plus acceleration ramps and settling; a stop from 500 mm/s takes ~100 mm [1]. |
++| 9 | — | Payload 0.5 kg including the gripper [1]; spring rated for plates ≤ 200 g [1]. A full deep-well plate is near the limit. |
++
++### Liconic STX110
++
++| # | Simulation | Real device |
++|---|---|---|
++| 1 | Holds 37 °C, has a CO2 controller, no temperature command. | "HC" = Humid Cooler, 4–25 °C by catalogue [8]. CO2 is an option [8]. Temperature is settable (`DM890`) [11]. **Verify 37 °C / 5 % CO2 by reading the actual values before a run.** |
++| 2 | Does not sense the arm at the transfer station; `sync_for()` needed. | A transfer-station sensor (`RD 1813`) and a shovel sensor (`RD 1812`) exist [11]. Unloading onto an occupied station gives error 00013 [11]. **Never call `sync_for()` on the real STX** (stx_sim.py says so). |
++| 3 | `initialize` 0.4 s; `unload`/`load` ~0.5 s. | Handling ~10–40 s per access (UNCERTAIN, model dependent) [11][9][12]. Init takes "a few seconds" or more [11]. Use 60–90 s timeouts [4][6]. |
++| 4 | CO2 reading follows a new target in ~30 s. | Recovery takes minutes. The CO2 sensor needs 30 min to full accuracy after power-up [11]. Climate settles over hours after start-up [11]. |
++| 5 | Plate tokens start in C1_L1, C1_L2, C3_L5; `unload` of an empty slot raises `-25 Plate not detected`. | Real errors come as the error flag + `DM200` codes (00016 no plate on the shovel, 0002xx export errors) [11]. UNCERTAIN how the connector maps them to `BarcodeError` codes. |
++| 6 | `check_plate_present(cassette, level)` per slot. | No per-slot sensor; slot presence comes from handling, the optional barcode reader, or inventory [11][8]. UNCERTAIN how the real connector answers. |
++| 7 | — | Manual access (user/glass door) conflicts with remote commands. "Access collision" alarm; remote has priority [11]. |
++| 8 | — | Max plate height in the 22-level cassette is ~17 mm including the lid [8][4]. Taller labware needs other cassettes. |
++
++---
++
++## 5. Recommended default parameters for workflows
++
++### PF400 (in the simulation's terms; verify on the real controller)
++
++| Parameter | Default | Why |
++|---|---|---|
++| Grip close width (SBS plate, landscape) | **124.0 mm** (taught NEST grasp) | Manual landscape grip ~123 mm [1]; UniteLabs teach point |
++| Open width before an approach / after a release | **133.0 mm** | Taught grasp; inside the jaw range |
++| Grip force | **10.0 N** (range 5–15 N) | Teach-point grasp; PyLabRobot / AD-SDL / Galago default [4][5][6]; spring alone ~6–8 N [1] |
++| Grip / release finger speed | **50.0 %** | PyLabRobot default [4] |
++| Lidded plate | same width, grip the **plate body below the lid skirt** (taught NEST Z) | Gripping the lid only lifts the lid. UNCERTAIN: depends on the taught Z and the plate type |
++| Plate-held check | after the grab and after the lift: jaw width within **±2 mm of 124.0 mm**, and not fully closed | [1][4][5] |
++| APPROACH ↔ NEST (vertical, plate or not) | slowest profile: sim slot **1** (20 %), straight line | Brooks example: final motion at 50 mm/s = 10 % [1] |
++| TRANSITION ↔ APPROACH | sim slot 1–2 (20–40 %) | near the devices |
++| SAFE ↔ TRANSITION, with a plate | sim slot **2** (40 %), max 3 (60 %) | holding force ~10 N; liquid in open wells |
++| Transit, empty gripper | sim slot 3–4 (60–80 %) | never slot 5 (100 %) on a first real run |
++| Profile slots ≤ 0 | never | 0 % or undefined speed in the sim mapping |
++| Rail moves | only at SAFE (arm folded), not combined with an extension | collision risk while sweeping |
++| Approach offset | 25 mm (taught APPROACH); do not shorten | Brooks example uses 50 mm [1] |
++| `home` | once at the start, **only if the gripper is empty** | home opens the gripper [1] |
++| Move timeout | ~3 × (distance / speed) + 10 s | catch hung moves |
++| Retries | 0 for moves; ≤ 1 for attach / power after a known cause | position unknown after a failure |
++
++### Liconic STX110
++
++| Parameter | Default | Why |
++|---|---|---|
++| `initialize` | once per connector restart, before any plate command; check that ready = 1 first | [11]; DEVICES.md |
++| CO2 target | 5.0 % (as the protocols ask) | standard for cell work; ELISA itself needs no CO2 |
++| Temperature (real) | read the set and actual value (`DM890` / `DM982`); require 37.0 ± 0.5 °C before plates go in | HC catalogue range 4–25 °C [8] |
++| Command timeout, load/unload | **90 s** (60 s minimum) | real handling 10–40 s [11]; drivers use 60–90 s [4][6] |
++| Initialize timeout | 60 s | UNCERTAIN; "a few seconds" in the manual [11] |
++| Ready polling (real) | first poll ≥ 200 ms after a command, then every 100–200 ms | [11] |
++| Plates on the transfer station | max 1; pick right after `unload`; `load` right after the place | ambient outside the gate [11] |
++| Time on the transfer station or bench between reads | as short as possible and **the same each cycle**; log it | plate cooling and edge effects [13][14] |
++| Plate height in the 22-level cassette | ≤ 17 mm including the lid | 23 mm pitch [4][8] |
++| Slot choice | the plate's own slot; never a slot that the inventory marks occupied | 06163 / 00015 errors [6][11] |
++| After an error | read the error flag and DM200, log, reset (`ST 1900`) only if the shovel is empty | [11] |
++| On the real device | **never call `sync_for()`** | shared/utils/stx_sim.py |
++
++---
++
++## Sources
++
++1. Brooks Automation, *PreciseFlex 400 Robots – User Manual*, 615287 Rev C (2025): specs, gripper, safety,
++   example risk assessment.
++   https://manuals.brooks.com/getmedia/968fcb26-d347-4404-b9ab-bbd910447975/PreciseFlex_400.pdf
++2. Brooks, *TCP Command Server release notes* (3.0D5, Dec 2025).
++   https://manuals.brooks.com/getmedia/ffc8b2cd-53b8-41c5-bd8b-21237239b704/TCS_Release_Notes_12-15-25.txt
++3. Brooks GPL error code reference: robot errors and servo errors.
++   https://www2.brooksautomation.com/Controller_Software/Software_Reference/GPL_Error_Code/robot_errors.htm ·
++   https://www2.brooksautomation.com/Controller_Software/Software_Reference/GPL_Error_Code/servo_errors.htm
++4. PyLabRobot: PreciseFlex driver (`pylabrobot/brooks/precise_flex/driver/{master,features/arm,features/gripper}.py`)
++   and Liconic backend (`pylabrobot/legacy/storage/liconic/`).
++   https://github.com/PyLabRobot/pylabrobot/tree/main/pylabrobot/brooks/precise_flex ·
++   https://github.com/PyLabRobot/pylabrobot/tree/main/pylabrobot/legacy/storage/liconic
++5. AD-SDL (Argonne RPL) `pf400_module`: `pf400.py`, `pf400_constants.py`, TCS instructions.
++   https://github.com/AD-SDL/pf400_module · lab page: https://rplab.readthedocs.io/en/latest/instruments/pf400.html
++6. Science Corp. Galago tools: PF400 and Liconic drivers.
++   https://github.com/sciencecorp/galago-tools (`tools/pf400/driver.py`, `tools/liconic/driver.py`)
++7. Brooks PF400 product page. https://tw.brooks.com/preciseflex-robots/preciseflex-400
++8. LiCONiC, *STX110 flyer* (12.2024): climate options, capacities, BT/SA dimensions, options.
++   https://www.liconic.com/files_flyer/STX110_Flyer_2024.pdf · https://www.liconic.com/products/stx110.php
++9. LiCONiC, *StoreX Series brochure*: climate codes, "loading times down to 6 seconds", recovery chart.
++   https://www.liconic.com/storex.pdf · https://www.liconic.com/products/stx.php
++10. LiCONiC product overview: https://www.liconic.com/files_flyer/Liconic_Product_Overview_2026.pdf (linked, not read in full)
++11. LiCONiC, *StoreX Series operating manual* STX_V078 (2009): handling, gate, sensors, alarms, RS-232 commands,
++    DM200 error codes, CO2 option. https://www.artisantg.com/info/liconic_stx_manual.pdf
++12. LiCONiC, *StoreX STX40 datasheet* (2008): climate codes, BT/SA, "high speed handling (20 s)".
++    https://www.artisantg.com/info/liconic_stx_datasheet.pdf
++13. Molecular Devices, application note on temperature-controlled kinetics (plate equilibration 15–30 min).
++    https://www.moleculardevices.com/en/assets/app-note/br/temperature-controlled-kinetics-with-spectramax-microplate-readers
++14. Thermo Fisher, "Can you reduce the edge effect in your cultures?"
++    https://thermofisher.com/blog/cellculture/can-you-reduce-the-edge-effect-in-your-cultures
++15. Thermo Fisher, "Optimizing cell culture conditions in automated incubation workflows".
++    https://www.thermofisher.com/blog/connectedlab/optimizing-cell-culture-conditions-automated-incubation
+diff --git a/docs/device-research/centrifuges.md b/docs/device-research/centrifuges.md
+new file mode 100644
+index 0000000..9a35743
+--- /dev/null
++++ b/docs/device-research/centrifuges.md
+@@ -0,0 +1,228 @@
++# Centrifuges: real-device research
++
++Devices: **Hettich SBS 300 (R) Robotic** and **Agilent Microplate Centrifuge (VSpin) with Access2 loader**.
++Purpose: safe parameter choices, implicit steps, error handling, and sim-vs-real differences for the ELISA
++workflows. Read with `DEVICES.md` (sections "Hettich SBS 300" and "Agilent VSpin with Access2 loader").
++
++Legend: **[src N]** = see Sources. **(uncertain)** = not confirmed by a primary source; treat as a guess.
++
++---
++
++## 1. Hettich SBS 300 / SBS 300 R Robotic
++
++### 1.1 Specs and real limits
++
++| Item | Real device | Source |
++|---|---|---|
++| Models | SBS 300 Robotic (8300, air cooled, **no active cooling**); SBS 300 R Robotic (8305, external liquid chiller) | [1][2] |
++| Max speed / RCF | 6,300 rpm / 4,615 × g (some translated sheets say 4,593 × g) | [1][2][3] |
++| Rotor | Swing-out, 2-place, 90° swing angle, rotor 8322-R + buckets 8330-R/2 | [1][2] |
++| Radius | 104 mm (both MS and DWP plates) | [1] |
++| Plates | 2 SBS plates, max **128 × 86 × 46 mm** (MS) / 44.5 mm (DWP) | [1] |
++| Density of material | max 1.2 kg/dm³ (above that: reduce speed by √(1.2/ρ), Hettich general rule) | [1][6] |
++| Imbalance | "Imbalance tolerance 50 g"; "Imbalance switch-off" | [1][2] |
++| Run-up / run-down (braked) | 63 s / 29 s (at max speed, fastest levels) | [1][2] |
++| Acc./brake levels | 9 levels each (stated for Hettich robotic line; MIKRO 220 sheet) | [2] |
++| Hatch | Front or top loading hatch, opening time < 6 s, overcurrent limitation on closing; hatch stops and reopens if blocked | [1][7] |
++| Positioning | Fast + slow positioning mode, 5 s positioning time, accuracy ±0.5° | [1] |
++| Safety | Automatic rotor recognition, imbalance switch-off, overtemperature fuse, key switch for manual operation, optional error display | [1] |
++| Interface | RS-232 (Hettich serial protocol; the "C-Control" connector name is UniteLabs', no public protocol doc found) | [1][4] |
++| Temperature (R only) | Recommended chiller JULABO MAGIO MX-2500F. Pre-cool to 4 °C takes **18 min** (at 800 rpm, 22 °C room). Lowest reachable: **6 °C at 3,000 × g, 15 °C at 4,615 × g**. Rotor table lists 4 °C. No published upper limit (uncertain; sim allows up to 40 °C) | [2][4] |
++| Plate RCF | "The max. permissible RCF for the microtiter plates used should be verified with the individual manufacturers." | [1] |
++
++### 1.2 Balancing
++
++- Hettich states an imbalance **tolerance of 50 g** for the SBS 300 Robotic [1]. The protocol's **2 g** rule is far
++  stricter, which is good: keep it. A larger difference does not trip the switch-off, but it adds bearing
++  wear and vibration on a robot-loaded bench.
++- Always load **both positions**: sample plate opposite a counterweight plate of the same plate type, with the
++  same filled volume (water) and the same lid/seal state. There is no balance in the workcell, so the workflow
++  can only enforce "same labware + same volume" and should log the assumption. Make sure an operator confirms
++  the counterweight mass at setup.
++- On imbalance the real device switches off (it brakes to stop) and reports `IMBALANCE`. Remedy in Hettich
++  manuals: open lid, check loading, repeat; if it persists, mains reset [6]. **The simulation does not model
++  imbalance.**
++
++### 1.3 Implicit / prerequisite steps (real device)
++
++1. Power on, rotor recognition happens at **each start** [5]. Run is cancelled if the rotor changed.
++2. (R only) Pre-cool before the plate goes in: start the chiller ≥ 20 min before the spin (18 min to 4 °C [4]).
++   Make sure the target is reachable at the chosen RCF (≥ 6 °C at 3,000 × g).
++3. `move_to(position=n)` with the rotor at standstill → `door_controller.open()` → arm places plate →
++   repeat for the other position (counterweight) → **`door_controller.close()` before `start()`**.
++4. Plate orientation: A1 in a consistent corner for both plates (uncertain whether Hettich specifies one; the
++   swing bucket makes it irrelevant for balance but matters for downstream reader steps).
++5. `update(...)` all run parameters, read back with `get_config()` and compare (verify-before-start).
++6. `start()` → wait for standstill → `move_to(n)` (also ends positioning mode) → open door → unload → close
++   door (closed door is the safe idle state; keeps dust out and stops hands/arm entering).
++7. Lid/door opens only at standstill with power on [7]. After power failure: manual emergency release (key /
++   service only), not something the workflow can do.
++
++### 1.4 Error states and recovery (from Hettich robotic manuals; SBS-specific list not public)
++
++| Error | Meaning | Recovery / workflow action |
++|---|---|---|
++| IMBALANCE | uneven load, or lid lock error | Stop workflow, open door, check balance, re-run once; then human |
++| Hatch / POS-ERROR (40–49, 48.x light barrier) | hatch blocked or positioning fault | Do not retry blindly; human check of arm/gripper position |
++| ROTORCODE / rotor recognition | wrong/unknown rotor | Human; never override |
++| N > MAX / N < MIN, TACHO, CONTROL-ERROR, FU/CCI | speed / electronics | Mains reset (off ≥ 10 s) by human, then repeat |
++| MAINS INTERRUPT | power failure during run | Run did not finish; repeat spin (sample integrity check) |
++| Temperature errors (51–55, 97, 98) | overtemperature / cooling | Let cool, human |
++| Cycle counter (e.g. "CYCLES 5120 of 30000") | rotor/bucket service life | Max cycles must not be acknowledged by the agent; service interval is a human decision |
++
++Source: ROTINA 380 / ROTANTA 460 Robotic manuals [5][6][7]; same Hettich control family, assumed similar for SBS
++300 (uncertain).
++
++### 1.5 Simulation vs real (Hettich)
++
++| Topic | Simulation (`DEVICES.md`) | Real device |
++|---|---|---|
++| Ramp time | level 9 = 60 s, level 1 = 600 s, independent of target speed | 63 s run-up to **max** speed; to 1,000 × g it should be much shorter (uncertain exact) |
++| Brake time | same formula as ramp (60 s at level 9) | 29 s from max speed, braked |
++| Brake 0 | ~100 min | free coast, long but much shorter (uncertain) |
++| Below cutoff | 2 rpm/s → high cutoff costs minutes | unknown; keep cutoff low anyway |
++| Door | ~10 s | hatch < 6 s |
++| `move_to` | ~4 s | ~5 s, ±0.5° |
++| Imbalance | not simulated | 50 g tolerance, switch-off + error |
++| Max cycles | 9,990 of 10,000, raises after 10 runs, agent can `acknowledge_max_cycles()` | cycle counter is a **service-life** limit for rotor/buckets; acknowledging/resetting is a human/service decision |
++| Temperature | model `SBS_300_R`, ~1 °C/s, up to 40 °C | needs external chiller; 18 min to 4 °C; min temp depends on RCF; plain SBS 300 has no temperature control at all |
++| Rotor recognition | `NoRotorError` only | recognition run at every start; can cancel the run |
++| Light barriers / hatch obstruction | not simulated | hatch stops/reopens, POS-ERROR 48.x |
++
++### 1.6 Recommended default parameters for workflows (Hettich)
++
++| Parameter | Default | Why |
++|---|---|---|
++| `rcf_mode` | `True` | Protocols give × g; RCF is radius-independent |
++| `target_rcf` | **300 × g** (spin-down); never > 1,000 × g for polystyrene ELISA plates without plate-maker confirmation | Collect droplets, remove bubbles; well below 4,615 × g |
++| `target_speed` | rpm equivalent at 104 mm: 300 × g → 1,600; 500 × g → 2,070; 1,000 × g → 2,930 | sim requires both targets, consistent values |
++| `radius` | value from `get_config()` (104 mm) | never hard-code a different rotor |
++| `runtime` | **60 s** (range 30–120 s for spin-downs); **never 0** (0 = continuous) | |
++| `time_at_speed` | `True` | runtime = time at force, matches protocol wording |
++| `ramp` / `brake` | **9 / 9** for aqueous spin-downs; 5–7 brake if pellet/cells must not be disturbed | fastest; brake 0 is ~100 min in sim |
++| `brake_cutoff_speed` | **50 rpm** | high cutoff wastes minutes (sim 2 rpm/s) |
++| Temperature (R) | room temp (≈ 20–25 °C) unless protocol says otherwise; if 4 °C, pre-cool ≥ 20 min and keep RCF ≤ 3,000 × g | |
++| Balance | counterweight in the other position, ≤ 2 g difference | protocol rule; real tolerance 50 g |
++| Post-run | wait for standstill, `move_to`, open, unload, **close door** | safe idle |
++| Max cycles | **fail and ask a human**; do not auto-acknowledge | service life |
++
++---
++
++## 2. Agilent Microplate Centrifuge (VSpin) with Access2 loader
++
++### 2.1 Specs and real limits
++
++| Item | Real device | Source |
++|---|---|---|
++| Speed / force | 0–**3,000 rpm**, max **1,000 × g** on the plate (VWorks: 0.1–1,006.2 × g) | [8][9][11] |
++| Effective radius | ≈ 4 in / **10 cm** (PyLabRobot uses 10.0 cm, 3,000 rpm max) | [8][12] |
++| Acceleration | 7.5 s from 0 to 3,000 rpm (≈ 400 rpm/s nominal) | [8][12] |
++| Mounting limit | "Do not operate the VSpin above speeds of **1500 RPM** unless it is securely mounted to a structure approved by Agilent" (1,500 rpm ≈ **251 × g**, which is also the VWorks default RCF) | [9][10] |
++| Plates | 2 buckets; max plate height **48.3 mm (1.90 in)**; deep-well plates allowed | [8] |
++| Payload | max **250 g per bucket** (plate + contents) | [9] |
++| Imbalance | buckets "must be balanced to within **10 grams**"; the VSpin will not spin unbalanced loads; hardware imbalance sensor | [9][12] |
++| Door | motorised door, locked during spin; bucket lock; door-open / door-locked / bucket-lock sensors checked during spin | [12] |
++| Weight | 34.7 kg with Access2 | [9] |
++| Access2 loader | 3-axis gripper; y+ points toward the centrifuge door; plate height setting = bottom of plate to grip point; optical plate sensor on stage; bucket positions must be taught/calibrated | [10][12] |
++| Interface | USB (FTDI, NMC/PIC-SERVO protocol); VWorks driver; SiLA driver listed by EQUIcon | [12][13] |
++
++### 2.2 Balancing
++
++- Real rule: ≤ **10 g** difference [9]. Protocol rule 2 g is stricter: keep it.
++- VWorks counterweight modes [11]: **Fixed counterweight** (stays in centrifuge), **Interchangeable** (robot
++  fetches it from a nest), **Use 2 protocol plates**. For a single ELISA plate use a fixed counterweight in the
++  other bucket (same plate type, water to the same mass), loaded once at setup and recorded in the workflow.
++- "Matching plate types does not guarantee balance. Verify that the two loads have equal total mass." [12]
++- On imbalance the real device aborts the spin (imbalance input) [12]. **The simulation does not model it.**
++
++### 2.3 Implicit / prerequisite steps (real device)
++
++1. Mount check: only exceed 1,500 rpm if the unit is bolted to an Agilent-approved structure [9].
++2. `initialize` + home rotor; ready = connected + initialized + homed + idle + no recovery flag [12].
++3. Bucket 1 position must be calibrated once per device (else `BucketPositionNotCalibratedError`) [12].
++4. Counterweight must already be in the other bucket (fixed counterweight) before the first sample.
++5. Loading: rotor presents an **empty** bucket at the door, door opens, loader stage must hold the plate (A1
++   orientation as taught; uncertain which corner, check the teach point), loader parked; `load(bucket)` [12].
++6. Spin: door closes and locks, bucket unlocks, spin, then **rotor position is unknown** → re-home / present
++   bucket before unload [12].
++7. Unload: occupied bucket presented, stage **empty** (else collision risk) → `unload(bucket)` → arm takes plate
++   from stage.
++8. Lids: plates must fit under 48.3 mm with lid; sealed or lidded plates recommended to avoid aerosol/spill.
++
++### 2.4 Error states and recovery
++
++| Error | Real cause | Workflow action |
++|---|---|---|
++| `NotInitializedError` | connector restarted | `initialize(skip_autoloader=False)` then retry once |
++| `NotInHomeError` | rotor not homed | `home()` then retry once |
++| Imbalance during spin | > 10 g difference / plate not seated | stop, unload, human check; no auto-retry |
++| Door open / door-lock lost during spin | interlock | abort, human |
++| `NoPlateOnStageError` / `NoPlateInCentrifugeError` | plate missing / sensor | stop; do not repeat the arm move blindly (plate may be dropped) |
++| `BucketPositionNotCalibratedError` | bucket not taught | human calibration ("do not force the rotor by hand") [12] |
++| Servo position error / timeout | mechanical fault | `recovery_required`: human; do not continue [12] |
++| E-stop | physical emergency stop is the authority [12] | human |
++
++### 2.5 Simulation vs real (VSpin)
++
++| Topic | Simulation | Real device |
++|---|---|---|
++| Max speed | **1,875 rpm** (≈ 393 × g at 10 cm) | 3,000 rpm / ~1,000 × g (only ≤ 1,500 rpm ≈ 251 × g if not bolted down) |
++| Parameter unit | rpm (`speed`) | VWorks / PyLabRobot use × g; convert with r = 10 cm |
++| Ramp time | `(rpm/60·8000)/(12903.2·accel)` → 19.4 s at 1,875 rpm | datasheet 7.5 s to 3,000 rpm (sim is slower; harmless) |
++| Deceleration | instant | real braking takes seconds |
++| `acceleration=0` | passes validation, then divides by zero | real APIs require > 0 (1–100 %) |
++| Plate sensor | always reports a plate | real optical sensor → `NoPlateOnStageError` possible |
++| Imbalance | not simulated | sensor, ≤ 10 g |
++| Mounting limit | none | 1,500 rpm unless mounted |
++| Timing | `initialize` 3.7 s, `load` 14 s, `unload` 10 s | unknown (uncertain), likely similar order |
++
++### 2.6 Recommended default parameters for workflows (VSpin)
++
++| Parameter | Default | Why |
++|---|---|---|
++| `speed` | **1,500 rpm** (≈ 250 × g) for spin-downs; max 1,875 in sim; never > 1,500 on the real unit unless mounting is confirmed | VWorks default 251 × g = 1,500 rpm mounting limit |
++| 300 × g request | 1,640 rpm at 10 cm (fits sim, needs mounted real unit) | rpm = √(g / (1.118e-5 × 10)) |
++| `duration` | **60 s** (30–120 s) | spin-down |
++| `acceleration` / `deceleration` | **0.8 / 0.8** (PyLabRobot default); never 0 | sim divides by 0 |
++| Counterweight | fixed counterweight in the other bucket, same plate type, ≤ 2 g | protocol; real 10 g |
++| Before load | `initialize`, then `load` only to an empty bucket | |
++| After spin | `unload` the same bucket, arm removes plate, stage left empty | safe idle |
++| Plate | ≤ 48.3 mm high with lid, ≤ 250 g incl. contents | spec |
++
++---
++
++## 3. Shared guidance for ELISA plates
++
++- **RCF ↔ rpm:** RCF = 1.118 × 10⁻⁶ × r(mm) × rpm². Hettich r = 104 mm: 300 × g = 1,606 rpm, 500 × g = 2,073 rpm,
++  1,000 × g = 2,933 rpm. VSpin r ≈ 100 mm: 250 × g = 1,495 rpm, 300 × g = 1,638 rpm, 1,000 × g = 2,991 rpm.
++- **Typical spins in ELISA / plate assays** (common lab practice, uncertain as a universal rule): brief spin-down
++  to collect liquid and remove bubbles, **200–1,000 × g, 30–120 s**; 300 × g for 1 min is a safe default.
++  Inverted "blot spins" after washing are done at low g, but are not robot-friendly: do not invent them.
++- **Max RCF for polystyrene plates:** no general value from Corning/Greiner found. Polystyrene is stiff but brittle;
++  plates crack if only the rim/ridges bear the load [14]. Hettich says to check the plate maker's limit [1]. Stay
++  ≤ 1,000 × g for standard flat-bottom ELISA plates unless the datasheet of the exact plate allows more (uncertain).
++- **Fill / spill:** spin with a lid or seal; swinging buckets keep the plate horizontal at speed, so no spill from
++  the angle, but splashing at fast ramps is possible with overfilled wells.
++- Protocol steps humans skip that the workflow should add: counterweight loaded; balance check; door closed
++  before start and after unload; read back parameters before start; wait for standstill; pre-cool if cold
++  spin; check plate height with lid; log every spin (RCF, rpm, time, ramp, brake, temp).
++
++## Sources
++
++1. Hettich, SBS 300 / 300 R Robotic datasheet (DS.0525-EN): https://www.hettichlab.com/downloadcenter/Products/Datasheets/SBS300-300R-Robotic_EN.pdf
++2. Hettich, Automated centrifuges brochure (F 0923 EN): https://analytics-shop.com/media/Hersteller/Kataloge/hettich-gb/Hettich_Robotic_EN.pdf
++3. Hettich, SBS 300 Robotic product page: https://www.hettichlab.com/en/product/sbs-300-robotic/
++4. Hettich, SBS 300 R Robotic chiller sheet: https://www.hettichlab.com/downloadcenter/Products/Catalogs_Brochures/SBS300R-Robotic-Chiller_EN.pdf
++5. Hettich ROTINA 380 Robotic manual (rotor recognition, cycle counter, speed reduction): https://www.manualslib.de/manual/522319/Hettich-Rotina-380-Robotic.html?page=77
++6. Hettich ROTINA 380 Robotic manual, fault table: https://www.manualslib.de/manual/522319/Hettich-Rotina-380-Robotic.html?page=81
++7. Hettich ROTANTA 460 Robotic manual, hatch/lid: https://www.manualslib.de/manual/529855/Hettich-Rotanta-460-Robotic.html?page=56
++8. Agilent Microplate Centrifuge data sheet 5990-3484EN (via search snippets; Agilent blocks direct download): https://www.agilent.com/cs/library/datasheets/Public/5990-3484EN_LO.pdf
++9. Agilent Microplate Centrifuge User Guide G5405-90001C / with Loader G5405-90002C (via search snippets): https://www.agilent.com/cs/library/usermanuals/public/G5405-90001C_CentrifugeUG_P_EN.pdf , https://www.agilent.com/cs/library/usermanuals/public/G5405-90002C_Centrifuge_wLoaderUG_EN.pdf
++10. Agilent Automated Plate Centrifugation Protocol Guide G5590-90003A and loader quick guides (via search snippets): https://www.agilent.com/cs/library/usermanuals/public/G5590-90003A_PlateCentrifugation_ProtocolGuide.pdf
++11. Agilent VWorks help, Centrifuge task: https://automation.help.agilent.com/AutomationSolutionsKB13/vworks4_ug/06_PlateHandling.10.02.html
++12. PyLabRobot VSpin driver and docs: https://docs.pylabrobot.org/dev/user_guide/agilent/vspin/hello-world.html , https://github.com/PyLabRobot/pylabrobot/tree/main/pylabrobot/agilent/vspin
++13. SiLA device list, VSpin: https://sila-standard.com/sila_device/vspin-centrifuge/
++14. Enzyscreen, Centrifugation of polystyrene MTPs: https://enzyscreen.com/article/centrifugation-of-polystyrene-mtps
++
++Not accessed: the full Agilent PDFs (HTTP 403) and an SBS 300-specific operating manual / RS-232 protocol (not
++public). VSpin facts from [8][9][10] come from search-engine excerpts of those PDFs.
+diff --git a/docs/device-research/reader-and-shaker.md b/docs/device-research/reader-and-shaker.md
+new file mode 100644
+index 0000000..fad708c
+--- /dev/null
++++ b/docs/device-research/reader-and-shaker.md
+@@ -0,0 +1,412 @@
++# Real-device research: Tecan Infinite 200 PRO reader and QInstruments BioShake 3000-T elm
++
++Purpose: inform the workflow agent about the behaviour of the REAL devices behind the simulated connectors
++described in `DEVICES.md`, so that generated workflows are safe on real hardware. Every claim has a source
++number (see [Sources](#sources)). Statements marked **(uncertain)** are inferences, typical values, or come
++from a related instrument; check them on the real device before you trust them.
++
++---
++
++## 1. Tecan Infinite 200 PRO (absorbance)
++
++### 1.1 Variants: F (filter) vs M (monochromator)
++
++| Item | Infinite F200 PRO (filter) | Infinite M200 PRO (monochromator) | Source |
++|---|---|---|---|
++| Absorbance wavelength range | 230–1000 nm, only the filters installed in the slide | 230–1000 nm, 1 nm steps, no filter needed | [T1] §5.5 |
++| Bandwidth | Set by the filter (absorbance filters are 2–10 nm band pass) | < 5 nm at ≤ 315 nm, < 9 nm above 315 nm (fixed) | [T1] §2.5, [T3] |
++| Filter capacity | Filter slide with 4 positions; filters must be defined in i-control | n/a | [T3], [T6] |
++| Wavelength accuracy | Depends on the filter | ≤ ±1.5 nm (λ > 315 nm) | [T1] §5.5 |
++| Beam diameter in the well | 0.5 mm | 0.7 mm | [T1] §2.5, §4.8.2 |
++
++The simulation ("filter 492 nm, 10 nm bandwidth, another wavelength raises `NoAbsorbanceFilterInstalledError`")
++behaves like an **F200 PRO with one 492 nm filter**. Tecan lists 492, 620, 630 and 650 nm absorbance filters
++for the Infinite 200 PRO [T6]. A real F200 PRO can read a reference wavelength only if the slide also holds a
++620/630/650 nm filter.
++
++### 1.2 Specifications and operating limits
++
++| Parameter | Value | Source |
++|---|---|---|
++| Measurement range | 0–4 OD. Values above 4 OD are reported as `OVER`, not as a number | [T1] §2.5, §5.5 |
++| Accuracy (96-well, 300–700 nm, 25 flashes) | 0–2 OD: < (1 % + 10 mOD); 2–3 OD: < 2.5 % | [T1] §5.5 |
++| Baseline flatness | 10 mOD (1 σ) | [T1] §5.5, [T3] |
++| Linearity | R² = 0.999 (0–2 OD) | [T3] |
++| Precision | Infinite F200 PRO: depends on the filter. Infinite M200 PRO: < 0.2 % at 260 nm | [T3] |
++| Spec conditions | "valid for measurements performed with **25 flashes** per well" | [T1] §5.5 |
++| Flashes per well | 0/1–100 in i-control. With 1 flash, the plate does not stop ("on the fly") | [T2], [T1] §5.3.1 |
++| Settle time | 0–1000 ms (the delay between the plate move and the read) | [T2] |
++| Fastest 96-well read (1 flash, on the fly) | < 20 s, plate in/out not included | [T1] §5.9, [T3] |
++| Read time, 96 wells × 25 flashes | **(uncertain)** about 30–60 s. Not published. Measure it on the real device and set the timeouts from that | — |
++| Filter switch time (ratio/reference) | F: 250 ms between neighbouring filters; M: 150 ms | [T1] §4.7.2 |
++| Plates | ANSI/SBS 6- to 384-well. **Max plate height 23 mm including the lid** | [T1] §4.1, §5.12.2 |
++| Recommended fill | No less than 1/3 of the maximum well volume | [T1] §5.12.2 |
++| Built-in shaking | Linear/orbital, 1–6 mm amplitude in 0.5 mm steps, 1–1000 s | [T1] §4.3 |
++| Temperature control | 5 °C above ambient up to 42 °C | [T1] §4.3 |
++| Ambient for operation | 15–30 °C, < 80 % RH, non-condensing | [T1] §5.2 |
++| Reference measurement | Before each plate the reader measures a reference with the carrier out of the beam (automatic) | [T1] §2.5 |
++
++### 1.3 Recommended settings for an OPD ELISA, stopped with acid, read at 492 nm
++
++- **Wavelength 492 nm.** OPD stopped with 3 M HCl or 3 M H₂SO₄ (Sigma) or 2.5 M H₂SO₄ (Pierce) is read at
++  492 nm (Pierce: 490 nm). Without a stop, it is read at 450 nm [E1][E2][E3].
++- **Flashes: 25.** Tecan's own i-control example of an absorbance endpoint measurement uses "492 nm, 25 flashes,
++  settle time 0 ms" [T2] §3.1. The accuracy specification also assumes 25 flashes [T1]. Tecan's guidance is to
++  increase the flashes until the noise of the blank wells no longer improves [T1] §4.7.1. The simulation uses 10.
++  A real run with 10 flashes works but is outside the spec conditions.
++- **Settle time: 0 ms by default (Tecan example).** The IFU says the settle time is "critical for absorbance".
++  The stop-and-go motion of the carrier makes the meniscus vibrate in 96-well and larger wells, so the values
++  fluctuate [T1] §4.7.1. The manual of the Tecan Spark (a different reader) recommends 100–300 ms for formats
++  of 96 wells and fewer [T7]. **(uncertain)** For read-to-read reproducibility on the Infinite, consider
++  50–100 ms if the replicate reads disagree. This costs about 5–10 s per plate.
++- **Reference wavelength: optional, 620–650 nm** (generic ELISA practice: subtracting a 620–650 nm reference is
++  "recommended but not essential" [E4] **(uncertain, weak source)**). Constraints on the Infinite:
++  - It needs a reference filter in the slide (F) [T2].
++  - It is allowed only on the first absorbance strip [T1] §4.13.
++  - It cannot be combined with Multiple Reads per Well [T1] §4.8.5.
++  - On cuvettes it disables "apply blanking" [T1].
++
++  In the simulation, use `reference_wavelength=0`, because only the 492 nm filter is installed.
++- **Plate definition:** select the PDFX file that matches the real plate (for example `GRE96ft`, `NUN96ft`).
++  The plate height in this file sets the clearance to the ceiling of the measurement chamber. With a wrong
++  definition there is a **risk of collision and spill** [T1] §1, §4.1, §5.12.2. The simulation only takes
++  `plate_layout="96"`.
++- **Lid:** remove the lid for an absorbance read. **(uncertain, general practice)** A lid adds optical surfaces
++  and condensation. If a lid stays on, i-control needs "Plate with cover", and the total height must stay
++  ≤ 23 mm [T2][T1].
++- **Shaking before the read:** the protocol mixes on the BioShake. The reader can also shake (orbital,
++  1–6 mm) [T1]. Tecan's assay guide uses 180 s of orbital shaking with a 1 mm amplitude before an MTT
++  absorbance read [T3]. If the plate shakes, keep a short pause or a settle time before the read so that the
++  meniscus is flat.
++- **Timing:** read promptly after the acid stop. **(uncertain)** The stopped OPD colour is described as "very
++  stable", but no vendor gives a validated time window [E3]. Common lab practice is to read within about
++  15–30 min, and one protocol says "within 15 minutes" [E5]. Log the stop→read interval.
++- **Read-to-read reproducibility (level 3: 2 reads, 5 % threshold):** with 1 % + 10 mOD accuracy and a
++  baseline noise of 10 mOD (1 σ), a relative difference |A−B|/mean is meaningless for wells near the blank.
++  At 0.05 OD, 5 mOD of noise is already 10 %. Expect the low standards to dominate the 5 % metric on the
++  real device **(inference from [T1])**. Make this visible in the report, for example the absolute
++  difference beside the relative one.
++- **Blank checks (level 1: pass if no well is above 0.005):** 0.005 OD is **below the instrument accuracy and
++  baseline flatness** (10 mOD). A raw read of a clear polystyrene plate also has a non-zero material
++  background **(uncertain, typically a few hundredths of an OD at 492 nm)**. On a real reader, this
++  criterion fails for an empty, clean plate unless the read is blank-corrected. It is a sim-only threshold.
++  Flag it.
++
++### 1.4 Implicit and prerequisite steps that a protocol leaves out
++
++1. **Connect and initialise.** Power-on does no initialisation. On connect, the software initialises the
++   filter wheels, the Z-drive and the plate transport. **The plate transport is not moved out automatically**
++   [T1] §4.2.1.
++2. **Warm-up.** Tecan requires ≥ 15 min only for luminescence [T1] §5.6. No warm-up is specified for
++   absorbance. **(uncertain)** A short idle time after power-on is good practice. After installation or
++   transport, wait 3 h before power-on (condensation) [T1] §3.5.
++3. **Carrier extend → place the plate → retract.** Tecan's "Plate Out/In" corresponds to the connector's
++   `extend`/`retract`. A read while the plate is out gives error 32 "MTP is in Out-Position" [T1] §8. If no
++   move-out follows the measurement, the plate stays inside [T2] §3.1. **Robot rule:** extend before the arm
++   approaches. Retract only after the gripper has released the plate and the arm is back at `APPROACH` or
++   further away, to avoid a collision or trapping the gripper.
++4. **Orientation:** "Position of well A1 must be on the upper left side" when the plate sits on the carrier
++   [T1] §4.1. Check that the arm's teach point and the plate-stand orientation agree.
++5. **Lid off**, and the plate type matches the plate definition (height!).
++6. **Condensation:** a cold plate (for example from 4 °C) that goes into the warm reader fogs the bottom of the
++   plate. Droplets on the well walls scatter light (level 2 handles this with a spin-down). **(uncertain)**
++   Equilibrate the plate to room temperature, or spin it, before the read.
++7. **Lighting and lid:** error 11 "LID open" occurs if the transport or filter lid is open during a
++   measurement, or if the room is very bright [T1] §8.
++8. **End state:** carrier **retracted** and empty, or retracted with a plate that the workflow states. The
++   level-1 spec requires a retracted carrier at the end.
++
++### 1.5 Error and safe states
++
++- The firmware errors are in [T1] §8. Relevant for automation:
++  - 11: LID open
++  - 15/16/17: X/Y/Z drive init error (plate transport hardware)
++  - 32: MTP is in Out-Position
++  - 36: checksum (USB)
++  - 38: Instrument initialisation error
++  - 42: **Instrument is locked** after a serious hardware problem, and **only a reboot** unlocks it
++  - 44: step loss
++  - 47: motor timeout
++- **Safe state:** the carrier retracted, no measurement running, and the plate position known. On an error
++  during a read, do not retry blindly. Ask the operator: the plate may be inside, and data may be partial.
++- **Results:** an `OVER` value (> 4 OD) or a missing value has to be handled (null and a flag), not parsed as a
++  number. The simulation never returns `OVER`.
++
++### 1.6 Differences from the simulation (`DEVICES.md`)
++
++| Topic | Simulation | Real device |
++|---|---|---|
++| Wavelengths | Only 492/10 nm. Others raise an error | F: the filters in the slide (up to 4). M: any 230–1000 nm |
++| Reference wavelength | Must be 0 | Possible (620–650 nm) if available. Not with MRW. Only on the first strip |
++| Flashes | 10 in the example | Spec valid at 25. Range up to 100 |
++| Settle time | 0 | 0–1000 ms. Matters for 96-well (meniscus) |
++| Plate definition | `"96"` | A PDFX with the plate height. A wrong one risks a collision or spill |
++| Lid | Not modelled | Max 23 mm with the lid. "Plate with cover" setting |
++| Plate sensing | None (reads an empty carrier) | No presence sensor either **(uncertain)**: an empty read gives plausible but wrong data. Confirm by barcode, operator, or plausibility checks |
++| Values | Deterministic, column gradient 0–0.0082 | Noise ±(1 % + 10 mOD), plate background, `OVER` > 4 OD, drift |
++| Read time | About 3.5 s for 2 wells | < 20 s for 96 wells with 1 flash. **(uncertain)** About 30–60 s with 25 flashes |
++| Errors | `NoAbsorbanceFilterInstalledError` only | The firmware error list above, a locked state that needs a reboot, lid/light errors |
++| Temperature/shaking in the reader | Not exposed | Available (not needed) |
++
++### 1.7 Recommended default parameters for workflows (reader)
++
++| Parameter | Simulation value | Real-device default | Notes |
++|---|---|---|---|
++| `wavelength` | 492 | 492 | OPD + acid stop [E1][E2] |
++| `reference_wavelength` | 0 | 0, or 620/630/650 if such a filter is installed | Optional. Document the choice |
++| `bandwidth` | 10 | The installed filter's bandwidth (F), or fixed ~9 nm (M) | Read it from the device or filter definition. Do not guess |
++| `flashes` | 10 | 25 | Spec conditions [T1]. Tecan example [T2] |
++| `settle_time` (ms) | 0 | 0 (Tecan example). 50–100 if read-to-read CV is poor **(uncertain)** | The meniscus effect [T1][T7] |
++| `plate_layout` / plate def | `"96"` | A PDFX that matches the actual plate (for example `GRE96ft`) | The height matters for the chamber clearance |
++| `wells` | All 96, A1…H12 | Same | Order results by `WellIds`, not by index |
++| Lid | — | Off | ≤ 23 mm with the lid if it stays on |
++| Before the read | `extend` → place → `retract` | Same, plus the arm clear before `retract`, A1 at upper left | — |
++| After the read | `extend` → pick → `retract` | Same. End with the carrier retracted | — |
++| Timeout per full-plate read | — | ≥ 120 s **(uncertain)** | Measure it once on the real device |
++| Result validation | — | 96 values, finite, 0 ≤ OD ≤ 4, no `OVER`. Flag an all-identical column pattern | — |
++
++---
++
++## 2. QInstruments BioShake 3000-T elm
++
++### 2.1 Specifications and operating limits
++
++| Parameter | Value | Source |
++|---|---|---|
++| Speed | **200–3000 rpm**, 1 rpm resolution, ±25 rpm regulation. "Speed values below 200 RPM are possible, but not recommended" | [Q1], [Q2] |
++| Lab-set speed limits | `setShakeSpeedLimitMin/Max` (saved in EEPROM, for example 400/2000 in the manual example). A target outside them is refused | [Q2] |
++| Max speed by load (plate + adapter + liquid) | < 80 g: 3000; < 120 g: 2500; < 150 g: 2200; < 300 g: 1800; < 500 g: 1500; > 500 g: 1000 rpm. "Always start with low frequencies and iterate upwards." **Overload is not detected** | [Q1], [Q3] §5.3 |
++| Orbit | Constant 2.0 mm diameter (amplitude 1 mm) | [Q1], [Q2] |
++| Acceleration/deceleration | **1–30 s** (a ramp time, not rpm/s), 1 s resolution. Not saved: it must be set again after a restart | [Q1], [Q2] |
++| Run time (`shakeOnWithRuntime`) | 0–999,999 s | [Q2] |
++| Temperature | Room temperature to 99 °C, 0.1 °C resolution, ±0.1 °C; uniformity ±0.5 K at 45 °C; about 7 K/min. The reported temperature is that of the heating surface, not the sample | [Q1], [Q3] §5.4 |
++| ELM (edge locking mechanism) | Diagonal, centred clamping, ±0.1 mm. Lock/unlock < 3 s, current-free in both states | [Q1], [Q2] |
++| Zero/home position | Locked by a solenoid, ±0.1 mm, monitored by a sensor | [Q1], [Q4] |
++| Plate skirt heights | 2.5 / 4.0 / 6.1 mm flange. The ELM pins must match the plate skirt | [Q4], [Q3] §4.2 |
++| Boot | About 30 s after power-on or reset. The LED is red while it boots, then green | [Q2] §3.1, [Q3] §5.5 |
++| Interface | RS-232, 9600 8N1, commands end with `<CR>`. SiLA driver from QInstruments | [Q2] |
++| Operating environment | 5–45 °C, 10–80 % RH, non-condensing. **IP20: no protection against liquids** | [Q1] |
++
++### 2.2 Recommended mixing for 96-well plates (100–300 µL)
++
++- **QInstruments recommended mixing speeds, 96-well, diluted fluids, 2 mm orbit** [Q4]:
++
++  | Fill | Speed |
++  |---|---|
++  | 10 % | 1800–2200 rpm |
++  | 25 % | 1600–2000 rpm |
++  | 50 % | 1400–1800 rpm |
++  | 75 % | 1200–1600 rpm |
++
++  A standard 96-well flat-bottom well holds about 350–390 µL **(uncertain, depends on the plate)**:
++  - 100 µL ≈ 25–30 %
++  - 200 µL ≈ 55 %
++  - 300 µL ≈ 80 %
++
++  These are the speeds for *vigorous* mixing. They are upper bounds, not safe defaults for an open plate that
++  holds acid.
++- **The lower bound is the critical frequency** (surface tension). Below it, the liquid surface stays flat and
++  there is little mixing [L1]. An estimate with the Hermann/Büchs relation n_crit = √(σ·d / (4π·V·ρ·d₀)),
++  for d = 6.9 mm well diameter [Q3], d₀ = 2 mm orbit and water, gives:
++
++  | Volume | Critical speed |
++  |---|---|
++  | 100 µL | ≈ 840 rpm |
++  | 150 µL | ≈ 690 rpm |
++  | 200 µL | ≈ 600 rpm |
++  | 300 µL | ≈ 490 rpm |
++
++  An independent worked example gives 810 rpm for 100 µL with a 1 mm orbital radius (= 2 mm diameter)
++  [L2]. **(uncertain: estimate; the contact angle on polystyrene and the buffer surface tension shift it.)**
++  **Consequence:** the protocol speeds of 500–800 rpm are *spill-safe*, but they may be at or below the
++  critical speed for 100–200 µL. "Mix 60 s at 500 rpm" may hardly move the liquid. Report this to the
++  operator. Do not change the protocol on your own.
++- **Acceleration:** a high acceleration raises the peak height of the liquid above the steady state and can
++  spill [Q3] §5.3. Use moderate ramps. The manual's example uses 5 s [Q2] §3.5. A 3–5 s ramp is a reasonable
++  default.
++- **Spill and cross-contamination:** the vendor gives no maximum fill volume. Its safety rule is that the
++  "liquid fill level is low enough so no liquid is spilled", with extra care for hazardous samples [Q3] §2.
++  After the acid stop, the plate holds 2.5–3 M acid: keep the speed conservative (≤ ~1000 rpm at ≥ 200 µL)
++  **(engineering judgement)**. Never shake a lidless plate with more than about 75 % fill at the speeds in the
++  vendor table. The device is IP20, so spilled liquid can reach the electronics [Q1][Q3].
++
++### 2.3 Implicit and prerequisite steps that a protocol leaves out
++
++1. **Device ready:** after power-on or reset, wait about 30 s (boot, LED green). The state 99 means "boot
++   running" [Q2].
++2. **ECO mode:** in ECO mode the home position is **not locked** and the **ELM is deactivated**. All commands
++   except `leaveEcoMode` return `e`. After `leaveEcoMode`, poll `getShakeState` until it is `3` (stopped, locked
++   at home). The ok comes back before the device is ready [Q2] §3.1, §3.6. QInstruments recommends ECO mode
++   when the shaker is idle > 15 min [Q2].
++3. **Home before you touch the clamp:** "The ELM should only be used when the Tablar is in the home position.
++   Otherwise, it does not open as wide as possible, and … the position of the Tablar will change, while
++   opening" [Q2]. So before `release()`/`secure()`, make sure the shaker is stopped and homed (state 3). Call
++   `home()` if it is not, for example after an emergency stop, which leaves it unlocked at an undefined
++   position (state 9) [Q2].
++4. **ELM startup position:** by default the ELM is **locked after startup** (`setElmStartupPosition`, saved in
++   EEPROM) [Q2]. A workflow must **release before the arm places a plate**, and not assume an open clamp.
++5. **Robot handover order:**
++   - Place: shaker homed → ELM unlocked (state 3 = unlocked) → arm places the plate, opens the gripper, retracts
++     to `APPROACH` → `secure()`.
++   - Pick: shaker stopped/homed → `release()` → arm picks.
++
++   The ELM pins move against the plate and present a pinch/collision hazard [Q3] §2.
++6. **Verify after every set:** the vendor recommends that you check each set command with the matching get
++   command, for example `getElmState` = 1 (locked) before shaking, and `getShakeState` = 3 after a stop [Q2]
++   §3.1.
++7. **Speed must be set before each start:** the target speed is reset to 0 after any stop, and the
++   acceleration is lost after a restart [Q2]. (The connector presumably does this. **(uncertain)**)
++8. **Temperature off:** `DEVICES.md` says leave it off. On a real device, also *check* that temperature control
++   is off at the start (`getTempState` = 0). Someone may have left it on, and a heated plate changes the OPD
++   kinetics. The heating surface can be hot: a burn risk [Q2][Q3].
++9. **ELM pins match the plate skirt**, and a short test run without liquid with a new plate type [Q3] §4.1–4.2.
++
++### 2.4 Error and safe states
++
++- **State codes** (`getShakeState`) [Q2]:
++
++  | Code | Meaning |
++  |---|---|
++  | 0 | Running |
++  | 1 | Stop detected |
++  | 2 | Braking |
++  | **3** | **Stopped and locked at home (safe)** |
++  | 5/6 | Accelerating/decelerating |
++  | 7/8 | Decelerating to stop (at home) |
++  | **9** | **Stopped, NOT locked (after an emergency stop)** |
++  | 90 | ECO mode |
++  | 99 | Booting |
++
++- **ELM codes** (`getElmState`) [Q2]:
++
++  | Code | Meaning |
++  |---|---|
++  | 0 | Undefined |
++  | 1 | Locked |
++  | 3 | Unlocked |
++  | 9 | ELM error |
++
++- **`e` return** does not always mean a device error. It also means the command does not fit the current
++  state, for example:
++  - shake with no speed set
++  - already shaking
++  - **ELM open**
++  - ECO mode
++  - unlock while already unlocked
++
++  Use the get commands first [Q2] §3.6.
++- **Device errors** go to an error list (`getErrorList`) and the LED turns red. **The device must be reset**
++  (about 30 s) to clear the errors. If the reset does not help, contact service [Q2] §3.1, §3.4. Error codes
++  relevant for automation:
++  - 102: speed failure, for example a mechanical lock
++  - 103/1041: not initialised or init failed
++  - 1051: home not reached at stop
++  - 1061: over speed
++  - 2101: overheating
++  - 304/305: ELM lock/unlock timeout
++  - 306/307: ELM over current
++- **Stop modes:**
++  - `shakeOff`: decelerates over the ramp, goes home and **locks**. This is the normal stop.
++  - `shakeEmergencyOff`: stops immediately at an undefined position and is **not locked**.
++  - `shakeOffNonZeroPos`: does not go home.
++
++  After an emergency stop, `home()` is mandatory before ELM movements or a robot pick [Q2].
++- **Safe state (end of workflow or after an error):** not shaking, homed and locked (state 3), the ELM in a
++  known state (locked with a plate during a hold; unlocked and empty at the end, or as the workflow states),
++  temperature off. Optionally ECO mode after a long idle time. Never let the arm approach while the state is
++  0/2/5–8.
++
++### 2.5 Differences from the simulation (`DEVICES.md`)
++
++| Topic | Simulation | Real device |
++|---|---|---|
++| Speed range | 100–2500 rpm | **200–3000 rpm** (< 200 "possible, not recommended"). It can also be narrowed by lab-set EEPROM limits. **100–199 rpm passes in the simulation but should not be used on real hardware** |
++| Max speed by load | Not modelled | 1000–3000 rpm depending on the load weight. Overload is not detected |
++| Acceleration | 1–10 s, not simulated | 1–30 s, real ramp. A high acceleration raises the liquid peak (spill) |
++| Duration | 1–999,999 s | 0–999,999 s |
++| Clamp | No plate sensing | No plate sensing either **(uncertain; the ELM reports position only, not presence)**. Must be homed to move correctly. Starts **locked** by default after power-on. Can report an ELM error (9) |
++| ECO mode | `EcoModeActive` error, `leave_eco_mode()` | Plus: home not locked, the ELM disabled, and readiness only after polling for state 3 |
++| Errors | "Reports no device errors" | An error list. The LED turns red. A reset (about 30 s) is needed. Possible power cycle |
++| Emergency stop | Stops | Stops at an undefined position, **not locked**: needs `home()` |
++| Boot | Instant | About 30 s |
++| Temperature | Off, unused | Can be on from a previous user. A hot surface |
++| Liquids | No spill model | IP20: a spill can damage the device |
++
++### 2.6 Recommended default parameters for workflows (shaker)
++
++| Parameter | Default | Notes |
++|---|---|---|
++| `speed` | As the protocol says (500–800 rpm here), clamped to [max(200, device min, lab limit min), min(device max, lab limit max, load limit)] | Never < 200 on real hardware. Flag protocol speeds below the critical frequency (≈ 600 rpm for 200 µL) as "may not mix" **(estimate)** |
++| Upper bound for open plates with acid / ≥ 200 µL | ≤ 1000 rpm **(engineering judgement)** | The vendor table (1200–1800 rpm) is for vigorous mixing of diluted fluids |
++| `acceleration` | 5 s (3–5 s acceptable) | The vendor example. Avoid 1–2 s with full wells |
++| `duration` | As the protocol says (60–120 s) | Use `start_for_time`, not `start`/`stop`, so that the device stops itself |
++| Temperature | Off. Verify at the start | — |
++| Pre-shake checks | Not in ECO → shaker idle/homed (state 3) → plate placed → arm clear → `secure()` → ELM = locked | — |
++| Post-shake | `start_for_time` returns → state 3 (homed, locked) → `release()` → arm picks | On failure or cancel: stop, `home()`, keep the clamp **secured** until the operator decides |
++| Timeout | duration + 2 × acceleration + about 10 s | — |
++| Idle > 15 min | Optional `setEcoMode` (vendor recommendation) | Then `leave_eco_mode()` + poll before the next use |
++
++---
++
++## 3. Cross-device points for "trust on real devices"
++
++- **Order of operations around the robot:** a device is ready to receive a plate (reader carrier extended;
++  shaker homed with the ELM open) **before** the arm moves in. A device only closes or moves (`retract`,
++  `secure`) **after** the arm has released the plate and left. On any failure, leave plates clamped or inside,
++  and ask the operator. Do not let the arm grab from a device in an unknown state.
++- **Plate identity and orientation:** A1 at the upper left on the reader carrier [T1]. Neither device senses
++  whether a plate is present, so add barcode, operator confirmation, or data-plausibility checks.
++- **Acid-stopped plates:** treat them as hazardous. Use conservative shaking, no lids in the reader, and log
++  the stop→read time.
++- **Thresholds in the challenges that a real reader cannot meet:** 0.005 OD blank criterion (level 1), and
++  the 5 % mean relative difference dominated by low-OD wells (level 3). Report them, do not hide them.
++
++---
++
++## Sources
++
++- [T1] Tecan, *Instructions for Use for INFINITE 200 PRO Reader Family*, Doc. 30125944 Rev. 1.5, 2024-06 —
++  https://www.tecan.com/hubfs/Knowledgebase/Manuals/Infinite%20200%20PRO/30125944_IFU_Infinite200-PRO_V1_5_English_German-Warnings.pdf
++  (§2.5 absorbance optics, §3.5, §4.1, §4.2.1 startup, §4.3, §4.7 absorbance parameters, §4.8, §5.2/5.5/5.9
++  specs, §5.12.2 plates, §8 error codes)
++- [T2] Tecan, *Instructions for Use for i-control*, Doc. 30018668 Rev. 1.8, 2011-03 —
++  https://sharedlab.bme.wisc.edu/labs/1002A/equipment/Tecan/I-control_Software.pdf (flashes 0–100, settle
++  0–1000 ms, reference wavelength, "Plate with cover", §3.1 example 492 nm / 25 flashes / 0 ms, Move Plate)
++- [T3] Tecan, *Assay guide* (Infinite M200 PRO / F200 PRO comparison and assay parameters) —
++  https://www.cnsi.ucsb.edu/sites/default/files/2022-02/tecan_assayguide_customer_version.pdf
++- [T4] Tecan Infinite 200 PRO manuals page — https://www.tecan.com/knowledge-portal/infinite-200-pro-manuals
++- [T5] Tecan i-control product page — https://lifesciences.tecan.com/i-control?hsLang=en
++- [T6] Tecan, Infinite 200 PRO fluorescence and absorbance filters —
++  https://www.tecan.com/knowledge-portal/infinite-200-pro-fluorescence-and-absorbance-filters
++- [T7] Tecan, *Spark Instructions for Use – Reference Guide*, 30124664 v2.1 (settle time 100–300 ms; a
++  different instrument) — https://www.tecan.com/hubfs/Knowledgebase/Manuals/Spark%20series/30124664_IFU_SPARK_REF_ENGLISH_V2_1.pdf
++- [T8] Example Infinite 200 PRO i-control export (absorbance 600 nm, 25 flashes, settle 0 ms) —
++  https://static.igem.org/mediawiki/2021/9/9c/T--Brno_Czech_Republic--PROTOCOL-_table1tescan.pdf
++- [Q1] QInstruments, *Technical Data Sheet BioShake 3000-T elm* (2016-0517) —
++  https://www.qinstruments.com/fileadmin/Article/TECHNICAL-DATA-SHEET/2016-0517-TDS-BioShake_3000-T_elm-en.pdf
++- [Q2] QInstruments, *Integration Manual* v010.8 (commands, state codes, ECO, ELM, error codes, example) —
++  https://www.qinstruments.com/fileadmin/Article/MANUALS/Integration-manual-en.pdf
++- [Q3] QInstruments, *BioShake 3000-T elm Operating Manual* v013.1 —
++  https://www.qinstruments.com/fileadmin/Article/MANUALS/2016-0517-manual-BioShake_3000-T_elm-en.pdf
++- [Q4] QInstruments, BioShake 3000-T elm product page (recommended mixing speeds by fill, stop time 3–30 s,
++  SiLA driver) — https://www.qinstruments.com/automation/bioshake-3000-t-elm/
++- [Q5] QInstruments support: software/driver to control the BioShake —
++  https://qinstruments.freshdesk.com/support/solutions/articles/80000608320-what-software-or-driver-do-i-need-to-control-the-bioshake-
++- [E1] Sigma-Aldrich, OPD tablets data sheet (P7288): stop with 3 M HCl or 3 M H₂SO₄, read 492 nm —
++  https://b2b.sigmaaldrich.com/deepweb/assets/sigmaaldrich/product/documents/279/859/p7288dat-ms.pdf
++- [E2] Sigma-Aldrich, SIGMAFAST OPD (P9187): 50 µL stop per 200 µL —
++  https://perfqws.sigmaaldrich.com/deepweb/assets/sigmaaldrich/product/documents/671/455/p9187pis-ms.pdf
++- [E3] Thermo Scientific, Pierce OPD user guide MAN0011188: 50–100 µL of 2.5 M H₂SO₄, read at 490 nm —
++  https://assets.thermofisher.com/TFS-Assets/LSG/manuals/MAN0011188_OPD_UG.pdf ; "very stable" claim:
++  https://www.selectscience.net/product/opd-tablets
++- [E4] ELISA procedure (user-uploaded, weak source): reference 620–650 nm "recommended but not essential" —
++  https://www.scribd.com/document/46398803/Elisa-Procedure
++- [E5] US patent 7521202 protocol: OPD stopped with 3 N H₂SO₄, read at 490 nm within 15 min —
++  https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7521202
++- [E6] Qiagen ELISA bench guide (substrate/stop/wavelength table) —
++  https://www.qiagen.com/us/knowledge-and-support/knowledge-hub/bench-guide/protein/protein-analysis/protein-assay-elisa
++- [L1] Hermann, Lehmann, Büchs, "Characterization of gas–liquid mass transfer phenomena in microtiter plates",
++  *Biotechnol. Bioeng.* 81(2):178–186 (2003), doi:10.1002/bit.10456 (critical shaking frequency)
++- [L2] "Shake It or Shrink It: Mass Transport and Kinetics in Surface Bioassays Using Agitation and
++  Microfluidics" (arXiv 2104.03558): 96-well, 100 µL, 1 mm orbital radius → about 810 rpm critical —
++  https://arxiv.org/pdf/2104.03558
+diff --git a/shared/src/shared/steps/_helpers.py b/shared/src/shared/steps/_helpers.py
+new file mode 100644
+index 0000000..67e50c9
+--- /dev/null
++++ b/shared/src/shared/steps/_helpers.py
+@@ -0,0 +1,75 @@
++"""Open and close assigned device connections for a phase."""
++
++import asyncio
++from contextlib import asynccontextmanager
++from contextvars import ContextVar
++
++from shared.devices import check_device
++from unitelabs.sdk import Client, get_logger
++from unitelabs.sdk.core.error import TransportError
++
++_connections: ContextVar[dict | None] = ContextVar("device_connections", default=None)
++
++
++async def _close(device: str, client: Client) -> None:
++    try:
++        await client.close()
++    except Exception:
++        get_logger().exception("Could not close SDK client for %s", device)
++
++
++@asynccontextmanager
++async def device_connections():
++    """Keep SDK sessions and discovered service proxies for sequential steps in a phase."""
++    if _connections.get() is not None:
++        yield
++        return
++    connections = {}
++    token = _connections.set(connections)
++    try:
++        yield
++    finally:
++        _connections.reset(token)
++        for device, (client, _) in connections.items():
++            await _close(device, client)
++
++
++async def _invoke(service, feature: str, action: str, first_value: bool, parameters: dict):
++    controller = getattr(service, feature)
++    result = await getattr(controller, action)(**parameters)
++    if not first_value:
++        return result
++
++    async with asyncio.timeout(10), result as subscription:
++        async for value in subscription:
++            # The SDK sends subscription metadata before the property value.
++            if not isinstance(value, dict) or "source" not in value:
++                return value
++    raise RuntimeError(f"No value returned for {action}")
++
++
++async def command(device: str, feature: str, action: str, *, first_value: bool = False, **parameters):
++    connections = _connections.get()
++    if connections is not None and device in connections:
++        _, service = connections[device]
++        return await _invoke(service, feature, action, first_value, parameters)
++
++    service_id = check_device(device)
++    client = Client()
++    try:
++        try:
++            service = await client.get_service(service_id)
++        except TransportError as error:
++            get_logger().warning("Service discovery for %s failed: %s. Retrying once.", device, error)
++            service = await client.get_service(service_id)
++    except BaseException:
++        await _close(device, client)
++        raise
++    if connections is not None:
++        connections[device] = (client, service)
++        return await _invoke(service, feature, action, first_value, parameters)
++
++    try:
++        return await _invoke(service, feature, action, first_value, parameters)
++    finally:
++        await _close(device, client)
+diff --git a/shared/src/shared/steps/bioshake/__init__.py b/shared/src/shared/steps/bioshake/__init__.py
+new file mode 100644
+index 0000000..30dea43
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/__init__.py
+@@ -0,0 +1,21 @@
++"""Steps for bioshake."""
++
++from ._steps import (
++    home_shaker,
++    leave_eco_mode,
++    release_clamp,
++    secure_clamp,
++    shake,
++    stop_shake,
++    verify_idle,
++)
++
++__all__ = [
++    "home_shaker",
++    "leave_eco_mode",
++    "release_clamp",
++    "secure_clamp",
++    "shake",
++    "stop_shake",
++    "verify_idle",
++]
+diff --git a/shared/src/shared/steps/bioshake/_helpers.py b/shared/src/shared/steps/bioshake/_helpers.py
+new file mode 100644
+index 0000000..d3083ba
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/_helpers.py
+@@ -0,0 +1,31 @@
++"""SDK commands for this device."""
++
++from .._helpers import command
++
++
++async def leave_eco_mode(device: str):
++    return await command(device, "configuration_service", "leave_eco_mode")
++
++
++async def shaker_state(device: str):
++    return await command(device, "device_state_provider", "subscribe_shaker_state", first_value=True)
++
++
++async def release_clamp(device: str):
++    return await command(device, "clamp_controller", "release")
++
++
++async def secure_clamp(device: str):
++    return await command(device, "clamp_controller", "secure")
++
++
++async def shake(device: str, **parameters):
++    return await command(device, "shaker_controller", "start_for_time", **parameters)
++
++
++async def stop_shake(device: str):
++    return await command(device, "shaker_controller", "stop")
++
++
++async def home_shaker(device: str):
++    return await command(device, "shaker_controller", "home")
+diff --git a/shared/src/shared/steps/bioshake/_steps.py b/shared/src/shared/steps/bioshake/_steps.py
+new file mode 100644
+index 0000000..4524510
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/_steps.py
+@@ -0,0 +1,50 @@
++"""Tracked device steps."""
++
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from . import _helpers
++
++
++@step(name="Leave eco mode", cache_policy=NONE)
++async def leave_eco_mode(device: str):
++    get_logger().info("Leave eco mode on %s", device)
++    return await _helpers.leave_eco_mode(device)
++
++
++@step(name="Verify shaker is idle", cache_policy=NONE)
++async def verify_idle(device: str) -> None:
++    state = await _helpers.shaker_state(device)
++    get_logger().info("Shaker state on %s is %r", device, state)
++    if state != "stop":
++        raise RuntimeError(f"{device} is not idle and homed: {state!r}")
++
++
++@step(name="Release clamp", cache_policy=NONE)
++async def release_clamp(device: str):
++    get_logger().info("Release clamp on %s", device)
++    return await _helpers.release_clamp(device)
++
++
++@step(name="Secure clamp", cache_policy=NONE)
++async def secure_clamp(device: str):
++    get_logger().info("Secure clamp on %s", device)
++    return await _helpers.secure_clamp(device)
++
++
++@step(name="Shake", cache_policy=NONE)
++async def shake(device: str, **parameters):
++    get_logger().info("Shake on %s", device)
++    return await _helpers.shake(device, **parameters)
++
++
++@step(name="Stop shake", cache_policy=NONE)
++async def stop_shake(device: str):
++    get_logger().info("Stop shake on %s", device)
++    return await _helpers.stop_shake(device)
++
++
++@step(name="Home shaker", cache_policy=NONE)
++async def home_shaker(device: str):
++    get_logger().info("Home shaker on %s", device)
++    return await _helpers.home_shaker(device)
+diff --git a/shared/src/shared/steps/hettich/__init__.py b/shared/src/shared/steps/hettich/__init__.py
+new file mode 100644
+index 0000000..6a0b520
+--- /dev/null
++++ b/shared/src/shared/steps/hettich/__init__.py
+@@ -0,0 +1,23 @@
++"""Steps for hettich."""
++
++from ._steps import (
++    acknowledge_max_cycles,
++    close_door,
++    configure_spin,
++    index_rotor,
++    open_door,
++    rotor_config,
++    start_spin,
++    stop_spin,
++)
++
++__all__ = [
++    "acknowledge_max_cycles",
++    "close_door",
++    "configure_spin",
++    "index_rotor",
++    "open_door",
++    "rotor_config",
++    "start_spin",
++    "stop_spin",
++]
+diff --git a/shared/src/shared/steps/hettich/_helpers.py b/shared/src/shared/steps/hettich/_helpers.py
+new file mode 100644
+index 0000000..b12f7b6
+--- /dev/null
++++ b/shared/src/shared/steps/hettich/_helpers.py
+@@ -0,0 +1,35 @@
++"""SDK commands for this device."""
++
++from .._helpers import command
++
++
++async def rotor_config(device: str):
++    return await command(device, "centrifuge_controller", "get_config")
++
++
++async def index_rotor(device: str, **parameters):
++    return await command(device, "rotor_movement_controller", "move_to", **parameters)
++
++
++async def open_door(device: str):
++    return await command(device, "door_controller", "open")
++
++
++async def close_door(device: str):
++    return await command(device, "door_controller", "close")
++
++
++async def configure_spin(device: str, **parameters):
++    return await command(device, "centrifuge_controller", "update", **parameters)
++
++
++async def start_spin(device: str):
++    return await command(device, "centrifuge_controller", "start")
++
++
++async def stop_spin(device: str):
++    return await command(device, "centrifuge_controller", "stop")
++
++
++async def acknowledge_max_cycles(device: str):
++    return await command(device, "error_controller", "acknowledge_max_cycles")
+diff --git a/shared/src/shared/steps/hettich/_steps.py b/shared/src/shared/steps/hettich/_steps.py
+new file mode 100644
+index 0000000..878e498
+--- /dev/null
++++ b/shared/src/shared/steps/hettich/_steps.py
+@@ -0,0 +1,54 @@
++"""Tracked device steps."""
++
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from . import _helpers
++
++
++@step(name="Rotor config", cache_policy=NONE)
++async def rotor_config(device: str):
++    get_logger().info("Rotor config on %s", device)
++    return await _helpers.rotor_config(device)
++
++
++@step(name="Index rotor", cache_policy=NONE)
++async def index_rotor(device: str, **parameters):
++    get_logger().info("Index rotor on %s", device)
++    return await _helpers.index_rotor(device, **parameters)
++
++
++@step(name="Open door", cache_policy=NONE)
++async def open_door(device: str):
++    get_logger().info("Open door on %s", device)
++    return await _helpers.open_door(device)
++
++
++@step(name="Close door", cache_policy=NONE)
++async def close_door(device: str):
++    get_logger().info("Close door on %s", device)
++    return await _helpers.close_door(device)
++
++
++@step(name="Configure spin", cache_policy=NONE)
++async def configure_spin(device: str, **parameters):
++    get_logger().info("Configure spin on %s", device)
++    return await _helpers.configure_spin(device, **parameters)
++
++
++@step(name="Start spin", cache_policy=NONE)
++async def start_spin(device: str):
++    get_logger().info("Start spin on %s", device)
++    return await _helpers.start_spin(device)
++
++
++@step(name="Stop spin", cache_policy=NONE)
++async def stop_spin(device: str):
++    get_logger().info("Stop spin on %s", device)
++    return await _helpers.stop_spin(device)
++
++
++@step(name="Acknowledge max cycles", cache_policy=NONE)
++async def acknowledge_max_cycles(device: str):
++    get_logger().info("Acknowledge max cycles on %s", device)
++    return await _helpers.acknowledge_max_cycles(device)
+diff --git a/shared/src/shared/steps/infinite_200/__init__.py b/shared/src/shared/steps/infinite_200/__init__.py
+new file mode 100644
+index 0000000..c3a56a5
+--- /dev/null
++++ b/shared/src/shared/steps/infinite_200/__init__.py
+@@ -0,0 +1,13 @@
++"""Steps for infinite 200."""
++
++from ._steps import (
++    extend_carrier,
++    read_absorbance,
++    retract_carrier,
++)
++
++__all__ = [
++    "extend_carrier",
++    "read_absorbance",
++    "retract_carrier",
++]
+diff --git a/shared/src/shared/steps/infinite_200/_helpers.py b/shared/src/shared/steps/infinite_200/_helpers.py
+new file mode 100644
+index 0000000..02b778a
+--- /dev/null
++++ b/shared/src/shared/steps/infinite_200/_helpers.py
+@@ -0,0 +1,15 @@
++"""SDK commands for this device."""
++
++from .._helpers import command
++
++
++async def extend_carrier(device: str):
++    return await command(device, "carrier_controller", "extend")
++
++
++async def retract_carrier(device: str):
++    return await command(device, "carrier_controller", "retract")
++
++
++async def read_absorbance(device: str, **parameters):
++    return await command(device, "measurement_controller", "read_absorbance", **parameters)
+diff --git a/shared/src/shared/steps/infinite_200/_steps.py b/shared/src/shared/steps/infinite_200/_steps.py
+new file mode 100644
+index 0000000..be9d4ed
+--- /dev/null
++++ b/shared/src/shared/steps/infinite_200/_steps.py
+@@ -0,0 +1,24 @@
++"""Tracked device steps."""
++
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from . import _helpers
++
++
++@step(name="Extend carrier", cache_policy=NONE)
++async def extend_carrier(device: str):
++    get_logger().info("Extend carrier on %s", device)
++    return await _helpers.extend_carrier(device)
++
++
++@step(name="Retract carrier", cache_policy=NONE)
++async def retract_carrier(device: str):
++    get_logger().info("Retract carrier on %s", device)
++    return await _helpers.retract_carrier(device)
++
++
++@step(name="Read absorbance", cache_policy=NONE)
++async def read_absorbance(device: str, **parameters):
++    get_logger().info("Read absorbance on %s", device)
++    return await _helpers.read_absorbance(device, **parameters)
+diff --git a/shared/src/shared/utils/operator_input.py b/shared/src/shared/utils/operator_input.py
+index 974afe3..f07f8d2 100644
+--- a/shared/src/shared/utils/operator_input.py
++++ b/shared/src/shared/utils/operator_input.py
+@@ -35,6 +35,7 @@ from unitelabs.sdk import operator_confirm as _platform_operator_confirm
+ from unitelabs.sdk.automate.hitl import OperatorConfirmation
+ 
+ PREFIX = "OPERATOR ACTION REQUIRED:"
++_local_answer_offsets: dict[str, int] = {}
+ 
+ # --- Local operator mode (team-gripper) ------------------------------------------------------------------------
+ # A LOCAL run pauses on a temporary Prefect server that nobody can answer, so it fails after the timeout.
+@@ -89,7 +90,15 @@ def _local_answer[T: RunInput](mode: str, message: str, form: type[T], prefill:
+         named = _protocol_fields()
+         for name, field in fields.items():
+             if name in given:
+-                values[name] = given[name]
++                value = given[name]
++                if isinstance(value, list) and field.annotation in (float, int):
++                    # Supply a fixed sequence for repeated measurements in one local run.
++                    offset = _local_answer_offsets.get(name, 0)
++                    if offset >= len(value):
++                        raise ValueError(f"LOCAL_OPERATOR_ANSWERS ran out of values for {name!r}.")
++                    value = value[offset]
++                    _local_answer_offsets[name] = offset + 1
++                values[name] = value
+             elif name in prefill:
+                 values[name] = prefill[name]
+             elif field.annotation is bool or named is None or name in named:
+diff --git a/w12-level-2/PLAN.md b/w12-level-2/PLAN.md
+new file mode 100644
+index 0000000..f3d1b78
+--- /dev/null
++++ b/w12-level-2/PLAN.md
+@@ -0,0 +1,71 @@
++# Level 2 plan
++
++Use the BioShake 3000-T elm, SBS 300 Robotic and Infinite 200 Pro display names with the suffix from `current_device_set()`. Every connection passes through `check_device`. No robot or temperature commands are needed.
++
++## 01 Mix and weigh
++
++1. **Added**. Leave ECO mode, verify idle, and release the shaker clamp. These commands take no arguments. The heater stays off.
++2. Ask “Place the developed sample plate from the bench on the BioShake, A1 back-left, lid on for transport. Enter its barcode and clear your hands before the clamp closes.” Field `barcode` (text, nonblank).
++3. **Added**. Secure the clamp, run `start_for_time(speed=800, acceleration=5, duration=scaled(120))`, then release the clamp. Clamp commands take no arguments. If mixing fails, stop, home, then release, without replacing the original error.
++4. Ask “Remove sample plate <barcode> from the BioShake to the balance, then return it to the bench, A1 back-left, lid on. Weigh it and a matching water-filled counterweight plate in their spin configuration. No device moves on submission.” Fields `sample_plate_g` and `counterweight_g` (finite positive numbers). On repeats, instruct the operator to adjust the counterweight and reweigh both bench plates. Accept absolute difference ≤ 2 g. After three rejected weighings, log the reason and the stop RESULT with both plates on the bench and no centrifuge or reader commands.
++
++## 02 Load and spin
++
++1. **Added**. Read rotor configuration with `get_config()` and verify radius 104 mm for the specified speed. Index position 1 with `fast=True` and open the door.
++2. Confirm “Move sample plate <barcode> from the bench into Hettich position 1, A1 back-left, lid on. Clear your hands before the rotor indexes to position 2.”
++3. **Added**. Index position 2 with `fast=True`. Confirm “Move the weighed counterweight from the bench into Hettich position 2, A1 back-left, lid on. Clear your hands before the door closes and the spin starts.” Close the door.
++4. Update with `rcf_mode=True, target_rcf=1000, target_speed=2930, radius=<config radius>, runtime=scaled(120), ramp=9, brake=9, brake_cutoff_speed=50, time_at_speed=True`. Start with no arguments and wait for standstill. If and only if start returns `MaxCyclesPassedError`, acknowledge on the assigned simulator, log it, and start once more. No blind motion retries. After other spin errors, request stop with the door already closed. Leave an access point open if an operator handoff or positioning failed and clearance is unknown.
++
++## 03 Read and record
++
++1. **Added**. Index Hettich position 1 with `fast=True`, open the door, and extend the reader carrier. Confirm “Move sample plate <barcode> from Hettich position 1 to the extended reader carrier. Remove its lid and orient A1 back-left. Clear the carrier and rotor before the carrier retracts.” Retract.
++2. Read using `wavelength=492, reference_wavelength=0, bandwidth=10, flashes=10, settle_time=0, plate_layout="96"`, wells A1 through H12 (row-major, all columns 1–12). Log the raw reply before validation and accept only the requested 96 distinct wells with finite OD in [0, 4]. Use returned well IDs. Log timestamps, parameters and a flag for uniform-within-column data separately from the scored result.
++3. Emit the success RESULT before unloading. On unload failure the run still fails and the log identifies the last known or unknown locations.
++
++### Return plates within phase 03
++
++1. **Added**. Extend the reader carrier. Confirm “Move lid-off sample plate <barcode> from the reader to the operator bench, A1 back-left. Clear the carrier before it retracts and the Hettich indexes position 2.” Retract the carrier.
++2. **Added**. Move to position 2 with `fast=True`. Confirm “Move the lid-on counterweight from Hettich position 2 to the operator bench, A1 back-left. Clear the door before it closes.” Close the door.
++3. Log both plate locations and final device states. Door, carrier, start, stop and acknowledgement commands have no arguments. All prompts time out in 8 s on the simulator. Action-only prompts use the standard `confirmed` field and require it to be true. On an interrupted handoff, report location UNKNOWN and avoid automatic motion at the affected access point.
++
++## RESULT and choices
++
++- `protocol` is L2 and `plate` comes from the operator barcode. `weighings` contains each submitted weight pair in order.
++- `spin` records the settings sent, with runtime reflecting the selected test profile and acknowledgement true only after the command succeeded. It is null on weight rejection.
++- `wavelength_nm` is the protocol's 492 nm in both branches. `readings` maps returned IDs to OD, and `mean` is their unrounded arithmetic mean. The stop branch has empty readings and null mean.
++- Use position 1 for the sample and 2 for the matching counterweight so each handoff is unambiguous. Weigh the same lid configuration used for spinning. Keep the reader lid off for clearance. Use 5 s shaker acceleration and the documented reader simulator settings. Retain the intended dwell for the final run. The fast profile scales dwell only, since the device controls ramp and brake.
++- Keep the centrifuge door open at standstill between the two unload handoffs to avoid a redundant door cycle. The workflow reuses its checked SDK sessions for sequential calls, then closes them. A phase run by itself scopes its own sessions. A service lookup may retry once after a transport failure before any motion is submitted. This cuts the connector setup time observed during the rejection run.
++- Keep provenance in separate log entries to preserve the exact protocol schema. Using the observed fast stages and adding both 108 s dwell differences and all nine 8 s prompt allowances gives an estimated worst success path of 591 s. This projection excludes lock waits and the DNS interruption.
++
++## Verification
++
++- Offline phase checks with mocked steps passed for three rejected pairs, acceptance at exactly 2 g on attempt three, simulator cycle acknowledgement and one restart, unexpected spin error propagation, shuffled well IDs, NaN and out-of-range OD, and a handoff timeout that left the carrier and door open for inspection.
++- The live cycle-limit and unexpected device error branches depend on connector state. Do not exhaust cycles or inject faults into the shared devices to force them. The offline test injected an SDK error with the exact maintenance identifier.
++- Local fixed weights can be supplied as one value reused for every occurrence or as an array consumed in prompt order. The automatic default operator remains random for unspecified protocol fields.
++
++### Safety review
++
++| SAFETY.md §4 checks | Review |
++| --- | --- |
++| 1–7 | Yes by inspection and timing estimate. Prompts have explicit 8 s limits, descriptions and next-motion warnings. The only action field is the SDK confirmation and false raises. Estimated worst-case duration is 591 s. The full worst case remains unmeasured. |
++| 8–10 | Yes. Sample identity and weights come from forms, OD from the reader, and device names from the assigned set. Every device command supplies its required arguments. |
++| 11–12 | Yes. Reader retracts before measurement and after confirmed unloading. Clamp releases before loading, secures before mixing and releases after mixing. |
++| 13–19 | Yes. Errors log before cleanup and propagate. An unconfirmed handoff leaves the plate location unknown. Raw reply and validated RESULT precede unload. Well validation checks requested IDs, count, finiteness and OD range. |
++| 20 | Partial. The RESULT is strict JSON and carries the protocol fields. Run identifier, UTC times, device names, complete parameters and simulator flag are in adjacent log entries so the scored schema stays exact. |
++| 21–22 | Yes. No motion through an access point after a handoff timeout. Each SDK client closes. |
++| 24, 28–30 | Yes with the protocol's simulator maintenance exception. Positive timed spin, closed door and confirmed opposite counterweight. Acknowledgement permits a single restart after the connector explicitly refused the first start. |
++| 31–33, 36 | Yes. Verify idle after leaving ECO. Shake failure recovery stops and homes before opening the clamp. The workflow only targets checked simulator names. |
++| 34 | Partial for real hardware. Sim uses 10 flashes, per DEVICES.md. Reader transfer removes the lid and run logs timestamp the standstill and read. |
++| 35 | Not applicable. The protocol sets no OD decision threshold. Uniform-within-column output is flagged in the logs. |
++| 23, 25–27, 37–42 | Not applicable. No STX, VSpin or robot arm is used. |
++
++`uv run scripts/check.py` passed the repository checks apart from the expected absent `SUBMISSION.md`.
++
++### Simulator runs
++
++- Initial fast rejection attempt `runs/local/w12-level-2__2026-12-01_152742__level-2-reject.log` exited before plate setup. The connector reported the stopped shaker state as `stop`. The idle check was corrected to match that value. No plate handoff or spin occurred on this attempt.
++- Fast rejection `runs/local/w12-level-2__2026-12-01_153347__level-2-reject.log` exited 0. Fixed 92 g versus 88 g produced three 4 g rejections. RESULT had three weighings, null spin, empty readings and null mean. The shaker finished idle with its clamp open and both plates were recorded on the operator bench.
++- Fast balance and spin `runs/local/w12-level-2__2026-12-01_153530__level-2-balanced.log` tested rejection at 4 g and 3 g, followed by acceptance at exactly 2 g. The 1,000 × g spin completed with a 12 s fast-profile dwell and no cycle acknowledgement. After standstill, authentication DNS resolution failed before the first unload motion. The run exited 1 with the door closed, sample in position 1 and counterweight in position 2.
++- Fast read and return recovery `runs/local/w12-level-2__2026-12-01_154205__level-2-recovery.log` resumed from the confirmed simulator checkpoint under the same device-set lock. It reused the logged barcode, weighings and completed spin settings. It made no second spin. Exit 0, one RESULT, 96 validated readings at 492 nm. Both plates returned to the operator bench, reader empty and retracted, rotor empty and stopped with the door closed, shaker idle with clamp open.
++- Independent mean check from the raw reader log. Every row repeats the same 12 values. Row A sums to `0.0489008476504540719` OD. Dividing by 12 gives `0.004075070637537839325` OD, which agrees with the RESULT float `0.0040750706375378394`. The raw well ID/value pairs also match the emitted map, and both RESULT variants have exactly the requested keys.
++- After the DNS failure, the workflow was changed to keep its checked Hettich connection across the spin and read phases. A mocked transport test passed for connection reuse and close, and a single retry restricted to service discovery.
+diff --git a/w12-level-2/pyproject.toml b/w12-level-2/pyproject.toml
+new file mode 100644
+index 0000000..aa8be59
+--- /dev/null
++++ b/w12-level-2/pyproject.toml
+@@ -0,0 +1,41 @@
++[project]
++name = "w12-level-2"
++version = "1.0.1"
++description = "Mix, spin down and read a developed plate."
++requires-python = ">=3.12"
++dependencies = [
++    "shared",
++    "unitelabs-sdk[automate]~=0.23.0",
++]
++
++[project.optional-dependencies]
++test = ["pytest", "pytest-asyncio", "pytest-cov"]
++dev = ["ruff", "pre-commit", "commitizen"]
++
++[project.scripts]
++workflow = "w12_level_2.__main__:main"
++
++# Workflow-product metadata: display name, entrypoint.
++# `entrypoint` is `<file>:<func>` relative to the workflow's source dir.
++# scripts/deploy.py prefixes the bundle path (<wf-dir>/src/<pkg>/) at deploy time.
++[tool.unitelabs.workflow]
++display_name = "Level 2"
++entrypoint = "workflow.py:spin_down_flow"
++tags = []
++
++[tool.uv]
++default-groups = "all"
++prerelease = "if-necessary-or-explicit"
++
++[[tool.uv.index]]
++name = "unitelabs"
++url = "https://gitlab.com/api/v4/groups/1009252/-/packages/pypi/simple"
++authenticate = "auto"
++
++[tool.uv.sources]
++shared = { path = "../shared", editable = true }
++unitelabs-sdk = { index = "unitelabs" }
++
++[build-system]
++requires = ["uv_build>=0.4,<0.10"]
++build-backend = "uv_build"
+diff --git a/w12-level-2/src/w12_level_2/__init__.py b/w12-level-2/src/w12_level_2/__init__.py
+new file mode 100644
+index 0000000..1731128
+--- /dev/null
++++ b/w12-level-2/src/w12_level_2/__init__.py
+@@ -0,0 +1 @@
++"""Level 2 plate spin-down workflow."""
+diff --git a/w12-level-2/src/w12_level_2/__main__.py b/w12-level-2/src/w12_level_2/__main__.py
+new file mode 100644
+index 0000000..8d6c6cb
+--- /dev/null
++++ b/w12-level-2/src/w12_level_2/__main__.py
+@@ -0,0 +1,7 @@
++import asyncio
++
++from .workflow import spin_down_flow
++
++
++def main() -> None:
++    asyncio.run(spin_down_flow())
+diff --git a/w12-level-2/src/w12_level_2/common.py b/w12-level-2/src/w12_level_2/common.py
+new file mode 100644
+index 0000000..5850f4f
+--- /dev/null
++++ b/w12-level-2/src/w12_level_2/common.py
+@@ -0,0 +1,38 @@
++import json
++
++from unitelabs.sdk import get_logger
++
++from shared.utils.operator_input import OperatorConfirmation, ask_operator
++
++PROMPT_TIMEOUT = 8
++WAVELENGTH = 492
++
++
++async def confirm(prompt: str) -> None:
++    answer = await ask_operator(
++        prompt, OperatorConfirmation, timeout=PROMPT_TIMEOUT, description=prompt
++    )
++    if not answer.confirmed:
++        raise RuntimeError("Operator did not confirm: " + prompt)
++
++
++async def cleanup(action, device: str) -> bool:
++    try:
++        await action(device)
++    except Exception:
++        get_logger().exception("Cleanup %s failed on %s", action.name, device)
++        return False
++    return True
++
++
++def log_result(plate, weighings, spin=None, readings=None, mean=None):
++    result = {
++        "protocol": "L2",
++        "plate": plate,
++        "weighings": weighings,
++        "spin": spin,
++        "wavelength_nm": WAVELENGTH,
++        "readings": {} if readings is None else readings,
++        "mean": mean,
++    }
++    get_logger().info("RESULT " + json.dumps(result, allow_nan=False))
+diff --git a/w12-level-2/src/w12_level_2/phase_01_mix_and_weigh.py b/w12-level-2/src/w12_level_2/phase_01_mix_and_weigh.py
+new file mode 100644
+index 0000000..0cb7b1a
+--- /dev/null
++++ b/w12-level-2/src/w12_level_2/phase_01_mix_and_weigh.py
+@@ -0,0 +1,100 @@
++from decimal import Decimal
++from math import isfinite
++
++from prefect.input import RunInput
++from unitelabs.sdk import get_logger, phase
++
++from shared.steps import bioshake
++from shared.steps._helpers import device_connections
++from shared.utils.operator_input import ask_operator
++from shared.utils.test_profile import scaled
++
++from .common import PROMPT_TIMEOUT, cleanup
++
++
++class Barcode(RunInput):
++    barcode: str
++
++
++class Weighing(RunInput):
++    sample_plate_g: float
++    counterweight_g: float
++
++
++@phase(name="01: Mix and weigh")
++async def phase_mix_and_weigh(shaker: str):
++    logger = get_logger()
++    plate = "UNKNOWN"
++    location = "operator bench"
++    clamp = "UNKNOWN"
++    shaking = False
++    async with device_connections():
++        try:
++            await bioshake.leave_eco_mode(shaker)
++            await bioshake.verify_idle(shaker)
++            await bioshake.release_clamp(shaker)
++            clamp = "open"
++            prompt = (
++                f"Place the developed sample plate from the bench on {shaker}, A1 back-left, lid on. "
++                "Enter its barcode and clear your hands before the clamp closes."
++            )
++            location = "UNKNOWN"
++            answer = await ask_operator(prompt, Barcode, timeout=PROMPT_TIMEOUT, description=prompt)
++            location = shaker
++            plate = answer.barcode
++            if not plate.strip():
++                raise ValueError("Enter a nonblank sample plate barcode.")
++            logger.info("Sample %s confirmed on %s", plate, shaker)
++            clamp = "UNKNOWN"
++            shaking = True
++            await bioshake.secure_clamp(shaker)
++            clamp = "secured"
++            duration = scaled(120)
++            logger.info("Shake speed=800 rpm acceleration=5 s duration=%s s", duration)
++            await bioshake.shake(shaker, speed=800, acceleration=5, duration=duration)
++            shaking = False
++            clamp = "UNKNOWN"
++            await bioshake.release_clamp(shaker)
++            clamp = "open"
++
++            weighings = []
++            for attempt in range(1, 4):
++                if attempt == 1:
++                    instruction = f"Remove sample {plate} from {shaker} to the balance."
++                else:
++                    instruction = (
++                        f"Adjust the water in the matching counterweight and reweigh sample {plate} and the counterweight."
++                    )
++                prompt = (
++                    f"Weighing {attempt} of 3. {instruction} Weigh both plates on the balance "
++                    "in their spin configuration with lids on. Return both to the bench, A1 back-left. "
++                    "No device moves when you submit."
++                )
++                location = "UNKNOWN"
++                weights = await ask_operator(prompt, Weighing, timeout=PROMPT_TIMEOUT, description=prompt)
++                location = "operator bench"
++                weighing = weights.model_dump(exclude={"description"})
++                if any(not isfinite(weight) or weight <= 0 for weight in weighing.values()):
++                    raise ValueError("Both plate weights must be finite and positive.")
++                weighings.append(weighing)
++                delta = abs(Decimal(str(weights.sample_plate_g)) - Decimal(str(weights.counterweight_g)))
++                logger.info("Weighing %s %s, difference %s g", attempt, weighing, delta)
++                if delta <= 2:
++                    logger.info("Balance accepted. Both plates on operator bench. Shaker idle, clamp open.")
++                    return plate, weighings, True
++
++            logger.warning("Spin skipped after three weighings outside the 2 g limit.")
++            logger.info("Sample %s and counterweight on operator bench. Shaker idle, clamp open.", plate)
++            return plate, weighings, False
++        except BaseException as error:
++            logger.error("Mix and weigh FAILED (%s): %s", type(error).__name__, error)
++            if shaking and await cleanup(bioshake.stop_shake, shaker):
++                shaking = False
++                if await cleanup(bioshake.home_shaker, shaker):
++                    clamp = "open" if await cleanup(bioshake.release_clamp, shaker) else "UNKNOWN"
++            logger.error(
++                "Sample %s location %s. Counterweight bench or UNKNOWN during weighing. "
++                "Shaker clamp %s, motion %s. Do not reach into the shaker until its state is verified.",
++                plate, location, clamp, "UNKNOWN" if shaking else "idle or awaiting inspection",
++            )
++            raise
+diff --git a/w12-level-2/src/w12_level_2/phase_02_spin.py b/w12-level-2/src/w12_level_2/phase_02_spin.py
+new file mode 100644
+index 0000000..5ff23f3
+--- /dev/null
++++ b/w12-level-2/src/w12_level_2/phase_02_spin.py
+@@ -0,0 +1,84 @@
++from unitelabs.sdk import get_logger, phase
++from unitelabs.sdk.core.error import ExecutionError
++
++from shared.steps import hettich
++from shared.steps._helpers import device_connections
++from shared.utils.test_profile import scaled
++
++from .common import cleanup, confirm
++
++
++@phase(name="02: Load and spin")
++async def phase_spin(centrifuge: str, plate: str):
++    logger = get_logger()
++    sample_location = counterweight_location = "operator bench"
++    door = "closed at start"
++    spinning = False
++    async with device_connections():
++        try:
++            config = await hettich.rotor_config(centrifuge)
++            logger.info("Hettich configuration before loading %r", config)
++            radius = config["Radius"]
++            if radius != 104:
++                raise ValueError(f"Expected a 104 mm rotor for 2930 rpm, got {radius!r}")
++            await hettich.index_rotor(centrifuge, position=1, fast=True)
++            door = "UNKNOWN"
++            await hettich.open_door(centrifuge)
++            door = "open"
++            sample_location = "UNKNOWN"
++            await confirm(
++                f"Move sample {plate} from the bench into {centrifuge} position 1, lid on, A1 back-left. "
++                "Clear your hands before the rotor indexes to position 2."
++            )
++            sample_location = "HETTICH_POSITION_1"
++            logger.info("Sample %s confirmed at %s", plate, sample_location)
++            await hettich.index_rotor(centrifuge, position=2, fast=True)
++            counterweight_location = "UNKNOWN"
++            await confirm(
++                f"Move the weighed counterweight from the bench into {centrifuge} position 2, lid on, A1 back-left. "
++                "Clear your hands before the door closes and the spin starts."
++            )
++            counterweight_location = "HETTICH_POSITION_2"
++            logger.info("Counterweight confirmed at %s", counterweight_location)
++            door = "UNKNOWN"
++            await hettich.close_door(centrifuge)
++            door = "closed"
++            settings = dict(
++                rcf_mode=True, target_rcf=1000, target_speed=2930, radius=radius,
++                runtime=scaled(120), ramp=9, brake=9, brake_cutoff_speed=50, time_at_speed=True,
++            )
++            logger.info("Hettich settings %s", settings)
++            await hettich.configure_spin(centrifuge, **settings)
++            acknowledged = False
++            spinning = True
++            try:
++                await hettich.start_spin(centrifuge)
++            except ExecutionError as error:
++                identifier = (error.identifier or "").replace("/", ".").rsplit(".", 1)[-1]
++                if identifier != "MaxCyclesPassedError":
++                    raise
++                spinning = False
++                logger.warning("Simulator refused to start at its cycle limit. Acknowledging once.")
++                await hettich.acknowledge_max_cycles(centrifuge)
++                acknowledged = True
++                spinning = True
++                await hettich.start_spin(centrifuge)
++            spinning = False
++            logger.info("Rotor at standstill, door closed, both plates in their confirmed positions.")
++            return {
++                "rcf": settings["target_rcf"], "runtime_s": settings["runtime"],
++                "ramp": settings["ramp"], "brake": settings["brake"],
++                "time_at_speed": settings["time_at_speed"],
++                "brake_cutoff_speed": settings["brake_cutoff_speed"],
++                "max_cycles_acknowledged": acknowledged,
++            }
++        except BaseException as error:
++            logger.error("Load and spin FAILED (%s): %s", type(error).__name__, error)
++            if spinning:
++                spinning = not await cleanup(hettich.stop_spin, centrifuge)
++            logger.error(
++                "Sample %s at %s, counterweight at %s. Hettich door %s, rotor %s. "
++                "Shaker idle with clamp open. Reader untouched. Do not operate the rotor before inspection.",
++                plate, sample_location, counterweight_location, door, "UNKNOWN" if spinning else "spin inactive",
++            )
++            raise
+diff --git a/w12-level-2/src/w12_level_2/phase_03_read_and_return.py b/w12-level-2/src/w12_level_2/phase_03_read_and_return.py
+new file mode 100644
+index 0000000..201469c
+--- /dev/null
++++ b/w12-level-2/src/w12_level_2/phase_03_read_and_return.py
+@@ -0,0 +1,105 @@
++from math import isfinite
++from statistics import mean
++
++from unitelabs.sdk import get_logger, phase
++
++from shared.steps import hettich, infinite_200
++from shared.steps._helpers import device_connections
++
++from .common import WAVELENGTH, cleanup, confirm, log_result
++
++WELLS = [f"{row}{column}" for row in "ABCDEFGH" for column in range(1, 13)]
++
++
++def validate_readings(reply):
++    well_ids = reply["WellIds"]
++    values = reply["Absorbances"]
++    if len(well_ids) != len(WELLS) or set(well_ids) != set(WELLS) or len(values) != len(WELLS):
++        raise ValueError("Reader did not return one value for each requested well.")
++    if any(type(value) not in (int, float) or not isfinite(value) or not 0 <= value <= 4 for value in values):
++        raise ValueError("Reader returned an invalid OD. Expected finite values between 0 and 4.")
++    return dict(zip(well_ids, values, strict=True))
++
++
++@phase(name="03: Read and return plates")
++async def phase_read_and_return(centrifuge: str, reader: str, plate: str, weighings: list, spin: dict):
++    logger = get_logger()
++    sample_location = "HETTICH_POSITION_1"
++    counterweight_location = "HETTICH_POSITION_2"
++    door, carrier = "closed", "retracted at start"
++    door_clear = False
++    async with device_connections():
++        try:
++            await hettich.index_rotor(centrifuge, position=1, fast=True)
++            door = "UNKNOWN"
++            await hettich.open_door(centrifuge)
++            door = "open"
++            door_clear = True
++            carrier = "UNKNOWN"
++            await infinite_200.extend_carrier(reader)
++            carrier = "extended"
++            sample_location = "UNKNOWN"
++            door_clear = False
++            await confirm(
++                f"Move sample {plate} from {centrifuge} position 1 to the extended {reader} carrier. "
++                "Remove its lid and orient A1 back-left. Clear the carrier and rotor before the carrier retracts."
++            )
++            sample_location = reader
++            door_clear = True
++            logger.info("Sample %s confirmed on %s, lid off", plate, reader)
++            carrier = "UNKNOWN"
++            await infinite_200.retract_carrier(reader)
++            carrier = "retracted"
++            parameters = dict(
++                wavelength=WAVELENGTH, reference_wavelength=0, bandwidth=10, flashes=10,
++                settle_time=0, plate_layout="96", wells=WELLS,
++            )
++            logger.info("Absorbance read parameters %s", parameters)
++            reply = await infinite_200.read_absorbance(reader, **parameters)
++            logger.info("Raw reader reply %r", reply)
++            readings = validate_readings(reply)
++            if all(len({readings[f"{row}{column}"] for row in "ABCDEFGH"}) == 1 for column in range(1, 13)):
++                logger.warning("Uniform OD within every column, consistent with simulator output.")
++            log_result(plate, weighings, spin, readings, mean(readings.values()))
++
++            carrier = "UNKNOWN"
++            await infinite_200.extend_carrier(reader)
++            carrier = "extended"
++            sample_location = "UNKNOWN"
++            door_clear = False
++            await confirm(
++                f"Move lid-off sample {plate} from {reader} to the operator bench, A1 back-left. "
++                "Clear the carrier and centrifuge before the carrier retracts and the rotor indexes to position 2."
++            )
++            sample_location = "operator bench"
++            door_clear = True
++            logger.info("Sample %s confirmed on operator bench", plate)
++            carrier = "UNKNOWN"
++            await infinite_200.retract_carrier(reader)
++            carrier = "retracted"
++
++            door_clear = False
++            await hettich.index_rotor(centrifuge, position=2, fast=True)
++            counterweight_location = "UNKNOWN"
++            await confirm(
++                f"Move the lid-on counterweight from {centrifuge} position 2 to the operator bench, A1 back-left. "
++                "Clear the door before it closes."
++            )
++            counterweight_location = "operator bench"
++            door = "UNKNOWN"
++            await hettich.close_door(centrifuge)
++            logger.info(
++                "Sample %s and counterweight returned to operator bench. Reader empty and retracted. "
++                "Rotor at standstill, empty with door closed. Shaker idle, clamp open, heater untouched.", plate,
++            )
++        except BaseException as error:
++            logger.error("Read and return FAILED (%s): %s", type(error).__name__, error)
++            if door == "open" and door_clear:
++                door = "closed" if await cleanup(hettich.close_door, centrifuge) else "UNKNOWN"
++            logger.error(
++                "Sample %s at %s, counterweight at %s. Reader carrier %s. Hettich rotor at standstill, door %s. "
++                "Shaker idle with clamp open. Do not move the carrier or rotor until plate "
++                "locations and clearance are verified.",
++                plate, sample_location, counterweight_location, carrier, door,
++            )
++            raise
+diff --git a/w12-level-2/src/w12_level_2/workflow.py b/w12-level-2/src/w12_level_2/workflow.py
+new file mode 100644
+index 0000000..220553b
+--- /dev/null
++++ b/w12-level-2/src/w12_level_2/workflow.py
+@@ -0,0 +1,34 @@
++from datetime import UTC, datetime
++
++from prefect.runtime import flow_run
++from unitelabs.sdk import get_logger, workflow
++
++from shared.devices import current_device_set
++from shared.steps._helpers import device_connections
++
++from .common import log_result
++from .phase_01_mix_and_weigh import phase_mix_and_weigh
++from .phase_02_spin import phase_spin
++from .phase_03_read_and_return import phase_read_and_return
++
++
++@workflow(name="Spin Down")
++async def spin_down_flow() -> None:
++    logger = get_logger()
++    number = current_device_set().split("-")[1]
++    shaker = f"BioShake 3000-T elm - Sim {number}"
++    centrifuge = f"SBS 300 Robotic - Sim {number}"
++    reader = f"Infinite 200 Pro - Sim {number}"
++    logger.info(
++        "Level 2 run %s started at %s using %s, %s, %s",
++        flow_run.id, datetime.now(UTC).isoformat(), shaker, centrifuge, reader,
++    )
++
++    async with device_connections():
++        plate, weighings, balanced = await phase_mix_and_weigh(shaker)
++        if balanced:
++            spin = await phase_spin(centrifuge, plate)
++            await phase_read_and_return(centrifuge, reader, plate, weighings, spin)
++        else:
++            log_result(plate, weighings)
++    logger.info("Level 2 run %s completed at %s", flow_run.id, datetime.now(UTC).isoformat())
+diff --git a/workflow-template.code-workspace b/workflow-template.code-workspace
+index d9248a0..b077454 100644
+--- a/workflow-template.code-workspace
++++ b/workflow-template.code-workspace
+@@ -1,5 +1,9 @@
+ {
+   "folders": [
++    {
++      "name": "Workflow: w12-level-2",
++      "path": "w12-level-2"
++    },
+     {
+       "name": "Workflow: w01-hello-world",
+       "path": "w01-hello-world"

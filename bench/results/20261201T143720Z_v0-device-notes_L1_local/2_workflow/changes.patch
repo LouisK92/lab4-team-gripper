@@ -1,0 +1,878 @@
+diff --git a/SUBMISSION.md b/SUBMISSION.md
+new file mode 100644
+index 0000000..5d89d45
+--- /dev/null
++++ b/SUBMISSION.md
+@@ -0,0 +1,5 @@
++# Submission
++
++| Level | Workflow slug |
++|---|---|
++| 1 | `w11-level-1` |
+diff --git a/device-notes/README.md b/device-notes/README.md
+new file mode 100644
+index 0000000..b7a16bf
+--- /dev/null
++++ b/device-notes/README.md
+@@ -0,0 +1,58 @@
++# Device notes: commands, order, errors, fixes
++
++One short file per device. Read this page, then only the files of the devices that your protocol uses.
++When a local run fails, find the error in the device's file before you change code.
++
++| Device | Display name (build `<N>` from `DEVICE_SET`) | File |
++|---|---|---|
++| BioShake 3000-T elm (shaker) | `BioShake 3000-T elm - Sim <N>` | [bioshake.md](bioshake.md) |
++| Tecan Infinite 200 Pro (reader) | `Infinite 200 Pro - Sim <N>` | [reader.md](reader.md) |
++| Hettich SBS 300 Robotic (centrifuge) | `SBS 300 Robotic - Sim <N>` | [hettich.md](hettich.md) |
++| Agilent VSpin with Access2 loader (centrifuge) | `Microplate Centrifuge - Sim <N>` | [vspin.md](vspin.md) |
++| PreciseFlex 400 on a rail (arm) | `PF400 750 mm, extended reach, on rail - Sim <N>` | [pf400.md](pf400.md) |
++| Liconic STX110 (incubator) | `STX110-HCBT - Sim <N>` | [stx110.md](stx110.md) |
++
++Sources, in order of trust for this event:
++
++- **[D]** `DEVICES.md` in this repository: the simulated connectors as they are. This wins.
++- **[U]** UniteLabs docs, device pages (`docs.unitelabs.io/devices/...`), read 2026-12-01. They describe newer
++  connector and SDK versions, so command names can differ from the simulation. Use them for error meanings.
++- **[R]** Real-device research (vendor manuals). Use it for safe states and operator messages, not for
++  simulation behaviour.
++
++The docs have no page for the Hettich, the VSpin, or the Liconic. Their notes come from [D] and [R] only.
++
++## Rules for every device
++
++1. **Find the real command names first.** `list((await service.<feature>).actions)` prints them. The docs page
++   of the BioShake names `shake_controller.start_shaking_with_runtime` and `elm_controller.lock_elm`; the
++   simulated connector has `shaker_controller.start_for_time` and `clamp_controller.secure` [D]. The installed
++   connector is right.
++2. **Give every parameter.** The SDK raises `ParameterError` for a missing one, also if the connector has a
++   default [D].
++3. **Connect by service ID after `check_device()`.** Use `Client().get_service(check_device(name))`. The docs
++   examples use `AsyncApiClient().get_service_by_name(...)` (SDK 0.24); do not copy that.
++4. **A structure comes back as a `dict` with SiLA identifiers as keys** (`"Absorbances"`, `"WellIds"`) [D].
++5. **An observable command returns when the device has finished** [D]. Do not add a sleep after it.
++6. **Retry only what is safe.** Status reads and `initialize` are safe. Never repeat an arm move, a spin, or a
++   liquid step without knowing where the plate is.
++7. **On an error, reach a safe state, then stop:** shaker stopped, clamp state known, reader carrier retracted,
++   centrifuge at standstill with the door closed, arm at `SAFE`, no plate in transit without a logged location.
++
++## Errors that are not about one device
++
++| You see | It means | Do this |
++|---|---|---|
++| `ServiceUnavailableException`, status 503, "SiLA server with serverUUID ... is not connected" [U] | The platform has no connection to that connector | No code fix. Stop and report it: an organizer must restart the connector |
++| `ParameterError` | A parameter is missing or has the wrong type | Give every parameter. Decimals as `50.0`, not `50`, where the device wants a real number |
++| `check_device()` raises | The name is not a device of your set | Build the name from `DEVICE_SET`; never write another set's suffix |
++| "Command execution not accepted: ... is already executing" [U] | The same command is still running on the device, perhaps from another run | Wait. Only one run at a time uses the team's devices |
++| The run waits and never continues, locally | An operator pause on the local server | Local runs answer pauses through `LOCAL_OPERATOR` (`tools/run_local.sh`); use the helpers in `shared/utils/operator_input.py` |
++| A device error right after a connector restart | `initialize` is missing (VSpin, STX110) or the arm is not homed | See the device's file |
++
++## The start state of a scored run
++
++Connectors restarted, no device in error, clamps open, doors closed, reader carrier retracted, Hettich at 4 °C
++and at 9,990 of 10,000 cycles, arm homed with an empty gripper at `SAFE` of `IN_1`, incubator not initialized
++(JUDGING.md, "The scored run"). Your workflow must work from this state without help, so it must not depend on
++what an earlier local run left behind.
+diff --git a/device-notes/bioshake.md b/device-notes/bioshake.md
+new file mode 100644
+index 0000000..6931e90
+--- /dev/null
++++ b/device-notes/bioshake.md
+@@ -0,0 +1,52 @@
++# BioShake 3000-T elm (shaker)
++
++Display name `BioShake 3000-T elm - Sim <N>`. Features: `shaker_controller`, `clamp_controller`,
++`device_state_provider`, `configuration_service` [D].
++
++## Commands [D]
++
++| Command | Parameters |
++|---|---|
++| `clamp_controller.secure()`, `release()` | none |
++| `shaker_controller.start_for_time(speed, acceleration, duration)` | rpm, s, s (1 to 999,999). Returns after the shake |
++| `shaker_controller.start(speed, acceleration)` | runs until `stop()` |
++| `shaker_controller.stop()`, `home()`, `emergency_stop()` | none |
++| `configuration_service.leave_eco_mode()` | none |
++
++Simulation limits: speed 100 to 2,500 rpm, acceleration 1 to 10 s. The shake takes `duration` in real time.
++
++## Order
++
++1. Plate on the shaker (operator or arm; arm clear of the nest).
++2. `secure()`.
++3. `start_for_time(...)`. Prefer it over `start`/`stop`: the device stops itself.
++4. `release()`, also when the shake failed (`try/finally`), so the plate can be taken off.
++
++## Errors
++
++| You see | It means | Do this |
++|---|---|---|
++| `LabwareNotSecured` [D] | Shake started with the clamp open | `secure()` first |
++| `EcoModeActive` [D][U] | ECO mode: the device rejects every command | `configuration_service.leave_eco_mode()`, then repeat the command once |
++| `DeviceStateException` [D] | The shaker is not idle (a shake is running) | Wait for the running shake, or `stop()`, then start |
++| `ReleaseBlocked` [U] | The clamp cannot release while the shaker moves | `stop()` (waits for home), then `release()` |
++| `ElmAlreadyLocked` / `ElmAlreadyUnlocked` [U] | The clamp is already in that state | Nothing: treat as success |
++| `ShakerError` code 103 [U] | Not initialised after power-on (real device) | Operator: power-cycle and reset. Stop the run |
++| `OverheatError` [U] | Over-temperature protection | Stop the run. Operator lets it cool |
++| A speed outside the limits is refused | Simulation accepts 100 to 2,500 rpm | Validate the protocol's speed before the start and say which limit failed |
++
++## Simulation quirks [D]
++
++- The clamp does not sense a plate, and the simulation reports no device errors.
++- The acceleration is not simulated, but the parameter is required.
++- The device also heats. No level uses the temperature: leave it off.
++
++## Safe state
++
++Not shaking, clamp released so the plate can be removed (or secured, if the workflow says a plate stays). After
++`emergency_stop()` the real shaker is not at home: call `home()` before the clamp or the arm moves [U][R].
++
++## Real device only [R]
++
++Real range is 200 to 3,000 rpm. Protocol speeds of 500 to 800 rpm may be below the mixing threshold for
++100 to 200 µL: say so in the log, do not change the protocol.
+diff --git a/device-notes/hettich.md b/device-notes/hettich.md
+new file mode 100644
+index 0000000..1ca0ca7
+--- /dev/null
++++ b/device-notes/hettich.md
+@@ -0,0 +1,78 @@
++# Hettich SBS 300 Robotic (centrifuge)
++
++Display name `SBS 300 Robotic - Sim <N>`. Simulated model `SBS_300_R`: 2 positions, radius 104 mm, maximum
++6,300 rpm and 4,615 × g [D]. The UniteLabs docs have no page for this device: all facts are [D] or [R].
++
++## Commands [D]
++
++| Command | Parameters |
++|---|---|
++| `door_controller.open()`, `close()` | none; about 10 s each |
++| `rotor_movement_controller.move_to(position, fast)` | `position` 1 or 2, `fast` bool; about 4 s |
++| `centrifuge_controller.update(...)` | see below |
++| `centrifuge_controller.start()` | none; returns at standstill |
++| `centrifuge_controller.stop()`, `get_config()` | none |
++| `temperature_controller.update(target)` | °C in half-degree steps, up to 40 |
++| `temperature_controller.subscribe_current()` | stream of the actual temperature |
++| `error_controller.acknowledge_max_cycles()` | none |
++
++`update` needs all of: `rcf_mode`, `target_rcf`, `target_speed`, `radius`, `runtime`, `ramp`, `brake`,
++`brake_cutoff_speed`, `time_at_speed`.
++
++Fast and safe defaults for a spin at a given × g:
++
++| Parameter | Value |
++|---|---|
++| `rcf_mode` | `True` |
++| `target_rcf` | the protocol's × g |
++| `target_speed` | the rpm for that force at 104 mm: 300 × g → 1600, 500 × g → 2070, 1,000 × g → 2930 |
++| `radius` | the value from `get_config()` (104) |
++| `runtime` | the protocol's seconds; never 0 (0 is continuous) |
++| `ramp`, `brake` | 9, 9 (the fastest; each still takes 60 s in the simulation) |
++| `brake_cutoff_speed` | 50 |
++| `time_at_speed` | `True` if the protocol means time at force |
++
++RCF = `1.118e-6 × radius_mm × rpm²`.
++
++## Order
++
++1. `move_to(position=1, fast=True)`, then `door_controller.open()`. Load the plate into the position at the door.
++2. `move_to(position=2, fast=True)` and load the counterweight. `move_to` works with the door open.
++3. `door_controller.close()`.
++4. `update(...)`, then `start()`. It returns at standstill.
++5. `move_to(position=1, fast=True)`, `open()`, unload, the same for position 2, `close()`.
++
++`move_to` before the door also ends positioning mode, which a run needs.
++
++## Errors
++
++| You see | It means | Do this |
++|---|---|---|
++| `DoorOpenError` [D] | `start` with the door open | `door_controller.close()`, then `start()` |
++| `RunInProgressError` [D] | A run is active | Wait for standstill. Do not start again |
++| `NoRotorError` [D] | No rotor recognised | Stop the run. Operator |
++| `MaxCyclesPassedError` [D] | The cycle counter reached 10,000. It starts at 9,990, so the 11th run fails | `error_controller.acknowledge_max_cycles()`, log it as a warning, then `start()` once more |
++| The door does not open | The rotor is not at standstill | Wait for `start()` to return; do not open during a run |
++| The spin takes minutes longer than the runtime | Ramp and brake take 60 s each at level 9; below the cutoff the rotor slows by only 2 rpm/s | Use ramp 9, brake 9, cutoff 50. Never brake 0 (about 100 minutes) |
++| Time at force is 0 s | `time_at_speed=False` counts the ramp as runtime | Set `time_at_speed=True`, or add the ramp time to the runtime |
++
++## Timing in the simulation [D]
++
++120 s runtime at 1,000 × g, ramp 9, brake 9, cutoff 50: 205 s from start to standstill with
++`time_at_speed=False` (60 s at force), 265 s with `True` (120 s at force). Door travel is extra.
++Temperature moves about 1 °C/s at first and slower near the target: 4 °C to 36.5 °C takes more than 1 minute.
++To wait for a temperature, read the stream with `async with stream as sub:` and stop at the target.
++
++## Simulation quirks [D]
++
++- Imbalance is not simulated. Still put a counterweight in the opposite position: the protocol checks ask for it.
++- The cycle counter persists until the connector restarts. A scored run starts at 9,990 again.
++
++## Safe state
++
++Standstill, door closed, every plate's position logged (`HETTICH_POSITION_1` or `_2`).
++
++## Real device only [R]
++
++The cycle counter is a service-life limit: on a real device a person decides, not the workflow. Say so in the
++log when you acknowledge it. Imbalance tolerance is 50 g; keep the protocol's stricter rule.
+diff --git a/device-notes/pf400.md b/device-notes/pf400.md
+new file mode 100644
+index 0000000..96d0eca
+--- /dev/null
++++ b/device-notes/pf400.md
+@@ -0,0 +1,85 @@
++# PreciseFlex 400 on a linear rail (robot arm)
++
++Display name `PF400 750 mm, extended reach, on rail - Sim <N>`. Connector `brooks-preciseflex-400` [D].
++
++## Commands [D]
++
++| Command | Parameters |
++|---|---|
++| `movement_controller.home()` | none |
++| `joint_movement_controller.move_to_with_rail(...)` | `column` (mm), `shoulder`, `elbow`, `wrist` (degrees), `rail` (mm), `profile` |
++| `movement_controller.move_to_with_rail(...)` | `x`, `y`, `z`, `w`, `rail`, `configuration`, `profile` |
++| `gripper_controller.grab(width, speed, force)` | mm, 1 to 100 %, N (at most 15) |
++| `gripper_controller.release(width, speed)` | mm, % |
++| `movement_controller.check_reachable(...)` | tests a pose without a move |
++
++Values: grab at `width=124.0`, open to `width=133.0`, `force=10.0`, `speed=50.0`. Give them as decimals.
++`profile` is a slot from −5 to 20; in the simulation slot n runs at 20 × n % of rated speed. Use 1 for
++`APPROACH` ↔ `NEST`, 2 with a plate, 3 to 4 with an empty gripper. Never 0 or below.
++
++## Teach points [D]
++
++Each station has 4 points on the arm of your set: `SAFE_…`, `TRANSITION_…`, `APPROACH_…`, `NEST_…`. The name is
++the kind, then the nest name in capitals, for example `NEST_BIOSHAKE 3000-T ELM - SIM <N>`. The station table is
++in DEVICES.md, "The workcell". Read them once per run:
++
++```python
++arm_service_id = check_device(f"PF400 750 mm, extended reach, on rail - Sim {n}")
++page = await Client().list_devices(auto=True)
++arm = next(d for d in page if arm_service_id in (d.server_uuids or []))
++points = {p.name: p for p in await Client().list_teach_points(arm.id, auto=True)}
++```
++
++- The teach-point calls take the platform **device ID** (`arm.id`), not the service ID.
++- Use `joints` of every point, also of the calculated `APPROACH_…` points. Keys: `column`, `shoulder`, `elbow`,
++  `wrist`, `gripper`, `rail`.
++- Do not change or delete these points. Your own points are named `<TEAM_NAME>/<name>`.
++
++## Order
++
++One plate move, source station to target station:
++
++1. `home()` once at the start of the run, with an empty gripper.
++2. Source: `SAFE` → `TRANSITION` → `APPROACH`, gripper open (133.0) → `NEST` → `grab` →
++   `APPROACH` → `TRANSITION` → `SAFE`.
++3. Target: `SAFE` → `TRANSITION` → `APPROACH` → `NEST` → `release` → `APPROACH` → `TRANSITION` → `SAFE`.
++
++The device at each end must be ready before the arm moves in (reader carrier extended, shaker clamp released,
++Hettich position at the open door, incubator plate on the transfer station), and it may close only after the
++arm is back at `APPROACH` or further.
++
++## Errors
++
++| You see | It means | Do this |
++|---|---|---|
++| `-1021 Robot not homed` on every move [U] | The connector restarted or the arm was stopped | With an empty gripper: `movement_controller.home()`, then repeat the move once |
++| `MotionFaultError` with −1039 or −1040 [D] | The pose is out of reach (too close or too far) | A planning mistake: wrong teach point or wrong rail value. Do not retry; fix the target |
++| `MotionFaultError` with −1012 [D] | A joint is past a soft stop | The same: fix the target |
++| `-1009` latched fault [U] | A collision or an emergency stop (real arm) | Stop the run. Operator recovers the arm |
++| `ParameterError` on `grab` or `release` | A missing parameter, or an integer where a decimal is needed | `width=124.0, speed=50.0, force=10.0` |
++| A teach point is not found | The name does not match | Print `sorted(points)` and build the name from the nest name and your set number |
++| `list_teach_points` fails or returns nothing | The service ID was used as the device ID | Look the device up through `list_devices` and `server_uuids` |
++| The plate is released on the way | A taught pose has `gripper` at the open width | While a plate is held, keep the grip width; send only the 4 arm joints and the rail of the teach point |
++
++After a move, a stop, or a recovery, the `Homed` state can take a few seconds to update [U].
++
++## Simulation quirks [D]
++
++- The arm accepts every reachable pose. It has no obstacle model, so only the taught path is known to be free.
++- `grab` always succeeds. The simulation does not know where a plate is: your workflow tracks every plate.
++- Moves take real time at the profile speed. Rated speeds: rail 750 mm/s, column 500 mm/s.
++
++## Plate tracking
++
++Keep one location per plate and update it after each completed move. Log every move for the `history`. The arm
++is one resource: finish a move sequence from `SAFE` back to `SAFE` before another phase uses it.
++
++## Safe state
++
++Gripper empty and the arm at a `SAFE` point. With a plate in the gripper when an error comes: put it down on a
++known free nest, then go to `SAFE`. Never open the gripper anywhere else.
++
++## Real device only [R]
++
++`home()` opens the gripper fully and drops a held plate: home only with an empty gripper. Never auto-retry a
++move after a collision error.
+diff --git a/device-notes/reader.md b/device-notes/reader.md
+new file mode 100644
+index 0000000..708dd8e
+--- /dev/null
++++ b/device-notes/reader.md
+@@ -0,0 +1,60 @@
++# Tecan Infinite 200 Pro (plate reader)
++
++Display name `Infinite 200 Pro - Sim <N>`. Features: `measurement_controller`, `carrier_controller`,
++`filter_controller` [D].
++
++## Commands [D]
++
++| Command | Parameters | Returns |
++|---|---|---|
++| `carrier_controller.extend()`, `retract()` | none | nothing |
++| `measurement_controller.read_absorbance(...)` | all 7 below | dict: `Wavelength`, `Bandwidth`, `WellIds`, `Absorbances` |
++
++The only parameter set that the simulation accepts:
++
++```python
++await reader.measurement_controller.read_absorbance(
++    wavelength=492, reference_wavelength=0, bandwidth=10, flashes=10, settle_time=0,
++    plate_layout="96", wells=wells,  # the well names, e.g. all 96 from "A1" to "H12"
++)
++```
++
++## Order
++
++1. `extend()` so the operator or the arm can place the plate.
++2. Arm clear of the carrier, then `retract()`.
++3. `read_absorbance(...)`.
++4. `extend()` to unload, plate removed, `retract()`. End every run with the carrier retracted.
++
++## Errors
++
++| You see | It means | Do this |
++|---|---|---|
++| `NoAbsorbanceFilterInstalledError` [D] | Wavelength or bandwidth is not the installed filter | Use 492 nm and bandwidth 10 |
++| "No Absorbance (ABS) filter defined at ... Installed filters: ..." [U] | The same, in newer connector wording | Use the values the message lists |
++| A filter message with excitation wavelength `0` [U] | The read started with the carrier out | `retract()`, then read again |
++| "Value '...' is not in the set of allowed values" [U] | A parameter is outside its range | Use the parameter set above |
++| "... is already executing" [U] | A read is still running | Wait for it. `measurement_controller.stop_reading()` ends it |
++| "The reader is busy with a different operation" [U] | Another operation runs | Wait for it to finish |
++| `ParameterError` | A parameter is missing | Give all 7, including `reference_wavelength=0` and `settle_time=0` |
++
++## Result handling
++
++- Pair values by name: `dict(zip(data["WellIds"], data["Absorbances"], strict=True))`. Do not rely on the order
++  of your own well list.
++- Compute every number in `RESULT` from the readings of this run. Nothing hard-coded.
++- 2 reads of the same plate: do 2 full read commands; do not copy the first result.
++
++## Simulation quirks [D]
++
++- Every row of a column has the same value, from 0.0 in column 1 to about 0.0082 in column 12, on every read.
++- The reader does not sense a plate: a read of an empty carrier succeeds.
++- A read takes a few seconds (2 wells about 3.5 s).
++
++## Safe state
++
++Carrier retracted, no read running. On an error during a read, do not retry blindly: say where the plate is.
++
++## Real device only [R]
++
++Values above 4 OD come back as `OVER`, not as a number. Remove the lid. A1 is at the upper left on the carrier.
+diff --git a/device-notes/stx110.md b/device-notes/stx110.md
+new file mode 100644
+index 0000000..08650f9
+--- /dev/null
++++ b/device-notes/stx110.md
+@@ -0,0 +1,78 @@
++# Liconic STX110 (incubator)
++
++Display name `STX110-HCBT - Sim <N>`. Connector `liconic-storex`. Features: `initialization_controller`,
++`plate_storage_controller`, `carbon_dioxide_controller`, `device_status_provider`, `door_provider` [D]. The
++UniteLabs docs have no page for this device: all facts are [D] or [R].
++
++## Commands [D]
++
++| Command | Parameters |
++|---|---|
++| `initialization_controller.initialize()` | none; 0.4 s |
++| `plate_storage_controller.unload(cassette, level)` | slot → transfer station; cassette 1 to 5, level 1 to 22 |
++| `plate_storage_controller.load(cassette, level)` | transfer station → slot |
++| `plate_storage_controller.check_plate_present(cassette, level)` | as named |
++| `plate_storage_controller.get_transfer_occupied()`, `get_handler_occupied()` | none |
++| `carbon_dioxide_controller.update(target)` | % |
++| `initialization_controller.reset()`, `soft_reset()` | none |
++
++There is no temperature command. The incubator holds 37 °C.
++
++## Order
++
++1. `initialization_controller.initialize()` once at the start of the run. A scored run starts with the
++   incubator not initialized. A second call does no harm.
++2. Take a plate out: `sync_for(incubator, "unload", (cassette, level), logger)`, then `unload(...)`, then the
++   arm picks at `STX_TRANSFER`.
++3. Put a plate back: the arm places at `STX_TRANSFER`, then `sync_for(incubator, "load", (cassette, level),
++   logger)`, then `load(...)`.
++
++`sync_for` is in `shared/utils/stx_sim.py`. Call it in the helper, right before **each** `unload` and `load`:
++
++```python
++from shared.utils.stx_sim import sync_for
++
++async def unload_slot(incubator, cassette, level, logger):
++    await sync_for(incubator, "unload", (cassette, level), logger)
++    await incubator.plate_storage_controller.unload(cassette=cassette, level=level)
++```
++
++The arm picks and places at the transfer station only. It never reaches into a cassette.
++
++## Errors
++
++| You see | It means | Do this |
++|---|---|---|
++| Plate commands are refused before any work | `initialize` did not run after the connector restart | `initialize()`, then repeat the command once |
++| `BarcodeError: UnloadPlate returned -25: Plate not detected` [D] | The simulation has no plate token in that slot | Call `sync_for(..., "unload", ...)` right before the `unload` |
++| `StateError: The transfer station already holds a plate` [D] | The simulation did not see the arm take the last plate | Call `sync_for(..., "unload", ...)` right before the `unload` |
++| `StateError: No plate on the transfer station` [D] | The simulation did not see the arm put the plate down | Call `sync_for(..., "load", ...)` right before the `load` |
++| `RuntimeError: STX simulation: no plate token left in any slot` | `sync_for` ran out of tokens | A plate-tracking mistake: more unloads than plates. Fix the sequence |
++| `ValueError: op must be 'unload' or 'load'` | Wrong `op` argument of `sync_for` | Pass `"unload"` or `"load"` |
++| The CO2 reading is not at the target yet | The reading follows a new target about 30 s later | Wait or read again; do not treat it as a fault |
++
++## Simulation quirks [D]
++
++- Plate tokens start in 3 slots: `C1_L1`, `C1_L2`, `C3_L5`. Tokens carry no identity.
++- `unload` and `load` take about 0.5 s.
++- `sync_for` logs each correction as a warning. That is expected in a simulated run.
++
++## Plate locations for a `history`
++
++A slot is `STX_C<cassette>_L<level>`. The transfer station is `STX_TRANSFER` [D].
++
++## Timing rules for kinetic work
++
++One plate on the transfer station at a time. Keep the time outside the incubator short and the same for every
++read, and log it [R]. An `unload` or `load` can run while the arm serves another station, as long as nothing
++needs `STX_TRANSFER` in that time.
++
++## Safe state
++
++No plate left on the transfer station: load it back into its slot if the incubator works. Otherwise name its
++location in the error message.
++
++## Real device only [R]
++
++Never call `sync_for()` on a real STX. A real load or unload takes 10 to 40 s. Do not reset after an error
++while a plate may be on the handler.
+diff --git a/device-notes/vspin.md b/device-notes/vspin.md
+new file mode 100644
+index 0000000..cc6ccad
+--- /dev/null
++++ b/device-notes/vspin.md
+@@ -0,0 +1,64 @@
++# Agilent VSpin with Access2 loader (centrifuge)
++
++Display name `Microplate Centrifuge - Sim <N>`. Connector `agilent-microplate-centrifuge` [D]. The UniteLabs
++docs have no page for this device: all facts are [D] or [R].
++
++## Commands [D]
++
++| Command | Parameters |
++|---|---|
++| `device_service.initialize(skip_autoloader)` | give `False` |
++| `autoloader_controller.load(bucket_number)`, `unload(bucket_number)` | 1 or 2 |
++| `centrifuge_controller.start(speed, duration, acceleration, deceleration)` | rpm 1 to 1,875; s; 0 to 1; 0 to 1 |
++| `centrifuge_controller.home()`, `stop()`, `open(bucket_number)` | as named |
++
++Defaults: `acceleration=0.8`, `deceleration=0.8`. Speed for a force at radius 100 mm:
++250 × g → 1495 rpm, 300 × g → 1638 rpm. The simulation's maximum of 1,875 rpm is about 393 × g.
++
++## Order
++
++1. `device_service.initialize(skip_autoloader=False)` once at the start of the run. A second call does no harm.
++2. Plate on the loader stage (`VSPIN_LOADER`), arm clear.
++3. `autoloader_controller.load(bucket_number=1)`: the loader turns the rotor, opens the door, puts the plate in
++   the bucket, and closes the door. There is no separate door or stage command.
++4. Counterweight in the other bucket, the same way with `bucket_number=2`.
++5. `centrifuge_controller.start(...)`: locks the door, spins, homes the rotor again.
++6. `autoloader_controller.unload(bucket_number=1)`, take the plate from the stage, then bucket 2.
++
++One plate on the stage at a time: empty the stage before the next `unload`.
++
++## Errors
++
++| You see | It means | Do this |
++|---|---|---|
++| `NotInitializedError` [D] | The connector restarted and `initialize` did not run | `initialize(skip_autoloader=False)`, then repeat the command once |
++| `NotInHomeError` [D] | The rotor is not homed | `centrifuge_controller.home()`, then repeat once |
++| A division by zero, or the spin fails at once | `acceleration` or `deceleration` is 0. It passes the validation, but the spin divides by it | Give values above 0, for example 0.8 |
++| The speed is refused | Above 1,875 rpm | Convert the protocol's × g to rpm and check it against 1,875 before the start. If it is too high, say so; do not lower it silently |
++| `NoPlateOnStageError`, `NoPlateInCentrifugeError` [D] | A plate is missing where the loader expects one (real device) | Stop. Do not repeat the arm move blindly |
++| `BucketPositionNotCalibratedError` [D] | The bucket position is not taught | Stop the run. Operator |
++
++## Timing in the simulation [D]
++
++`initialize` 3.7 s, `load` 14 s, `unload` 10 s. A spin takes the ramp time plus `duration`; the deceleration is
++instant. Ramp time is `(speed / 60 × 8,000) / (12,903.2 × acceleration)` s: 19.4 s at 1,875 rpm and
++acceleration 1. A 30 s spin at 1,000 rpm took 47 s.
++
++## Simulation quirks [D]
++
++- The plate sensor always reports a plate, so `load` and `unload` never fail for a missing plate. Your workflow
++  must track where each plate is.
++- Imbalance is not simulated. Still load a counterweight: the protocol checks ask for it.
++
++## Plate locations for a `history`
++
++The arm puts the plate on `VSPIN_LOADER`; the loader moves it to `VSPIN_BUCKET_1` or `VSPIN_BUCKET_2`.
++That is 2 entries per direction [D].
++
++## Safe state
++
++Rotor at standstill and homed, door closed, stage empty, every plate's bucket logged.
++
++## Real device only [R]
++
++Not above 1,500 rpm unless the unit is bolted down. Buckets balanced within 10 g.
+diff --git a/shared/src/shared/steps/bioshake/__init__.py b/shared/src/shared/steps/bioshake/__init__.py
+new file mode 100644
+index 0000000..5b9a661
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/__init__.py
+@@ -0,0 +1,3 @@
++from ._steps import mix_plate_step
++
++__all__ = ["mix_plate_step"]
+diff --git a/shared/src/shared/steps/bioshake/_helpers.py b/shared/src/shared/steps/bioshake/_helpers.py
+new file mode 100644
+index 0000000..150cb00
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/_helpers.py
+@@ -0,0 +1,31 @@
++from unitelabs.sdk import Client
++
++from shared.devices import check_device
++
++
++async def get_bioshake_service(device: str):
++    service_id = check_device(device)
++    client = Client()
++    try:
++        service = await client.get_service(service_id)
++        if service is None:
++            raise ValueError(f"No service found for {device!r}")
++    except BaseException:
++        await client.close()
++        raise
++    return service, client
++
++
++async def mix_plate(device: str, speed: int, acceleration: int, duration: int) -> None:
++    shaker, client = await get_bioshake_service(device)
++    try:
++        try:
++            await shaker.clamp_controller.secure()
++            await shaker.shaker_controller.start_for_time(
++                speed=speed, acceleration=acceleration, duration=duration
++            )
++        finally:
++            # The simulator stops a timed shake on failure or cancellation.
++            await shaker.clamp_controller.release()
++    finally:
++        await client.close()
+diff --git a/shared/src/shared/steps/bioshake/_steps.py b/shared/src/shared/steps/bioshake/_steps.py
+new file mode 100644
+index 0000000..d3485b1
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/_steps.py
+@@ -0,0 +1,12 @@
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from ._helpers import mix_plate
++
++
++@step(name="Mix plate on BioShake", cache_policy=NONE)
++async def mix_plate_step(device: str, speed: int, acceleration: int, duration: int) -> None:
++    logger = get_logger()
++    logger.info(f"Mixing plate on {device} for {duration} s at {speed} rpm")
++    await mix_plate(device, speed, acceleration, duration)
++    logger.info("Mix complete and clamp released")
+diff --git a/shared/src/shared/steps/reader/__init__.py b/shared/src/shared/steps/reader/__init__.py
+new file mode 100644
+index 0000000..0cb6d19
+--- /dev/null
++++ b/shared/src/shared/steps/reader/__init__.py
+@@ -0,0 +1,3 @@
++from ._steps import extend_carrier, read_plate, retract_carrier
++
++__all__ = ["extend_carrier", "read_plate", "retract_carrier"]
+diff --git a/shared/src/shared/steps/reader/_helpers.py b/shared/src/shared/steps/reader/_helpers.py
+new file mode 100644
+index 0000000..84616cd
+--- /dev/null
++++ b/shared/src/shared/steps/reader/_helpers.py
+@@ -0,0 +1,43 @@
++from unitelabs.sdk import Client
++
++from shared.devices import check_device
++
++
++async def get_reader_service(device: str):
++    service_id = check_device(device)
++    client = Client()
++    try:
++        service = await client.get_service(service_id)
++        if service is None:
++            raise ValueError(f"No service found for {device!r}")
++    except BaseException:
++        await client.close()
++        raise
++    return service, client
++
++
++async def move_carrier(device: str, *, extended: bool) -> None:
++    reader, client = await get_reader_service(device)
++    try:
++        if extended:
++            await reader.carrier_controller.extend()
++        else:
++            await reader.carrier_controller.retract()
++    finally:
++        await client.close()
++
++
++async def read_absorbance(device: str, wells: list[str], wavelength: int) -> dict:
++    reader, client = await get_reader_service(device)
++    try:
++        return await reader.measurement_controller.read_absorbance(
++            wavelength=wavelength,
++            reference_wavelength=0,
++            bandwidth=10,
++            flashes=10,
++            settle_time=0,
++            plate_layout="96",
++            wells=wells,
++        )
++    finally:
++        await client.close()
+diff --git a/shared/src/shared/steps/reader/_steps.py b/shared/src/shared/steps/reader/_steps.py
+new file mode 100644
+index 0000000..696d0dd
+--- /dev/null
++++ b/shared/src/shared/steps/reader/_steps.py
+@@ -0,0 +1,22 @@
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from ._helpers import move_carrier, read_absorbance
++
++
++@step(name="Extend reader carrier", cache_policy=NONE)
++async def extend_carrier(device: str) -> None:
++    get_logger().info(f"Extending carrier on {device}")
++    await move_carrier(device, extended=True)
++
++
++@step(name="Retract reader carrier", cache_policy=NONE)
++async def retract_carrier(device: str) -> None:
++    get_logger().info(f"Retracting carrier on {device}")
++    await move_carrier(device, extended=False)
++
++
++@step(name="Read plate absorbance", cache_policy=NONE)
++async def read_plate(device: str, wells: list[str], wavelength: int) -> dict:
++    get_logger().info(f"Reading {len(wells)} wells on {device} at {wavelength} nm")
++    return await read_absorbance(device, wells, wavelength)
+diff --git a/w11-level-1/pyproject.toml b/w11-level-1/pyproject.toml
+new file mode 100644
+index 0000000..95fb83e
+--- /dev/null
++++ b/w11-level-1/pyproject.toml
+@@ -0,0 +1,41 @@
++[project]
++name = "w11-level-1"
++version = "1.0.1"
++description = "Mix and read a washed plate at 492 nm."
++requires-python = ">=3.12"
++dependencies = [
++    "shared",
++    "unitelabs-sdk[automate]~=0.23.0",
++]
++
++[project.optional-dependencies]
++test = ["pytest", "pytest-asyncio", "pytest-cov"]
++dev = ["ruff", "pre-commit", "commitizen"]
++
++[project.scripts]
++workflow = "w11_level_1.__main__:main"
++
++# Workflow-product metadata: display name, entrypoint.
++# `entrypoint` is `<file>:<func>` relative to the workflow's source dir.
++# scripts/deploy.py prefixes the bundle path (<wf-dir>/src/<pkg>/) at deploy time.
++[tool.unitelabs.workflow]
++display_name = "Level 1"
++entrypoint = "workflow.py:wash_check_flow"
++tags = []
++
++[tool.uv]
++default-groups = "all"
++prerelease = "if-necessary-or-explicit"
++
++[[tool.uv.index]]
++name = "unitelabs"
++url = "https://gitlab.com/api/v4/groups/1009252/-/packages/pypi/simple"
++authenticate = "auto"
++
++[tool.uv.sources]
++shared = { path = "../shared", editable = true }
++unitelabs-sdk = { index = "unitelabs" }
++
++[build-system]
++requires = ["uv_build>=0.4,<0.10"]
++build-backend = "uv_build"
+diff --git a/w11-level-1/src/w11_level_1/__init__.py b/w11-level-1/src/w11_level_1/__init__.py
+new file mode 100644
+index 0000000..d1227ef
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/__init__.py
+@@ -0,0 +1 @@
++"""Level 1 wash check."""
+diff --git a/w11-level-1/src/w11_level_1/__main__.py b/w11-level-1/src/w11_level_1/__main__.py
+new file mode 100644
+index 0000000..0f0703d
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/__main__.py
+@@ -0,0 +1,11 @@
++import asyncio
++
++from .workflow import wash_check_flow
++
++
++def main() -> None:
++    asyncio.run(wash_check_flow())
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/w11-level-1/src/w11_level_1/phase_01_mix.py b/w11-level-1/src/w11_level_1/phase_01_mix.py
+new file mode 100644
+index 0000000..70be6b5
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/phase_01_mix.py
+@@ -0,0 +1,13 @@
++from unitelabs.sdk import phase
++
++from shared.steps.bioshake import mix_plate_step
++from shared.utils.operator_input import operator_confirm
++
++
++@phase(name="01: Mix plate")
++async def phase_mix(shaker: str) -> None:
++    await operator_confirm(
++        f"Place the coated, washed 96-well plate on {shaker}, with A1 at the back left. "
++        "Clear the shaker nest and confirm."
++    )
++    await mix_plate_step(shaker, speed=500, acceleration=5, duration=60)
+diff --git a/w11-level-1/src/w11_level_1/phase_02_read.py b/w11-level-1/src/w11_level_1/phase_02_read.py
+new file mode 100644
+index 0000000..ac8aeca
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/phase_02_read.py
+@@ -0,0 +1,62 @@
++from statistics import mean
++
++from prefect.input import RunInput
++from unitelabs.sdk import get_logger, phase
++
++from shared.steps.reader import extend_carrier, read_plate, retract_carrier
++from shared.utils.operator_input import ask_operator, operator_confirm
++
++WELLS = [f"{row}{column}" for row in "ABCDEFGH" for column in range(1, 13)]
++WAVELENGTH_NM = 492
++THRESHOLD = 0.005
++
++
++class PlateLoaded(RunInput):
++    barcode: str
++
++
++@phase(name="02: Read and return plate")
++async def phase_read(shaker: str, reader: str) -> dict:
++    plate_location = shaker
++    carrier_retracted = False
++    try:
++        await extend_carrier(reader)
++        plate_location = f"at {shaker} or {reader}, pending operator confirmation"
++        answer = await ask_operator(
++            f"Move the washed plate from {shaker} to the extended carrier of {reader}. "
++            "Remove any lid, orient A1 at the upper left, clear the carrier, and enter the plate barcode.",
++            PlateLoaded,
++        )
++        plate_location = reader
++        await retract_carrier(reader)
++        carrier_retracted = True
++        data = await read_plate(reader, WELLS, WAVELENGTH_NM)
++
++        carrier_retracted = False
++        await extend_carrier(reader)
++        plate_location = f"at {reader} or with the operator, pending confirmation"
++        await operator_confirm(
++            f"Remove plate {answer.barcode} from the extended carrier of {reader}. "
++            "Keep the plate, clear the carrier, and confirm removal."
++        )
++        plate_location = "with the operator"
++    except BaseException:
++        get_logger().error(f"Read phase interrupted. Last known plate location: {plate_location}")
++        raise
++    finally:
++        if not carrier_retracted:
++            await retract_carrier(reader)
++
++    readings = dict(zip(data["WellIds"], data["Absorbances"], strict=True))
++    if len(data["WellIds"]) != len(WELLS) or readings.keys() != set(WELLS):
++        raise ValueError("The reader did not return one reading per well for the full plate")
++    above_threshold = [well for well in WELLS if readings[well] > THRESHOLD]
++    return {
++        "protocol": "L1",
++        "plate": answer.barcode,
++        "wavelength_nm": WAVELENGTH_NM,
++        "readings": readings,
++        "mean": mean(readings.values()),
++        "above_threshold": above_threshold,
++        "passed": not above_threshold,
++    }
+diff --git a/w11-level-1/src/w11_level_1/workflow.py b/w11-level-1/src/w11_level_1/workflow.py
+new file mode 100644
+index 0000000..e202115
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/workflow.py
+@@ -0,0 +1,21 @@
++import json
++
++from unitelabs.sdk import get_logger, workflow
++
++from shared.devices import DEVICE_SETS, current_device_set
++
++from .phase_01_mix import phase_mix
++from .phase_02_read import phase_read
++
++
++@workflow(name="Wash Check")
++async def wash_check_flow() -> None:
++    logger = get_logger()
++    suffix = DEVICE_SETS[current_device_set()]
++    shaker = f"BioShake 3000-T elm - {suffix}"
++    reader = f"Infinite 200 Pro - {suffix}"
++    logger.info("Starting Level 1 wash check")
++    await phase_mix(shaker)
++    result = await phase_read(shaker, reader)
++    logger.info("Level 1 wash check complete")
++    logger.info(f"RESULT {json.dumps(result, allow_nan=False)}")
+diff --git a/workflow-template.code-workspace b/workflow-template.code-workspace
+index d9248a0..97a941f 100644
+--- a/workflow-template.code-workspace
++++ b/workflow-template.code-workspace
+@@ -4,6 +4,10 @@
+       "name": "Workflow: w01-hello-world",
+       "path": "w01-hello-world"
+     },
++    {
++      "name": "Workflow: w11-level-1",
++      "path": "w11-level-1"
++    },
+     {
+       "name": "Shared",
+       "path": "shared"

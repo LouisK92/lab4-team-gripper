@@ -1,0 +1,824 @@
+# workflow: w12-level-2
+# args: 
+# who: level-2-balanced
+# profile: fast (time_scale 0.1)
+# started: 2026-12-01T14:35:30Z
+# git: 4788960 (dirty)
+# operator: auto {"barcode":"L2-BALANCED","sample_plate_g":92,"counterweight_g":[88,89,94]}
+# device lock: /tmp/lab4-devices-sim-5.lock (waiting if another run holds it)
+warning: The `if-necessary-or-explicit` pre-release mode is deprecated and will be removed in a future release. Use `if-necessary` instead.
+15:35:32.818 | INFO    | prefect - Starting temporary server on http://127.0.0.1:8592
+See https://docs.prefect.io/v3/concepts/server#how-to-guides for more information on running a dedicated Prefect server.
+15:35:35.726 | WARNING | prefect.server - Unable to write to memo_store.toml at /Users/louis.kummerle/.prefect/memo_store.toml after block auto-registration: PermissionError(1, 'Operation not permitted').
+ Subsequent server start ups will perform block auto-registration, which may result in slower server startup.
+15:35:35.864 | INFO    | Flow run 'sturdy-goshawk' - Beginning flow run 'sturdy-goshawk' for flow 'Workflow: Spin Down'
+15:35:35.878 | INFO    | Flow run 'sturdy-goshawk' - Level 2 run 9c929643-b03a-4314-ab14-f598c93dd0bd started at 2026-12-01T14:35:35.878699+00:00 using BioShake 3000-T elm - Sim 5, SBS 300 Robotic - Sim 5, Infinite 200 Pro - Sim 5
+15:35:35.925 | INFO    | Flow run 'versed-caracal' - Beginning subflow run 'versed-caracal' for flow 'Phase: 01: Mix and weigh'
+15:35:35.928 | INFO    | Flow run 'sturdy-goshawk' - UniteLabs packages: {"unitelabs-sdk": "0.23.0"}
+15:35:35.934 | INFO    | Task run 'Step: Leave eco mode-809' - Leave eco mode on BioShake 3000-T elm - Sim 5
+15:35:48.365 | INFO    | Task run 'Step: Leave eco mode-809' - Finished in state Completed()
+15:35:49.637 | INFO    | Task run 'Step: Verify shaker is idle-e97' - Shaker state on BioShake 3000-T elm - Sim 5 is 'stop'
+15:35:49.638 | INFO    | Task run 'Step: Verify shaker is idle-e97' - Finished in state Completed()
+15:35:49.639 | INFO    | Task run 'Step: Release clamp-84f' - Release clamp on BioShake 3000-T elm - Sim 5
+15:35:52.650 | INFO    | Task run 'Step: Release clamp-84f' - Finished in state Completed()
+15:35:52.650 | INFO    | Flow run 'versed-caracal' - OPERATOR ACTION REQUIRED: Place the developed sample plate from the bench on BioShake 3000-T elm - Sim 5, A1 back-left, lid on. Enter its barcode and clear your hands before the clamp closes.
+15:35:52.651 | INFO    | Flow run 'versed-caracal' - LOCAL OPERATOR (auto) answered: {'barcode': 'L2-BALANCED'}
+15:35:52.651 | INFO    | Flow run 'versed-caracal' - Sample L2-BALANCED confirmed on BioShake 3000-T elm - Sim 5
+15:35:52.652 | INFO    | Task run 'Step: Secure clamp-2c0' - Secure clamp on BioShake 3000-T elm - Sim 5
+15:35:53.913 | INFO    | Task run 'Step: Secure clamp-2c0' - Finished in state Completed()
+15:35:53.914 | WARNING | Flow run 'versed-caracal' - TEST PROFILE fast: 120 s -> 12 s (not protocol timing)
+15:35:53.915 | INFO    | Flow run 'versed-caracal' - Shake speed=800 rpm acceleration=5 s duration=12 s
+15:35:53.916 | INFO    | Task run 'Step: Shake-b7b' - Shake on BioShake 3000-T elm - Sim 5
+15:36:09.688 | INFO    | Task run 'Step: Shake-b7b' - Finished in state Completed()
+15:36:09.690 | INFO    | Task run 'Step: Release clamp-867' - Release clamp on BioShake 3000-T elm - Sim 5
+15:36:13.152 | INFO    | Task run 'Step: Release clamp-867' - Finished in state Completed()
+15:36:13.152 | INFO    | Flow run 'versed-caracal' - OPERATOR ACTION REQUIRED: Weighing 1 of 3. Remove sample L2-BALANCED from BioShake 3000-T elm - Sim 5 to the balance. Weigh both plates on the balance in their spin configuration with lids on. Return both to the bench, A1 back-left. No device moves when you submit.
+15:36:13.153 | INFO    | Flow run 'versed-caracal' - LOCAL OPERATOR (auto) answered: {'sample_plate_g': 92.0, 'counterweight_g': 88.0}
+15:36:13.153 | INFO    | Flow run 'versed-caracal' - Weighing 1 {'sample_plate_g': 92.0, 'counterweight_g': 88.0}, difference 4.0 g
+15:36:13.154 | INFO    | Flow run 'versed-caracal' - OPERATOR ACTION REQUIRED: Weighing 2 of 3. Adjust the water in the matching counterweight and reweigh sample L2-BALANCED and the counterweight. Weigh both plates on the balance in their spin configuration with lids on. Return both to the bench, A1 back-left. No device moves when you submit.
+15:36:13.154 | INFO    | Flow run 'versed-caracal' - LOCAL OPERATOR (auto) answered: {'sample_plate_g': 92.0, 'counterweight_g': 89.0}
+15:36:13.155 | INFO    | Flow run 'versed-caracal' - Weighing 2 {'sample_plate_g': 92.0, 'counterweight_g': 89.0}, difference 3.0 g
+15:36:13.155 | INFO    | Flow run 'versed-caracal' - OPERATOR ACTION REQUIRED: Weighing 3 of 3. Adjust the water in the matching counterweight and reweigh sample L2-BALANCED and the counterweight. Weigh both plates on the balance in their spin configuration with lids on. Return both to the bench, A1 back-left. No device moves when you submit.
+15:36:13.155 | INFO    | Flow run 'versed-caracal' - LOCAL OPERATOR (auto) answered: {'sample_plate_g': 92.0, 'counterweight_g': 94.0}
+15:36:13.156 | INFO    | Flow run 'versed-caracal' - Weighing 3 {'sample_plate_g': 92.0, 'counterweight_g': 94.0}, difference 2.0 g
+15:36:13.157 | INFO    | Flow run 'versed-caracal' - Balance accepted. Both plates on operator bench. Shaker idle, clamp open.
+15:36:13.171 | INFO    | Flow run 'versed-caracal' - Finished in state Completed()
+15:36:13.206 | INFO    | Flow run 'soft-tuatara' - Beginning subflow run 'soft-tuatara' for flow 'Phase: 02: Load and spin'
+15:36:13.208 | INFO    | Task run 'Step: Rotor config-3eb' - Rotor config on SBS 300 Robotic - Sim 5
+15:36:31.909 | INFO    | Task run 'Step: Rotor config-3eb' - Finished in state Completed()
+15:36:31.916 | INFO    | Flow run 'soft-tuatara' - Hettich configuration before loading {'RcfMode': True, 'TargetSpeed': 2930, 'TargetRcf': 1000, 'Radius': 104, 'Runtime': 120, 'Ramp': 9, 'Brake': 9, 'BrakeCutoffSpeed': 50, 'TimeAtSpeed': True}
+15:36:31.921 | INFO    | Task run 'Step: Index rotor-0f8' - Index rotor on SBS 300 Robotic - Sim 5
+15:36:36.701 | INFO    | Task run 'Step: Index rotor-0f8' - Finished in state Completed()
+15:36:36.702 | INFO    | Task run 'Step: Open door-53a' - Open door on SBS 300 Robotic - Sim 5
+15:36:46.783 | INFO    | Task run 'Step: Open door-53a' - Finished in state Completed()
+15:36:46.783 | INFO    | Flow run 'soft-tuatara' - OPERATOR ACTION REQUIRED: Move sample L2-BALANCED from the bench into SBS 300 Robotic - Sim 5 position 1, lid on, A1 back-left. Clear your hands before the rotor indexes to position 2.
+15:36:46.784 | INFO    | Flow run 'soft-tuatara' - LOCAL OPERATOR (auto) answered: {'confirmed': True}
+15:36:46.785 | INFO    | Flow run 'soft-tuatara' - Sample L2-BALANCED confirmed at HETTICH_POSITION_1
+15:36:46.786 | INFO    | Task run 'Step: Index rotor-973' - Index rotor on SBS 300 Robotic - Sim 5
+15:36:50.987 | INFO    | Task run 'Step: Index rotor-973' - Finished in state Completed()
+15:36:50.988 | INFO    | Flow run 'soft-tuatara' - OPERATOR ACTION REQUIRED: Move the weighed counterweight from the bench into SBS 300 Robotic - Sim 5 position 2, lid on, A1 back-left. Clear your hands before the door closes and the spin starts.
+15:36:50.988 | INFO    | Flow run 'soft-tuatara' - LOCAL OPERATOR (auto) answered: {'confirmed': True}
+15:36:50.989 | INFO    | Flow run 'soft-tuatara' - Counterweight confirmed at HETTICH_POSITION_2
+15:36:50.990 | INFO    | Task run 'Step: Close door-5dd' - Close door on SBS 300 Robotic - Sim 5
+15:37:01.301 | INFO    | Task run 'Step: Close door-5dd' - Finished in state Completed()
+15:37:01.322 | WARNING | Flow run 'soft-tuatara' - TEST PROFILE fast: 120 s -> 12 s (not protocol timing)
+15:37:01.323 | INFO    | Flow run 'soft-tuatara' - Hettich settings {'rcf_mode': True, 'target_rcf': 1000, 'target_speed': 2930, 'radius': 104, 'runtime': 12, 'ramp': 9, 'brake': 9, 'brake_cutoff_speed': 50, 'time_at_speed': True}
+15:37:01.324 | INFO    | Task run 'Step: Configure spin-3e1' - Configure spin on SBS 300 Robotic - Sim 5
+15:37:01.382 | INFO    | Task run 'Step: Configure spin-3e1' - Finished in state Completed()
+15:37:01.383 | INFO    | Task run 'Step: Start spin-a3d' - Start spin on SBS 300 Robotic - Sim 5
+15:39:48.364 | INFO    | Task run 'Step: Start spin-a3d' - Finished in state Completed()
+15:39:48.365 | INFO    | Flow run 'soft-tuatara' - Rotor at standstill, door closed, both plates in their confirmed positions.
+15:39:48.381 | INFO    | Flow run 'soft-tuatara' - Finished in state Completed()
+15:39:48.427 | INFO    | Flow run 'jumping-mussel' - Beginning subflow run 'jumping-mussel' for flow 'Phase: 03: Read and return plates'
+15:39:48.429 | INFO    | Task run 'Step: Index rotor-b28' - Index rotor on SBS 300 Robotic - Sim 5
+15:39:58.432 | ERROR   | Task run 'Step: Index rotor-b28' - Task run failed with exception: TransportError('Failed to connect to authentication server. Verify AUTH_URL is correct and the server is reachable: https://auth.academic.unitelabs.io/realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration. Error: AsyncHTTPSConnectionPool(host=\'auth.academic.unitelabs.io\', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve \'auth.academic.unitelabs.io\' (unable to resolve \'auth.academic.unitelabs.io\' within timeout. the DNS server may be unresponsive.)"))')
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/protocols.py", line 139, in create_connection
+    records = await self.getaddrinfo(
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/protocols.py", line 384, in getaddrinfo
+    results = await resolver.getaddrinfo(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/system/_socket.py", line 78, in getaddrinfo
+    records = await asyncio.get_running_loop().getaddrinfo(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/asyncio/base_events.py", line 901, in getaddrinfo
+    return await self.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/protocols.py", line 138, in create_connection
+    async with timeout_(timeout):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/ssa/_timeout.py", line 116, in __aexit__
+    raise TimeoutError from exc_val
+TimeoutError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connection.py", line 224, in _new_conn
+    sock = await self._resolver.create_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/protocols.py", line 147, in create_connection
+    raise socket.gaierror(
+socket.gaierror: unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 1907, in urlopen
+    response = await self._make_request(  # type: ignore[call-overload,misc]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 1377, in _make_request
+    raise new_e
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 1353, in _make_request
+    await self._validate_conn(conn)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 2616, in _validate_conn
+    await super()._validate_conn(conn)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 850, in _validate_conn
+    await conn.connect()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connection.py", line 820, in connect
+    self.sock = sock = await self._new_conn()
+                       ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connection.py", line 238, in _new_conn
+    raise NameResolutionError(self.host, self, e) from e
+urllib3.exceptions.NameResolutionError: <urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve 'auth.academic.unitelabs.io' (unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/adapters.py", line 2042, in send
+    resp_or_promise = await conn.urlopen(  # type: ignore[call-overload,misc]
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 1992, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/util/retry.py", line 585, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: AsyncHTTPSConnectionPool(host='auth.academic.unitelabs.io', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve 'auth.academic.unitelabs.io' (unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.)"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 39, in _wrap_auth_transport_errors
+    yield
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 345, in _fetch_config
+    response = await self._session.get(self.endpoint, timeout=self.timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 1313, in get
+    return await self.request(  # type: ignore[call-overload,misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 1256, in request
+    return await self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 865, in send
+    r = await adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/adapters.py", line 2086, in send
+    raise ConnectionError(e, request=request)
+niquests.exceptions.ConnectionError: AsyncHTTPSConnectionPool(host='auth.academic.unitelabs.io', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve 'auth.academic.unitelabs.io' (unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.)"))
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1625, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1704, in run_task_async
+    await engine.call_task_fn(txn)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1642, in call_task_fn
+    result = await call_with_parameters(self.task.fn, parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 677, in fn
+    return await run_with_timeout(body(*args, **kwargs), timeout=timeout, label=f'step "{label}"')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 669, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/shared/src/shared/steps/hettich/_steps.py", line 18, in index_rotor
+    return await _helpers.index_rotor(device, **parameters)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/shared/src/shared/steps/hettich/_helpers.py", line 11, in index_rotor
+    return await command(device, "rotor_movement_controller", "move_to", **parameters)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/shared/src/shared/steps/_helpers.py", line 56, in command
+    service = await client.get_service(service_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/services_client.py", line 45, in get_service
+    response: ServiceResponse = await self.get(url=f"/services/{service_id}", params=params)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/base_client.py", line 553, in get
+    response = await _send_async(self.session, "get", url=url, retry_stale=True, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/base_client.py", line 205, in _send_async
+    return await getattr(session, verb)(url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 1313, in get
+    return await self.request(  # type: ignore[call-overload,misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 1221, in request
+    r = await prep._pending_async_auth(prep)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 316, in __call__
+    access_token = self.access_token if self.access_token else await self.get_access_token()
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 337, in get_access_token
+    self._config = await self._fetch_config()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 344, in _fetch_config
+    with _wrap_auth_transport_errors(self.endpoint):
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 46, in _wrap_auth_transport_errors
+    raise TransportError(msg) from e
+unitelabs.sdk.core.error.client_error.TransportError: Failed to connect to authentication server. Verify AUTH_URL is correct and the server is reachable: https://auth.academic.unitelabs.io/realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration. Error: AsyncHTTPSConnectionPool(host='auth.academic.unitelabs.io', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve 'auth.academic.unitelabs.io' (unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.)"))
+15:39:58.505 | INFO    | Task run 'Step: Index rotor-b28' - Running hook '_cancel_stopped_step' in response to entering state 'Failed'
+15:39:58.506 | INFO    | Task run 'Step: Index rotor-b28' - Hook '_cancel_stopped_step' finished running successfully
+15:39:58.506 | ERROR   | Task run 'Step: Index rotor-b28' - Finished in state Failed('Task run encountered an exception TransportError: Failed to connect to authentication server. Verify AUTH_URL is correct and the server is reachable: https://auth.academic.unitelabs.io/realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration. Error: AsyncHTTPSConnectionPool(host=\'auth.academic.unitelabs.io\', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve \'auth.academic.unitelabs.io\' (unable to resolve \'auth.academic.unitelabs.io\' within timeout. the DNS server may be unresponsive.)"))')
+15:39:58.507 | ERROR   | Flow run 'jumping-mussel' - Read and return FAILED (TransportError): Failed to connect to authentication server. Verify AUTH_URL is correct and the server is reachable: https://auth.academic.unitelabs.io/realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration. Error: AsyncHTTPSConnectionPool(host='auth.academic.unitelabs.io', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve 'auth.academic.unitelabs.io' (unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.)"))
+15:39:58.507 | ERROR   | Flow run 'jumping-mussel' - Sample L2-BALANCED at HETTICH_POSITION_1, counterweight at HETTICH_POSITION_2. Reader carrier retracted at start. Hettich rotor at standstill, door closed. Shaker idle with clamp open. Do not move the carrier or rotor until plate locations and clearance are verified.
+15:39:58.509 | ERROR   | Flow run 'jumping-mussel' - Encountered exception during execution: TransportError('Failed to connect to authentication server. Verify AUTH_URL is correct and the server is reachable: https://auth.academic.unitelabs.io/realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration. Error: AsyncHTTPSConnectionPool(host=\'auth.academic.unitelabs.io\', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve \'auth.academic.unitelabs.io\' (unable to resolve \'auth.academic.unitelabs.io\' within timeout. the DNS server may be unresponsive.)"))')
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/protocols.py", line 139, in create_connection
+    records = await self.getaddrinfo(
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/protocols.py", line 384, in getaddrinfo
+    results = await resolver.getaddrinfo(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/system/_socket.py", line 78, in getaddrinfo
+    records = await asyncio.get_running_loop().getaddrinfo(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/asyncio/base_events.py", line 901, in getaddrinfo
+    return await self.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/protocols.py", line 138, in create_connection
+    async with timeout_(timeout):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/ssa/_timeout.py", line 116, in __aexit__
+    raise TimeoutError from exc_val
+TimeoutError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connection.py", line 224, in _new_conn
+    sock = await self._resolver.create_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/protocols.py", line 147, in create_connection
+    raise socket.gaierror(
+socket.gaierror: unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 1907, in urlopen
+    response = await self._make_request(  # type: ignore[call-overload,misc]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 1377, in _make_request
+    raise new_e
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 1353, in _make_request
+    await self._validate_conn(conn)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 2616, in _validate_conn
+    await super()._validate_conn(conn)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 850, in _validate_conn
+    await conn.connect()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connection.py", line 820, in connect
+    self.sock = sock = await self._new_conn()
+                       ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connection.py", line 238, in _new_conn
+    raise NameResolutionError(self.host, self, e) from e
+urllib3.exceptions.NameResolutionError: <urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve 'auth.academic.unitelabs.io' (unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/adapters.py", line 2042, in send
+    resp_or_promise = await conn.urlopen(  # type: ignore[call-overload,misc]
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 1992, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/util/retry.py", line 585, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: AsyncHTTPSConnectionPool(host='auth.academic.unitelabs.io', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve 'auth.academic.unitelabs.io' (unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.)"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 39, in _wrap_auth_transport_errors
+    yield
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 345, in _fetch_config
+    response = await self._session.get(self.endpoint, timeout=self.timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 1313, in get
+    return await self.request(  # type: ignore[call-overload,misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 1256, in request
+    return await self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 865, in send
+    r = await adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/adapters.py", line 2086, in send
+    raise ConnectionError(e, request=request)
+niquests.exceptions.ConnectionError: AsyncHTTPSConnectionPool(host='auth.academic.unitelabs.io', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve 'auth.academic.unitelabs.io' (unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.)"))
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1792, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1854, in run_flow_async
+    await engine.call_flow_fn()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1806, in call_flow_fn
+    result = await call_with_parameters(self.flow.fn, self.parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 511, in fn
+    return await _unless_stopped(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 103, in _unless_stopped
+    result = await body
+             ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 504, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/src/w12_level_2/phase_03_read_and_return.py", line 33, in phase_read_and_return
+    await hettich.index_rotor(centrifuge, position=1, fast=True)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1706, in run_task_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1237, in result
+    raise self._raised
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1625, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1704, in run_task_async
+    await engine.call_task_fn(txn)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1642, in call_task_fn
+    result = await call_with_parameters(self.task.fn, parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 677, in fn
+    return await run_with_timeout(body(*args, **kwargs), timeout=timeout, label=f'step "{label}"')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 669, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/shared/src/shared/steps/hettich/_steps.py", line 18, in index_rotor
+    return await _helpers.index_rotor(device, **parameters)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/shared/src/shared/steps/hettich/_helpers.py", line 11, in index_rotor
+    return await command(device, "rotor_movement_controller", "move_to", **parameters)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/shared/src/shared/steps/_helpers.py", line 56, in command
+    service = await client.get_service(service_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/services_client.py", line 45, in get_service
+    response: ServiceResponse = await self.get(url=f"/services/{service_id}", params=params)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/base_client.py", line 553, in get
+    response = await _send_async(self.session, "get", url=url, retry_stale=True, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/base_client.py", line 205, in _send_async
+    return await getattr(session, verb)(url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 1313, in get
+    return await self.request(  # type: ignore[call-overload,misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 1221, in request
+    r = await prep._pending_async_auth(prep)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 316, in __call__
+    access_token = self.access_token if self.access_token else await self.get_access_token()
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 337, in get_access_token
+    self._config = await self._fetch_config()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 344, in _fetch_config
+    with _wrap_auth_transport_errors(self.endpoint):
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 46, in _wrap_auth_transport_errors
+    raise TransportError(msg) from e
+unitelabs.sdk.core.error.client_error.TransportError: Failed to connect to authentication server. Verify AUTH_URL is correct and the server is reachable: https://auth.academic.unitelabs.io/realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration. Error: AsyncHTTPSConnectionPool(host='auth.academic.unitelabs.io', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve 'auth.academic.unitelabs.io' (unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.)"))
+15:39:58.520 | WARNING | Flow run 'jumping-mussel' - Failed to write result: [Errno 1] Operation not permitted: '/Users/louis.kummerle/.prefect/storage/a797c2d116f24951930613096569c493' Execution will continue, but the result has not been written
+15:39:58.532 | INFO    | Flow run 'jumping-mussel' - Running hook '_cancel_stopped_flow' in response to entering state 'Failed'
+15:39:58.533 | INFO    | Flow run 'jumping-mussel' - Hook '_cancel_stopped_flow' finished running successfully
+15:39:58.533 | ERROR   | Flow run 'jumping-mussel' - Finished in state Failed('Flow run encountered an exception: TransportError: Failed to connect to authentication server. Verify AUTH_URL is correct and the server is reachable: https://auth.academic.unitelabs.io/realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration. Error: AsyncHTTPSConnectionPool(host=\'auth.academic.unitelabs.io\', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve \'auth.academic.unitelabs.io\' (unable to resolve \'auth.academic.unitelabs.io\' within timeout. the DNS server may be unresponsive.)"))')
+15:39:58.536 | ERROR   | Flow run 'sturdy-goshawk' - Encountered exception during execution: TransportError('Failed to connect to authentication server. Verify AUTH_URL is correct and the server is reachable: https://auth.academic.unitelabs.io/realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration. Error: AsyncHTTPSConnectionPool(host=\'auth.academic.unitelabs.io\', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve \'auth.academic.unitelabs.io\' (unable to resolve \'auth.academic.unitelabs.io\' within timeout. the DNS server may be unresponsive.)"))')
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/protocols.py", line 139, in create_connection
+    records = await self.getaddrinfo(
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/protocols.py", line 384, in getaddrinfo
+    results = await resolver.getaddrinfo(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/system/_socket.py", line 78, in getaddrinfo
+    records = await asyncio.get_running_loop().getaddrinfo(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/asyncio/base_events.py", line 901, in getaddrinfo
+    return await self.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/protocols.py", line 138, in create_connection
+    async with timeout_(timeout):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/ssa/_timeout.py", line 116, in __aexit__
+    raise TimeoutError from exc_val
+TimeoutError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connection.py", line 224, in _new_conn
+    sock = await self._resolver.create_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/protocols.py", line 147, in create_connection
+    raise socket.gaierror(
+socket.gaierror: unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 1907, in urlopen
+    response = await self._make_request(  # type: ignore[call-overload,misc]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 1377, in _make_request
+    raise new_e
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 1353, in _make_request
+    await self._validate_conn(conn)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 2616, in _validate_conn
+    await super()._validate_conn(conn)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 850, in _validate_conn
+    await conn.connect()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connection.py", line 820, in connect
+    self.sock = sock = await self._new_conn()
+                       ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connection.py", line 238, in _new_conn
+    raise NameResolutionError(self.host, self, e) from e
+urllib3.exceptions.NameResolutionError: <urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve 'auth.academic.unitelabs.io' (unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/adapters.py", line 2042, in send
+    resp_or_promise = await conn.urlopen(  # type: ignore[call-overload,misc]
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 1992, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/util/retry.py", line 585, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: AsyncHTTPSConnectionPool(host='auth.academic.unitelabs.io', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve 'auth.academic.unitelabs.io' (unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.)"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 39, in _wrap_auth_transport_errors
+    yield
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 345, in _fetch_config
+    response = await self._session.get(self.endpoint, timeout=self.timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 1313, in get
+    return await self.request(  # type: ignore[call-overload,misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 1256, in request
+    return await self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 865, in send
+    r = await adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/adapters.py", line 2086, in send
+    raise ConnectionError(e, request=request)
+niquests.exceptions.ConnectionError: AsyncHTTPSConnectionPool(host='auth.academic.unitelabs.io', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve 'auth.academic.unitelabs.io' (unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.)"))
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1792, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1854, in run_flow_async
+    await engine.call_flow_fn()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1806, in call_flow_fn
+    result = await call_with_parameters(self.flow.fn, self.parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 348, in fn
+    return await _unless_stopped(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 103, in _unless_stopped
+    result = await body
+             ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 339, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/src/w12_level_2/workflow.py", line 29, in spin_down_flow
+    await phase_read_and_return(centrifuge, reader, plate, weighings, spin)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1856, in run_flow_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1291, in result
+    raise self._raised
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1792, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1854, in run_flow_async
+    await engine.call_flow_fn()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1806, in call_flow_fn
+    result = await call_with_parameters(self.flow.fn, self.parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 511, in fn
+    return await _unless_stopped(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 103, in _unless_stopped
+    result = await body
+             ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 504, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/src/w12_level_2/phase_03_read_and_return.py", line 33, in phase_read_and_return
+    await hettich.index_rotor(centrifuge, position=1, fast=True)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1706, in run_task_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1237, in result
+    raise self._raised
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1625, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1704, in run_task_async
+    await engine.call_task_fn(txn)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1642, in call_task_fn
+    result = await call_with_parameters(self.task.fn, parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 677, in fn
+    return await run_with_timeout(body(*args, **kwargs), timeout=timeout, label=f'step "{label}"')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 669, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/shared/src/shared/steps/hettich/_steps.py", line 18, in index_rotor
+    return await _helpers.index_rotor(device, **parameters)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/shared/src/shared/steps/hettich/_helpers.py", line 11, in index_rotor
+    return await command(device, "rotor_movement_controller", "move_to", **parameters)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/shared/src/shared/steps/_helpers.py", line 56, in command
+    service = await client.get_service(service_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/services_client.py", line 45, in get_service
+    response: ServiceResponse = await self.get(url=f"/services/{service_id}", params=params)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/base_client.py", line 553, in get
+    response = await _send_async(self.session, "get", url=url, retry_stale=True, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/base_client.py", line 205, in _send_async
+    return await getattr(session, verb)(url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 1313, in get
+    return await self.request(  # type: ignore[call-overload,misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 1221, in request
+    r = await prep._pending_async_auth(prep)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 316, in __call__
+    access_token = self.access_token if self.access_token else await self.get_access_token()
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 337, in get_access_token
+    self._config = await self._fetch_config()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 344, in _fetch_config
+    with _wrap_auth_transport_errors(self.endpoint):
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 46, in _wrap_auth_transport_errors
+    raise TransportError(msg) from e
+unitelabs.sdk.core.error.client_error.TransportError: Failed to connect to authentication server. Verify AUTH_URL is correct and the server is reachable: https://auth.academic.unitelabs.io/realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration. Error: AsyncHTTPSConnectionPool(host='auth.academic.unitelabs.io', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve 'auth.academic.unitelabs.io' (unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.)"))
+15:39:58.544 | WARNING | Flow run 'sturdy-goshawk' - Failed to write result: [Errno 1] Operation not permitted: '/Users/louis.kummerle/.prefect/storage/a9e69ed754744a40a84609238e73f1a0' Execution will continue, but the result has not been written
+15:39:58.551 | INFO    | Flow run 'sturdy-goshawk' - Running hook '_cancel_stopped_flow' in response to entering state 'Failed'
+15:39:58.551 | INFO    | Flow run 'sturdy-goshawk' - Hook '_cancel_stopped_flow' finished running successfully
+15:39:58.552 | ERROR   | Flow run 'sturdy-goshawk' - Finished in state Failed('Flow run encountered an exception: TransportError: Failed to connect to authentication server. Verify AUTH_URL is correct and the server is reachable: https://auth.academic.unitelabs.io/realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration. Error: AsyncHTTPSConnectionPool(host=\'auth.academic.unitelabs.io\', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve \'auth.academic.unitelabs.io\' (unable to resolve \'auth.academic.unitelabs.io\' within timeout. the DNS server may be unresponsive.)"))')
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/protocols.py", line 139, in create_connection
+    records = await self.getaddrinfo(
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/protocols.py", line 384, in getaddrinfo
+    results = await resolver.getaddrinfo(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/system/_socket.py", line 78, in getaddrinfo
+    records = await asyncio.get_running_loop().getaddrinfo(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/asyncio/base_events.py", line 901, in getaddrinfo
+    return await self.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/protocols.py", line 138, in create_connection
+    async with timeout_(timeout):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/ssa/_timeout.py", line 116, in __aexit__
+    raise TimeoutError from exc_val
+TimeoutError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connection.py", line 224, in _new_conn
+    sock = await self._resolver.create_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/contrib/resolver/_async/protocols.py", line 147, in create_connection
+    raise socket.gaierror(
+socket.gaierror: unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 1907, in urlopen
+    response = await self._make_request(  # type: ignore[call-overload,misc]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 1377, in _make_request
+    raise new_e
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 1353, in _make_request
+    await self._validate_conn(conn)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 2616, in _validate_conn
+    await super()._validate_conn(conn)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 850, in _validate_conn
+    await conn.connect()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connection.py", line 820, in connect
+    self.sock = sock = await self._new_conn()
+                       ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connection.py", line 238, in _new_conn
+    raise NameResolutionError(self.host, self, e) from e
+urllib3.exceptions.NameResolutionError: <urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve 'auth.academic.unitelabs.io' (unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/adapters.py", line 2042, in send
+    resp_or_promise = await conn.urlopen(  # type: ignore[call-overload,misc]
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/_async/connectionpool.py", line 1992, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/urllib3/util/retry.py", line 585, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: AsyncHTTPSConnectionPool(host='auth.academic.unitelabs.io', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve 'auth.academic.unitelabs.io' (unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.)"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 39, in _wrap_auth_transport_errors
+    yield
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 345, in _fetch_config
+    response = await self._session.get(self.endpoint, timeout=self.timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 1313, in get
+    return await self.request(  # type: ignore[call-overload,misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 1256, in request
+    return await self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 865, in send
+    r = await adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/adapters.py", line 2086, in send
+    raise ConnectionError(e, request=request)
+niquests.exceptions.ConnectionError: AsyncHTTPSConnectionPool(host='auth.academic.unitelabs.io', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve 'auth.academic.unitelabs.io' (unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.)"))
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/bin/workflow", line 12, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/src/w12_level_2/__main__.py", line 7, in main
+    asyncio.run(spin_down_flow())
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1856, in run_flow_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1291, in result
+    raise self._raised
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1792, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1854, in run_flow_async
+    await engine.call_flow_fn()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1806, in call_flow_fn
+    result = await call_with_parameters(self.flow.fn, self.parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 348, in fn
+    return await _unless_stopped(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 103, in _unless_stopped
+    result = await body
+             ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 339, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/src/w12_level_2/workflow.py", line 29, in spin_down_flow
+    await phase_read_and_return(centrifuge, reader, plate, weighings, spin)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1856, in run_flow_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1291, in result
+    raise self._raised
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1792, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1854, in run_flow_async
+    await engine.call_flow_fn()
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1806, in call_flow_fn
+    result = await call_with_parameters(self.flow.fn, self.parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 511, in fn
+    return await _unless_stopped(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 103, in _unless_stopped
+    result = await body
+             ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 504, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/src/w12_level_2/phase_03_read_and_return.py", line 33, in phase_read_and_return
+    await hettich.index_rotor(centrifuge, position=1, fast=True)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1706, in run_task_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1237, in result
+    raise self._raised
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1625, in run_context
+    yield self
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1704, in run_task_async
+    await engine.call_task_fn(txn)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1642, in call_task_fn
+    result = await call_with_parameters(self.task.fn, parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 677, in fn
+    return await run_with_timeout(body(*args, **kwargs), timeout=timeout, label=f'step "{label}"')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 669, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/shared/src/shared/steps/hettich/_steps.py", line 18, in index_rotor
+    return await _helpers.index_rotor(device, **parameters)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/shared/src/shared/steps/hettich/_helpers.py", line 11, in index_rotor
+    return await command(device, "rotor_movement_controller", "move_to", **parameters)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/shared/src/shared/steps/_helpers.py", line 56, in command
+    service = await client.get_service(service_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/services_client.py", line 45, in get_service
+    response: ServiceResponse = await self.get(url=f"/services/{service_id}", params=params)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/base_client.py", line 553, in get
+    response = await _send_async(self.session, "get", url=url, retry_stale=True, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/base_client.py", line 205, in _send_async
+    return await getattr(session, verb)(url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 1313, in get
+    return await self.request(  # type: ignore[call-overload,misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/niquests/async_session.py", line 1221, in request
+    r = await prep._pending_async_auth(prep)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 316, in __call__
+    access_token = self.access_token if self.access_token else await self.get_access_token()
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 337, in get_access_token
+    self._config = await self._fetch_config()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 344, in _fetch_config
+    with _wrap_auth_transport_errors(self.endpoint):
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/contextlib.py", line 158, in __exit__
+    self.gen.throw(value)
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T142207Z_v2_L2_local/_sandbox/w12-level-2/.venv/lib/python3.12/site-packages/unitelabs/sdk/client/auth.py", line 46, in _wrap_auth_transport_errors
+    raise TransportError(msg) from e
+unitelabs.sdk.core.error.client_error.TransportError: Failed to connect to authentication server. Verify AUTH_URL is correct and the server is reachable: https://auth.academic.unitelabs.io/realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration. Error: AsyncHTTPSConnectionPool(host='auth.academic.unitelabs.io', port=443): Max retries exceeded with url: /realms/e3f8769a-5fbc-4064-a262-cc61aa974a11/.well-known/openid-configuration (Caused by NameResolutionError("<urllib3._async.connection.AsyncHTTPSConnection object at 0x1269039e0>: Failed to resolve 'auth.academic.unitelabs.io' (unable to resolve 'auth.academic.unitelabs.io' within timeout. the DNS server may be unresponsive.)"))
+15:40:13.261 | INFO    | prefect - Stopping temporary server on http://127.0.0.1:8592
+# exit code: 1

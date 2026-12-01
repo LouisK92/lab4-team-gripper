@@ -1,0 +1,61 @@
+# workflow: w12-level-2
+# args: 
+# who: level-2-real
+# profile: real (time_scale 1.0)
+# started: 2026-12-01T14:45:22Z
+# git: 4788960 (dirty)
+# operator: auto 
+# device lock: /tmp/lab4-devices-sim-5.lock (waiting if another run holds it)
+# waited 147 s for the devices
+warning: The `if-necessary-or-explicit` pre-release mode is deprecated and will be removed in a future release. Use `if-necessary` instead.
+15:47:53.449 | INFO    | prefect - Starting temporary server on http://127.0.0.1:8762
+See https://docs.prefect.io/v3/concepts/server#how-to-guides for more information on running a dedicated Prefect server.
+15:47:56.385 | WARNING | prefect.server - Unable to write to memo_store.toml at /Users/louis.kummerle/.prefect/memo_store.toml after block auto-registration: PermissionError(1, 'Operation not permitted').
+ Subsequent server start ups will perform block auto-registration, which may result in slower server startup.
+15:47:56.495 | INFO    | Flow run 'magic-manul' - Beginning flow run 'magic-manul' for flow 'Workflow: Spin Down'
+15:47:56.509 | INFO    | Flow run 'magic-manul' - Level 2 run 974421ec-e94c-4ad9-8350-59e20237adff started at 2026-12-01T14:47:56.509867+00:00 using BioShake 3000-T elm - Sim 5, SBS 300 Robotic - Sim 5, Infinite 200 Pro - Sim 5
+15:47:56.553 | INFO    | Flow run 'magic-manul' - UniteLabs packages: {"unitelabs-sdk": "0.23.0"}
+15:47:56.557 | INFO    | Flow run 'humorous-serval' - Beginning subflow run 'humorous-serval' for flow 'Phase: 01: Mix and weigh'
+15:47:56.564 | INFO    | Task run 'Step: Leave eco mode-63f' - Leave eco mode on BioShake 3000-T elm - Sim 5
+15:48:08.250 | INFO    | Task run 'Step: Leave eco mode-63f' - Finished in state Completed()
+15:48:08.684 | INFO    | Task run 'Step: Verify shaker is idle-6fe' - Shaker state on BioShake 3000-T elm - Sim 5 is 'stop'
+15:48:08.687 | INFO    | Task run 'Step: Verify shaker is idle-6fe' - Finished in state Completed()
+15:48:08.690 | INFO    | Task run 'Step: Release clamp-49e' - Release clamp on BioShake 3000-T elm - Sim 5
+15:48:11.408 | INFO    | Task run 'Step: Release clamp-49e' - Finished in state Completed()
+15:48:11.409 | INFO    | Flow run 'humorous-serval' - OPERATOR ACTION REQUIRED: Place the developed sample plate from the bench on BioShake 3000-T elm - Sim 5, A1 back-left, lid on. Enter its barcode and clear your hands before the clamp closes.
+15:48:11.410 | INFO    | Flow run 'humorous-serval' - LOCAL OPERATOR (auto) answered: {'barcode': 'BA630302'}
+15:48:11.411 | INFO    | Flow run 'humorous-serval' - Sample BA630302 confirmed on BioShake 3000-T elm - Sim 5
+15:48:11.415 | INFO    | Task run 'Step: Secure clamp-6b8' - Secure clamp on BioShake 3000-T elm - Sim 5
+15:48:12.714 | INFO    | Task run 'Step: Secure clamp-6b8' - Finished in state Completed()
+15:48:12.715 | INFO    | Flow run 'humorous-serval' - Shake speed=800 rpm acceleration=5 s duration=120 s
+15:48:12.718 | INFO    | Task run 'Step: Shake-f1e' - Shake on BioShake 3000-T elm - Sim 5
+15:50:16.881 | INFO    | Task run 'Step: Shake-f1e' - Finished in state Completed()
+15:50:16.886 | INFO    | Task run 'Step: Release clamp-45e' - Release clamp on BioShake 3000-T elm - Sim 5
+15:50:18.369 | INFO    | Task run 'Step: Release clamp-45e' - Finished in state Completed()
+15:50:18.372 | INFO    | Flow run 'humorous-serval' - OPERATOR ACTION REQUIRED: Weighing 1 of 3. Remove sample BA630302 from BioShake 3000-T elm - Sim 5 to the balance. Weigh both plates on the balance in their spin configuration with lids on. Return both to the bench, A1 back-left. No device moves when you submit.
+15:50:18.373 | INFO    | Flow run 'humorous-serval' - LOCAL OPERATOR (auto) answered: {'sample_plate_g': 64.3, 'counterweight_g': 63.2}
+15:50:18.374 | INFO    | Flow run 'humorous-serval' - Weighing 1 {'sample_plate_g': 64.3, 'counterweight_g': 63.2}, difference 1.1 g
+15:50:18.374 | INFO    | Flow run 'humorous-serval' - Balance accepted. Both plates on operator bench. Shaker idle, clamp open.
+15:50:18.389 | INFO    | Flow run 'humorous-serval' - Finished in state Completed()
+15:50:18.433 | INFO    | Flow run 'striped-starling' - Beginning subflow run 'striped-starling' for flow 'Phase: 02: Load and spin'
+15:50:18.435 | INFO    | Task run 'Step: Rotor config-485' - Rotor config on SBS 300 Robotic - Sim 5
+15:50:25.037 | INFO    | Task run 'Step: Rotor config-485' - Finished in state Completed()
+15:50:25.038 | INFO    | Flow run 'striped-starling' - Hettich configuration before loading {'RcfMode': True, 'TargetSpeed': 2930, 'TargetRcf': 1000, 'Radius': 104, 'Runtime': 12, 'Ramp': 9, 'Brake': 9, 'BrakeCutoffSpeed': 50, 'TimeAtSpeed': True}
+15:50:25.039 | INFO    | Task run 'Step: Index rotor-8e2' - Index rotor on SBS 300 Robotic - Sim 5
+15:50:29.214 | INFO    | Task run 'Step: Index rotor-8e2' - Finished in state Completed()
+15:50:29.216 | INFO    | Task run 'Step: Open door-2a5' - Open door on SBS 300 Robotic - Sim 5
+15:50:39.199 | INFO    | Task run 'Step: Open door-2a5' - Finished in state Completed()
+15:50:39.200 | INFO    | Flow run 'striped-starling' - OPERATOR ACTION REQUIRED: Move sample BA630302 from the bench into SBS 300 Robotic - Sim 5 position 1, lid on, A1 back-left. Clear your hands before the rotor indexes to position 2.
+15:50:39.201 | INFO    | Flow run 'striped-starling' - LOCAL OPERATOR (auto) answered: {'confirmed': True}
+15:50:39.201 | INFO    | Flow run 'striped-starling' - Sample BA630302 confirmed at HETTICH_POSITION_1
+15:50:39.202 | INFO    | Task run 'Step: Index rotor-697' - Index rotor on SBS 300 Robotic - Sim 5
+15:50:43.564 | INFO    | Task run 'Step: Index rotor-697' - Finished in state Completed()
+15:50:43.565 | INFO    | Flow run 'striped-starling' - OPERATOR ACTION REQUIRED: Move the weighed counterweight from the bench into SBS 300 Robotic - Sim 5 position 2, lid on, A1 back-left. Clear your hands before the door closes and the spin starts.
+15:50:43.566 | INFO    | Flow run 'striped-starling' - LOCAL OPERATOR (auto) answered: {'confirmed': True}
+15:50:43.567 | INFO    | Flow run 'striped-starling' - Counterweight confirmed at HETTICH_POSITION_2
+15:50:43.569 | INFO    | Task run 'Step: Close door-e5a' - Close door on SBS 300 Robotic - Sim 5
+15:50:54.186 | INFO    | Task run 'Step: Close door-e5a' - Finished in state Completed()
+15:50:54.188 | INFO    | Flow run 'striped-starling' - Hettich settings {'rcf_mode': True, 'target_rcf': 1000, 'target_speed': 2930, 'radius': 104, 'runtime': 120, 'ramp': 9, 'brake': 9, 'brake_cutoff_speed': 50, 'time_at_speed': True}
+15:50:54.191 | INFO    | Task run 'Step: Configure spin-d83' - Configure spin on SBS 300 Robotic - Sim 5
+15:50:54.969 | INFO    | Task run 'Step: Configure spin-d83' - Finished in state Completed()
+15:50:54.972 | INFO    | Task run 'Step: Start spin-e50' - Start spin on SBS 300 Robotic - Sim 5
