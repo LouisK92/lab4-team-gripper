@@ -1,0 +1,23 @@
+ SUBMISSION.md                                   |    7 +
+ shared/src/shared/steps/_helpers.py             |   22 +
+ shared/src/shared/steps/bioshake/__init__.py    |    3 +
+ shared/src/shared/steps/bioshake/_helpers.py    |   15 +
+ shared/src/shared/steps/bioshake/_steps.py      |   11 +
+ shared/src/shared/steps/hettich/__init__.py     |    3 +
+ shared/src/shared/steps/hettich/_helpers.py     |   48 +
+ shared/src/shared/steps/hettich/_steps.py       |   31 +
+ shared/src/shared/steps/tecan/__init__.py       |    3 +
+ shared/src/shared/steps/tecan/_helpers.py       |   28 +
+ shared/src/shared/steps/tecan/_steps.py         |   20 +
+ w12-level-2/README.md                           |   11 +
+ w12-level-2/pyproject.toml                      |   42 +
+ w12-level-2/src/w12_level_2/__init__.py         |    1 +
+ w12-level-2/src/w12_level_2/__main__.py         |   11 +
+ w12-level-2/src/w12_level_2/phase_01_mix.py     |   10 +
+ w12-level-2/src/w12_level_2/phase_02_balance.py |   39 +
+ w12-level-2/src/w12_level_2/phase_03_spin.py    |   40 +
+ w12-level-2/src/w12_level_2/phase_04_read.py    |   22 +
+ w12-level-2/src/w12_level_2/workflow.py         |   30 +
+ w12-level-2/uv.lock                             | 2717 +++++++++++++++++++++++
+ workflow-template.code-workspace                |    1 +
+ 22 files changed, 3115 insertions(+)

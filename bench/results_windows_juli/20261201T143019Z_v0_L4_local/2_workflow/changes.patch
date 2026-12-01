@@ -1,0 +1,527 @@
+diff --git a/SUBMISSION.md b/SUBMISSION.md
+new file mode 100644
+index 0000000..a78a859
+--- /dev/null
++++ b/SUBMISSION.md
+@@ -0,0 +1,5 @@
++# Level 4 submission
++
++| Level | Workflow slug | Verification |
++| --- | --- | --- |
++| 4 | `w14-level-4` | Local run logs in `runs/local/` |
+diff --git a/shared/src/shared/steps/bioshake/__init__.py b/shared/src/shared/steps/bioshake/__init__.py
+new file mode 100644
+index 0000000..04d3080
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/__init__.py
+@@ -0,0 +1,3 @@
++from ._steps import shake_plate
++
++__all__ = ["shake_plate"]
+diff --git a/shared/src/shared/steps/bioshake/_helpers.py b/shared/src/shared/steps/bioshake/_helpers.py
+new file mode 100644
+index 0000000..a9870c7
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/_helpers.py
+@@ -0,0 +1,12 @@
++from unitelabs.sdk import Client
++
++from shared.devices import DEVICE_SETS, check_device, current_device_set
++
++
++async def get_service():
++    suffix = DEVICE_SETS[current_device_set()]
++    device = f"BioShake 3000-T elm - {suffix}"
++    service_id = check_device(device)
++    client = Client()
++    service = await client.get_service(service_id)
++    return service, client
+diff --git a/shared/src/shared/steps/bioshake/_steps.py b/shared/src/shared/steps/bioshake/_steps.py
+new file mode 100644
+index 0000000..1018087
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/_steps.py
+@@ -0,0 +1,15 @@
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from ._helpers import get_service
++
++
++@step(name="Shake plate", cache_policy=NONE)
++async def shake_plate(speed: int, duration: int) -> None:
++    shaker, _ = await get_service()
++    get_logger().info("Shaking at %s rpm for %s seconds", speed, duration)
++    await shaker.clamp_controller.secure()
++    try:
++        await shaker.shaker_controller.start_for_time(speed=speed, acceleration=5, duration=duration)
++    finally:
++        await shaker.clamp_controller.release()
+diff --git a/shared/src/shared/steps/pf400/__init__.py b/shared/src/shared/steps/pf400/__init__.py
+new file mode 100644
+index 0000000..774becf
+--- /dev/null
++++ b/shared/src/shared/steps/pf400/__init__.py
+@@ -0,0 +1,3 @@
++from ._steps import prepare_arm, transfer_plate
++
++__all__ = ["prepare_arm", "transfer_plate"]
+diff --git a/shared/src/shared/steps/pf400/_helpers.py b/shared/src/shared/steps/pf400/_helpers.py
+new file mode 100644
+index 0000000..57226ed
+--- /dev/null
++++ b/shared/src/shared/steps/pf400/_helpers.py
+@@ -0,0 +1,41 @@
++from unitelabs.sdk import Client
++
++from shared.devices import DEVICE_SETS, check_device, current_device_set
++
++
++async def get_service():
++    suffix = DEVICE_SETS[current_device_set()]
++    device = f"PF400 750 mm, extended reach, on rail - {suffix}"
++    service_id = check_device(device)
++    client = Client()
++    service = await client.get_service(service_id)
++    return service, client, service_id
++
++
++async def read_station_points(client, service_id: str) -> dict:
++    suffix = DEVICE_SETS[current_device_set()].upper()
++    stations = {
++        **{station: f"PLATE STAND - {suffix} - {station}" for station in ("IN_1", "IN_2", "OUT_1", "OUT_2")},
++        "BIOSHAKE": f"BIOSHAKE 3000-T ELM - {suffix}",
++        "VSPIN_LOADER": f"MICROPLATE CENTRIFUGE - {suffix} - ACCESS2 STAGE",
++        "READER": f"INFINITE 200 PRO - {suffix} - CARRIER",
++    }
++    devices = await client.list_devices(auto=True)
++    arm = next(device for device in devices if service_id in (device.server_uuids or []))
++    points = {point.name: point for point in await client.list_teach_points(arm.id, auto=True)}
++    return {
++        station: {kind: points[f"{kind}_{name}"].joints for kind in ("SAFE", "TRANSITION", "APPROACH", "NEST")}
++        for station, name in stations.items()
++    }
++
++
++async def move_arm(arm, joints: dict) -> None:
++    await arm.joint_movement_controller.move_to_with_rail(
++        column=float(joints["column"]),
++        shoulder=float(joints["shoulder"]),
++        elbow=float(joints["elbow"]),
++        wrist=float(joints["wrist"]),
++        rail=float(joints["rail"]),
++        profile=5,
++    )
++
+diff --git a/shared/src/shared/steps/pf400/_steps.py b/shared/src/shared/steps/pf400/_steps.py
+new file mode 100644
+index 0000000..527d5bb
+--- /dev/null
++++ b/shared/src/shared/steps/pf400/_steps.py
+@@ -0,0 +1,35 @@
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from shared.utils.plate_history import plate_move
++
++from ._helpers import get_service, move_arm, read_station_points
++
++
++@step(name="Prepare robot arm", cache_policy=NONE)
++async def prepare_arm() -> dict:
++    arm, client, service_id = await get_service()
++    points = await read_station_points(client, service_id)
++    await arm.movement_controller.home()
++    return points
++
++
++@step(name="Transfer plate with robot arm", cache_policy=NONE)
++async def transfer_plate(points: dict, plate: str, source: str, destination: str) -> dict[str, str]:
++    get_logger().info("Moving %s from %s to %s", plate, source, destination)
++    arm, _, _ = await get_service()
++    await arm.gripper_controller.release(width=133.0, speed=50.0)
++    route = ("SAFE", "TRANSITION", "APPROACH", "NEST")
++    for kind in route:
++        await move_arm(arm, points[source][kind])
++    await arm.gripper_controller.grab(width=124.0, speed=50.0, force=10.0)
++    retreat = tuple(reversed(route[:-1]))
++    for kind in retreat:
++        await move_arm(arm, points[source][kind])
++    for kind in route:
++        await move_arm(arm, points[destination][kind])
++    await arm.gripper_controller.release(width=133.0, speed=50.0)
++    move = plate_move(plate, source, destination)
++    for kind in retreat:
++        await move_arm(arm, points[destination][kind])
++    return move
+diff --git a/shared/src/shared/steps/reader/__init__.py b/shared/src/shared/steps/reader/__init__.py
+new file mode 100644
+index 0000000..0cb6d19
+--- /dev/null
++++ b/shared/src/shared/steps/reader/__init__.py
+@@ -0,0 +1,3 @@
++from ._steps import extend_carrier, read_plate, retract_carrier
++
++__all__ = ["extend_carrier", "read_plate", "retract_carrier"]
+diff --git a/shared/src/shared/steps/reader/_helpers.py b/shared/src/shared/steps/reader/_helpers.py
+new file mode 100644
+index 0000000..8b1978f
+--- /dev/null
++++ b/shared/src/shared/steps/reader/_helpers.py
+@@ -0,0 +1,12 @@
++from unitelabs.sdk import Client
++
++from shared.devices import DEVICE_SETS, check_device, current_device_set
++
++
++async def get_service():
++    suffix = DEVICE_SETS[current_device_set()]
++    device = f"Infinite 200 Pro - {suffix}"
++    service_id = check_device(device)
++    client = Client()
++    service = await client.get_service(service_id)
++    return service, client
+diff --git a/shared/src/shared/steps/reader/_steps.py b/shared/src/shared/steps/reader/_steps.py
+new file mode 100644
+index 0000000..dabbcab
+--- /dev/null
++++ b/shared/src/shared/steps/reader/_steps.py
+@@ -0,0 +1,35 @@
++from prefect.cache_policies import NONE
++from unitelabs.sdk import step
++
++from ._helpers import get_service
++
++
++@step(name="Extend reader carrier", cache_policy=NONE)
++async def extend_carrier() -> None:
++    reader, _ = await get_service()
++    await reader.carrier_controller.extend()
++
++
++@step(name="Retract reader carrier", cache_policy=NONE)
++async def retract_carrier() -> None:
++    reader, _ = await get_service()
++    await reader.carrier_controller.retract()
++
++
++@step(name="Read absorbance at 492 nm", cache_policy=NONE)
++async def read_plate() -> dict[str, float]:
++    reader, _ = await get_service()
++    wells = [f"{row}{column}" for row in "ABCDEFGH" for column in range(1, 13)]
++    result = await reader.measurement_controller.read_absorbance(
++        wavelength=492,
++        reference_wavelength=0,
++        bandwidth=10,
++        flashes=10,
++        settle_time=0,
++        plate_layout="96",
++        wells=wells,
++    )
++    readings = dict(zip(result["WellIds"], result["Absorbances"], strict=True))
++    if len(result["WellIds"]) != len(wells) or readings.keys() != set(wells):
++        raise ValueError("Reader did not return one absorbance for every well")
++    return readings
+diff --git a/shared/src/shared/steps/vspin/__init__.py b/shared/src/shared/steps/vspin/__init__.py
+new file mode 100644
+index 0000000..69ace59
+--- /dev/null
++++ b/shared/src/shared/steps/vspin/__init__.py
+@@ -0,0 +1,3 @@
++from ._steps import initialize_vspin, load_bucket, spin_plates, unload_bucket
++
++__all__ = ["initialize_vspin", "load_bucket", "spin_plates", "unload_bucket"]
+diff --git a/shared/src/shared/steps/vspin/_helpers.py b/shared/src/shared/steps/vspin/_helpers.py
+new file mode 100644
+index 0000000..ec6907a
+--- /dev/null
++++ b/shared/src/shared/steps/vspin/_helpers.py
+@@ -0,0 +1,12 @@
++from unitelabs.sdk import Client
++
++from shared.devices import DEVICE_SETS, check_device, current_device_set
++
++
++async def get_service():
++    suffix = DEVICE_SETS[current_device_set()]
++    device = f"Microplate Centrifuge - {suffix}"
++    service_id = check_device(device)
++    client = Client()
++    service = await client.get_service(service_id)
++    return service, client
+diff --git a/shared/src/shared/steps/vspin/_steps.py b/shared/src/shared/steps/vspin/_steps.py
+new file mode 100644
+index 0000000..a3983bf
+--- /dev/null
++++ b/shared/src/shared/steps/vspin/_steps.py
+@@ -0,0 +1,34 @@
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from shared.utils.plate_history import plate_move
++
++from ._helpers import get_service
++
++
++@step(name="Initialize VSpin and Access2", cache_policy=NONE)
++async def initialize_vspin() -> None:
++    centrifuge, _ = await get_service()
++    await centrifuge.device_service.initialize(skip_autoloader=False)
++
++
++@step(name="Load VSpin bucket", cache_policy=NONE)
++async def load_bucket(plate: str, bucket: int) -> dict[str, str]:
++    centrifuge, _ = await get_service()
++    await centrifuge.autoloader_controller.load(bucket_number=bucket)
++    return plate_move(plate, "VSPIN_LOADER", f"VSPIN_BUCKET_{bucket}")
++
++
++@step(name="Centrifuge balanced plates", cache_policy=NONE)
++async def spin_plates(speed: int, duration: int) -> None:
++    centrifuge, _ = await get_service()
++    get_logger().info("Centrifuging at %s rpm for %s seconds", speed, duration)
++    await centrifuge.centrifuge_controller.home()
++    await centrifuge.centrifuge_controller.start(speed=speed, duration=duration, acceleration=1.0, deceleration=1.0)
++
++
++@step(name="Unload VSpin bucket", cache_policy=NONE)
++async def unload_bucket(plate: str, bucket: int) -> dict[str, str]:
++    centrifuge, _ = await get_service()
++    await centrifuge.autoloader_controller.unload(bucket_number=bucket)
++    return plate_move(plate, f"VSPIN_BUCKET_{bucket}", "VSPIN_LOADER")
+diff --git a/shared/src/shared/utils/plate_history.py b/shared/src/shared/utils/plate_history.py
+new file mode 100644
+index 0000000..5b567fa
+--- /dev/null
++++ b/shared/src/shared/utils/plate_history.py
+@@ -0,0 +1,10 @@
++from datetime import UTC, datetime
++
++
++def plate_move(plate: str, source: str, destination: str) -> dict[str, str]:
++    return {
++        "plate": plate,
++        "from": source,
++        "to": destination,
++        "at": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
++    }
+diff --git a/w14-level-4/pyproject.toml b/w14-level-4/pyproject.toml
+new file mode 100644
+index 0000000..9c8f4a6
+--- /dev/null
++++ b/w14-level-4/pyproject.toml
+@@ -0,0 +1,42 @@
++[project]
++name = "w14-level-4"
++version = "0.1.0"
++description = "Robot-assisted mixing, centrifugation, and absorbance readout."
++requires-python = ">=3.12"
++dependencies = [
++    "shared",
++    "unitelabs-sdk[automate]~=0.23.0",
++]
++
++[project.optional-dependencies]
++test = ["pytest", "pytest-asyncio", "pytest-cov"]
++dev = ["ruff", "pre-commit", "commitizen"]
++
++[project.scripts]
++workflow = "w14_level_4.__main__:main"
++
++# Workflow-product metadata: display name, entrypoint.
++# `entrypoint` is `<file>:<func>` relative to the workflow's source dir.
++# scripts/deploy.py prefixes the bundle path (<wf-dir>/src/<pkg>/) at deploy time.
++[tool.unitelabs.workflow]
++display_name = "Level 4"
++entrypoint = "workflow.py:lights_out_flow"
++tags = []
++
++[tool.uv]
++default-groups = "all"
++prerelease = "if-necessary-or-explicit"
++
++[[tool.uv.index]]
++name = "unitelabs"
++url = "https://gitlab.com/api/v4/groups/1009252/-/packages/pypi/simple"
++authenticate = "auto"
++
++[tool.uv.sources]
++shared = { path = "../shared", editable = true }
++unitelabs-sdk = { index = "unitelabs" }
++
++[build-system]
++requires = ["uv_build>=0.4,<0.10"]
++build-backend = "uv_build"
++
+diff --git a/w14-level-4/src/w14_level_4/__init__.py b/w14-level-4/src/w14_level_4/__init__.py
+new file mode 100644
+index 0000000..90d1d7f
+--- /dev/null
++++ b/w14-level-4/src/w14_level_4/__init__.py
+@@ -0,0 +1 @@
++"""Level 4 lights-out workflow."""
+diff --git a/w14-level-4/src/w14_level_4/__main__.py b/w14-level-4/src/w14_level_4/__main__.py
+new file mode 100644
+index 0000000..7ba000e
+--- /dev/null
++++ b/w14-level-4/src/w14_level_4/__main__.py
+@@ -0,0 +1,7 @@
++import asyncio
++
++from .workflow import lights_out_flow
++
++
++def main() -> None:
++    asyncio.run(lights_out_flow())
+diff --git a/w14-level-4/src/w14_level_4/phase_01_setup.py b/w14-level-4/src/w14_level_4/phase_01_setup.py
+new file mode 100644
+index 0000000..14df7b1
+--- /dev/null
++++ b/w14-level-4/src/w14_level_4/phase_01_setup.py
+@@ -0,0 +1,18 @@
++from prefect.input import RunInput
++from unitelabs.sdk import phase
++
++from shared.steps.pf400 import prepare_arm
++from shared.utils.operator_input import ask_operator
++
++
++class PlateLoaded(RunInput):
++    barcode: str
++
++
++@phase(name="01: Setup")
++async def phase_setup() -> tuple[str, dict]:
++    answer = await ask_operator(
++        "Confirm that P1 is on IN_1 and its balanced counterweight CW is on IN_2. Enter the P1 barcode.",
++        PlateLoaded,
++    )
++    return answer.barcode, await prepare_arm()
+diff --git a/w14-level-4/src/w14_level_4/phase_02_mix.py b/w14-level-4/src/w14_level_4/phase_02_mix.py
+new file mode 100644
+index 0000000..134c578
+--- /dev/null
++++ b/w14-level-4/src/w14_level_4/phase_02_mix.py
+@@ -0,0 +1,11 @@
++from unitelabs.sdk import phase
++
++from shared.steps.bioshake import shake_plate
++from shared.steps.pf400 import transfer_plate
++
++
++@phase(name="02: Mix")
++async def phase_mix(points: dict) -> list[dict]:
++    move = await transfer_plate(points, "P1", "IN_1", "BIOSHAKE")
++    await shake_plate(speed=500, duration=60)
++    return [move]
+diff --git a/w14-level-4/src/w14_level_4/phase_03_spin.py b/w14-level-4/src/w14_level_4/phase_03_spin.py
+new file mode 100644
+index 0000000..76decfc
+--- /dev/null
++++ b/w14-level-4/src/w14_level_4/phase_03_spin.py
+@@ -0,0 +1,18 @@
++from unitelabs.sdk import phase
++
++from shared.steps.pf400 import transfer_plate
++from shared.steps.vspin import initialize_vspin, load_bucket, spin_plates, unload_bucket
++
++
++@phase(name="03: Centrifuge")
++async def phase_spin(points: dict) -> list[dict]:
++    await initialize_vspin()
++    history = []
++    for plate, source, bucket in (("P1", "BIOSHAKE", 1), ("CW", "IN_2", 2)):
++        history.append(await transfer_plate(points, plate, source, "VSPIN_LOADER"))
++        history.append(await load_bucket(plate, bucket))
++    await spin_plates(speed=1500, duration=60)
++    history.append(await unload_bucket("CW", 2))
++    history.append(await transfer_plate(points, "CW", "VSPIN_LOADER", "OUT_2"))
++    history.append(await unload_bucket("P1", 1))
++    return history
+diff --git a/w14-level-4/src/w14_level_4/phase_04_read.py b/w14-level-4/src/w14_level_4/phase_04_read.py
+new file mode 100644
+index 0000000..fa470de
+--- /dev/null
++++ b/w14-level-4/src/w14_level_4/phase_04_read.py
+@@ -0,0 +1,16 @@
++from unitelabs.sdk import phase
++
++from shared.steps.pf400 import transfer_plate
++from shared.steps.reader import extend_carrier, read_plate, retract_carrier
++
++
++@phase(name="04: Read")
++async def phase_read(points: dict) -> tuple[list[dict], dict[str, float]]:
++    await extend_carrier()
++    inbound = await transfer_plate(points, "P1", "VSPIN_LOADER", "READER")
++    await retract_carrier()
++    readings = await read_plate()
++    await extend_carrier()
++    outbound = await transfer_plate(points, "P1", "READER", "OUT_1")
++    await retract_carrier()
++    return [inbound, outbound], readings
+diff --git a/w14-level-4/src/w14_level_4/phase_05_unload.py b/w14-level-4/src/w14_level_4/phase_05_unload.py
+new file mode 100644
+index 0000000..474ef17
+--- /dev/null
++++ b/w14-level-4/src/w14_level_4/phase_05_unload.py
+@@ -0,0 +1,8 @@
++from unitelabs.sdk import phase
++
++from shared.utils.operator_input import operator_confirm
++
++
++@phase(name="05: Unload")
++async def phase_unload() -> None:
++    await operator_confirm("Remove P1 from OUT_1 and the counterweight CW from OUT_2, then confirm.")
+diff --git a/w14-level-4/src/w14_level_4/workflow.py b/w14-level-4/src/w14_level_4/workflow.py
+new file mode 100644
+index 0000000..a3921db
+--- /dev/null
++++ b/w14-level-4/src/w14_level_4/workflow.py
+@@ -0,0 +1,30 @@
++import json
++from statistics import mean
++
++from unitelabs.sdk import get_logger, workflow
++
++from .phase_01_setup import phase_setup
++from .phase_02_mix import phase_mix
++from .phase_03_spin import phase_spin
++from .phase_04_read import phase_read
++from .phase_05_unload import phase_unload
++
++
++@workflow(name="Level 4")
++async def lights_out_flow() -> None:
++    logger = get_logger()
++    logger.info("Starting Level 4")
++    barcode, points = await phase_setup()
++    history = await phase_mix(points)
++    history.extend(await phase_spin(points))
++    read_history, readings = await phase_read(points)
++    history.extend(read_history)
++    await phase_unload()
++    result = {
++        "protocol": "L4",
++        "plate": barcode,
++        "history": history,
++        "readings": readings,
++        "mean": mean(readings.values()),
++    }
++    logger.info("RESULT %s", json.dumps(result, allow_nan=False))
+diff --git a/workflow-template.code-workspace b/workflow-template.code-workspace
+index d9248a0..aa55328 100644
+--- a/workflow-template.code-workspace
++++ b/workflow-template.code-workspace
+@@ -4,6 +4,10 @@
+       "name": "Workflow: w01-hello-world",
+       "path": "w01-hello-world"
+     },
++    {
++      "name": "Workflow: w14-level-4",
++      "path": "w14-level-4"
++    },
+     {
+       "name": "Shared",
+       "path": "shared"
