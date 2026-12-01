@@ -23,3 +23,17 @@ Built from `pitch/PRESENTATION_BRIEF.md` and `pitch/data/`, cut to the organizer
   on 2026-12-01 (5.3, 6.5 and 4.4 min).
 
 Not checked: whether any text runs past a slide edge at full size. Slide 2 is the dense one.
+
+## Second version: `team-gripper-pitch-unitelabs-style.html`
+
+The same 3 slides in the look of unitelabs.io (dark teal, warm off-white, orange accent, Geist fonts), with the
+content turned to the strong sides. The last slide shows the two plots from `pitch/plots/` (it loads them from
+`../plots/`, so it always shows the current ones). Open it in a browser: right arrow, space or a click for the
+next slide, left arrow back, N for the speaker notes, F11 for full screen.
+
+"24 → 14 issues per workflow" on the last slide is the mean total per workflow from `pitch/data/issues.csv` at
+commit 85f3e94 (vanilla n=5, all add-ons n=3). Update it if the data changes.
+
+`team-gripper-pitch.pdf` is this version as a PDF: 3 pages, 16:9, exported on 2026-12-01 at 15:53 CET with the
+plots of commit 63aecb4. To make it again: open the HTML in Chrome, print, "Save as PDF" (the file has a print
+layout with one slide per page).
