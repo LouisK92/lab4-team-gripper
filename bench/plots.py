@@ -1,12 +1,13 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["matplotlib"]
+# dependencies = ["matplotlib", "scipy"]
 # ///
 """Pitch plots from pitch/data/*.csv (run bench/pitch_tables.py first).
 
     uv run bench/plots.py      -> pitch/plots/issues_per_priority.png, pitch/plots/cost.png
 
-Bars = mean, error bars = SD, dots = individual attempts. Colors: the dataviz reference categorical palette,
+Point = mean, whiskers = SD, faint dots = individual attempts. Stars: Welch t-test vs vanilla
+(* p<0.05, ** p<0.01, *** p<0.001, ns), exploratory (n = 3 to 5, no multiple-testing correction). Colors: the dataviz reference categorical palette,
 slots 1-4 in fixed order (one color per configuration, always the same).
 """
 
@@ -19,6 +20,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from scipy import stats as sstats
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "pitch" / "data"
@@ -45,9 +47,14 @@ def stats(values: list[float]) -> tuple[float, float]:
     return statistics.mean(values), (statistics.stdev(values) if len(values) > 1 else 0.0)
 
 
+def stars(p: float) -> str:
+    return "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else "ns"
+
+
 def grouped(ax, groups: list[str], series: dict[str, dict[str, list[float]]], ylabel: str) -> None:
     configs = [c for c in ORDER if c in series]
     width = 0.8 / len(configs)
+    top = max(v for c in configs for g in groups for v in series[c].get(g, [0]))
     for i, config in enumerate(configs):
         for g, group in enumerate(groups):
             vals = series[config].get(group, [])
@@ -55,12 +62,17 @@ def grouped(ax, groups: list[str], series: dict[str, dict[str, list[float]]], yl
                 continue
             mean, sd = stats(vals)
             x = g - 0.4 + width * (i + 0.5)
-            ax.bar(x, mean, width * 0.9, color=COLOR[config], edgecolor=SURFACE, linewidth=2,
-                   label=f"{LABEL[config]} (n={len(vals)})" if g == 0 else None, zorder=2)
-            ax.errorbar(x, mean, yerr=sd, color=INK, capsize=3, linewidth=1.2, zorder=3)
-            ax.scatter([x] * len(vals), vals, s=22, color=INK, alpha=0.55, zorder=4, linewidths=0)
+            ax.scatter([x + 0.06] * len(vals), vals, s=18, color=COLOR[config], alpha=0.35, zorder=2, linewidths=0)
+            ax.errorbar(x, mean, yerr=sd, color=COLOR[config], capsize=5, linewidth=2, zorder=3)
+            ax.scatter([x], [mean], s=90, color=COLOR[config], edgecolors=SURFACE, linewidths=2, zorder=4,
+                       label=f"{LABEL[config]} (n={len(vals)})" if g == 0 else None)
+            base = series.get("vanilla", {}).get(group, [])
+            if config != "vanilla" and len(vals) > 1 and len(base) > 1:
+                p = sstats.ttest_ind(base, vals, equal_var=False).pvalue
+                ax.text(x, mean + sd + top * 0.04, stars(p), ha="center", va="bottom", color=INK, fontsize=11)
     ax.set_xticks(range(len(groups)))
     ax.set_ylabel(ylabel)
+    ax.set_ylim(0, top * 1.25)
     ax.yaxis.grid(True, color=GRID, zorder=0)
     ax.set_axisbelow(True)
 
@@ -76,7 +88,7 @@ def issues_plot() -> None:
     fig, ax = plt.subplots(figsize=(10, 5.2))
     grouped(ax, [k for k, _ in keys], series, "Issues found per workflow (blind reviewer)")
     ax.set_xticklabels([label for _, label in keys], color=INK)
-    ax.set_title("Issues per generated workflow, level 1 (mean ± SD, dots = runs)", color=INK, loc="left")
+    ax.set_title("Issues per generated workflow, level 1 (mean ± SD; stars: Welch t-test vs vanilla, exploratory)", color=INK, loc="left", fontsize=12)
     ax.legend(frameon=False, loc="upper right")
     fig.tight_layout()
     fig.savefig(OUT / "issues_per_priority.png", dpi=200)
@@ -94,7 +106,7 @@ def cost_plot() -> None:
         ax.set_xticklabels([""])
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, frameon=False, loc="lower center", ncol=len(labels), fontsize=11)
-    fig.suptitle("Cost per generated workflow, level 1 (mean ± SD, dots = runs)", color=INK, x=0.01, ha="left")
+    fig.suptitle("Cost per generated workflow, level 1 (mean ± SD; stars: Welch t-test vs vanilla, exploratory)", color=INK, x=0.01, ha="left")
     fig.tight_layout(rect=(0, 0.08, 1, 1))
     fig.savefig(OUT / "cost.png", dpi=200)
 
