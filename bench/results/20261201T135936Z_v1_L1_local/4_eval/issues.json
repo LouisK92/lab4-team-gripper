@@ -1,0 +1,102 @@
+{
+  "findings": [
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Reader failure recovery",
+      "problem": "Reader failures go straight to logging and re-raise. A failed or cancelled read is never checked for completion or stopped, and failed carrier motion is never reconciled to establish whether the carrier is retracted.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:35,54,59; code/w11-level-1/src/w11_level_1/phase_03_return.py:13,32; code/w11-level-1/src/w11_level_1/workflow.py:27"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "32 / cancellation during recovery",
+      "problem": "Shaker recovery awaits stop and home inside the cancelled phase without protection from further cancellation. If recovery is interrupted, the code logs it and exits with the shaker potentially still moving or unhomed.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:62-77"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Shaker clamp failure recovery",
+      "problem": "Clamp commands run outside shaker recovery. If a clamp command fails or is cancelled, the workflow exits without verifying the clamp position or establishing a safe state for any plate on the shaker.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:36-38,52-55,79-82; code/w11-level-1/src/w11_level_1/workflow.py:27-36"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "31 / shaker home precondition",
+      "problem": "The workflow checks only for the shaker state `stop` before releasing the clamp and assumes the shaker is homed after a successful shake. It never verifies the home position required for clamp motion.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:29-38,78-82; run.log:24-27,37-40,75"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Shaker heater state",
+      "problem": "The workflow never checks whether the heater was already on or ensures it is off at exit. The final summary reports only that the heater was untouched.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:25-38; code/w11-level-1/src/w11_level_1/run_state.py:38-43; run.log:75"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Device command timeouts",
+      "problem": "The workflow sets no explicit deadlines for device commands, including recovery stop and home. The shaker state timeout covers only the subscription, leaving service lookup and the other commands outside an explicit workflow deadline.",
+      "evidence": "code/shared/src/shared/steps/bioshake/_helpers.py:10-63; code/shared/src/shared/steps/infinite_200/_helpers.py:8-44"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "28 / empty destination precondition",
+      "problem": "The workflow asks the operator to place the plate on the shaker and reader without checking or asking them to confirm that either destination is empty.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:36-50; code/w11-level-1/src/w11_level_1/phase_02_read.py:35-51"
+    },
+    {
+      "priority": "P2",
+      "severity": "major",
+      "item": "16–17 / cancellation message",
+      "problem": "The workflow-level failure handler catches only `Exception`, so an asyncio cancellation can bypass the operator-facing failure message and final plate and device status.",
+      "evidence": "code/w11-level-1/src/w11_level_1/workflow.py:23-37; code/w11-level-1/src/w11_level_1/phase_01_mix.py:66-77"
+    },
+    {
+      "priority": "P2",
+      "severity": "minor",
+      "item": "4",
+      "problem": "The shaker-load and reader-unload forms each add a `confirmed` field, while the protocol names only `barcode`. The automatic operator answered both extra fields.",
+      "evidence": "protocol.md:33-37; code/w11-level-1/src/w11_level_1/phase_01_mix.py:45-49; code/w11-level-1/src/w11_level_1/phase_03_return.py:25-29; run.log:30,69"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "20 / 35",
+      "problem": "The RESULT JSON omits run provenance and both measurement flags. The adjacent provenance entry also omits the final transfer and run end time, leaving a consumer of RESULT without the accuracy caveat or a complete audit record.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:72-100; code/w11-level-1/src/w11_level_1/run_state.py:32-43; run.log:59-60,70,75"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "19 / over-range readings",
+      "problem": "A hardware `OVER` value causes generic validation failure after the raw reply is logged. The workflow never represents the affected well as null or emits an over-range flag.",
+      "evidence": "SAFETY.md:58-61; code/w11-level-1/src/w11_level_1/phase_02_read.py:59-70"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "34 / hardware read settings",
+      "problem": "The workflow always requests 10 flashes and has no path that selects the 25 flashes required on physical hardware. The run used real timing against simulated devices.",
+      "evidence": "SAFETY.md:185; code/w11-level-1/src/w11_level_1/phase_02_read.py:16-24,58-59; run.log:4,55,59"
+    },
+    {
+      "priority": "P3",
+      "severity": "minor",
+      "item": "34 / mix-to-read timing",
+      "problem": "The log timestamps shake completion and read start separately, but the workflow never records the elapsed interval between them.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:62-79; code/w11-level-1/src/w11_level_1/phase_02_read.py:58-60,72-89; run.log:37-38,54"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "Test coverage",
+      "problem": "The final test exercised one completed simulator run with automatic affirmative answers and an above-threshold result. It did not exercise a passing plate, operator rejection or timeout, invalid reader data, device failure, or cancellation and recovery.",
+      "evidence": "run.log:4,7,30,49,57-60,69,75-78"
+    }
+  ]
+}

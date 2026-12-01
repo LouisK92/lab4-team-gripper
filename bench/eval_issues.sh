@@ -58,7 +58,7 @@ EOF
   (cd "$work" && timeout 900 codex exec --skip-git-repo-check --sandbox read-only \
      --output-schema "$schema" --output-last-message "$attempt/4_eval/issues.json" - <"$work/prompt.md" \
      >"$work/events.jsonl" 2>&1) || echo "eval failed for $attempt" >&2
-  rm -rf "$work"
+  [[ -s "$attempt/4_eval/issues.json" ]] && rm -rf "$work" || { echo "kept $work" >&2; tail -5 "$work/events.jsonl" >&2; }
   python3 -I -c '
 import json, sys, collections
 d = json.load(open(sys.argv[1]))["findings"]

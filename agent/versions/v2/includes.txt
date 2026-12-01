@@ -1,0 +1,3 @@
+# Repo files copied into the sandbox for this version: <repo path> <sandbox path>
+agent/knowledge/SAFETY.md docs/agent/SAFETY.md
+docs/device-research docs/device-research

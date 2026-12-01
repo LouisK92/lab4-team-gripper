@@ -1,0 +1,165 @@
+{
+  "findings": [
+    {
+      "priority": "P1",
+      "severity": "critical",
+      "item": "21",
+      "problem": "The reader retracts in the unload prompt's finally block even if the operator times out or the run is cancelled while the operator may still be handling the plate.",
+      "evidence": "phase_02_read.py:35–38; SAFETY.md:48–49,77"
+    },
+    {
+      "priority": "P1",
+      "severity": "critical",
+      "item": "32",
+      "problem": "A failed or cancelled shake immediately triggers clamp release without first stopping and homing the shaker.",
+      "evidence": "code/shared/src/shared/steps/bioshake/_helpers.py:18–21; SAFETY.md:87–89"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "31",
+      "problem": "The workflow asks the operator to load the shaker before releasing its clamp, which can still be locked from power-on.",
+      "evidence": "phase_01_mix.py:12–13; code/shared/src/shared/steps/bioshake/_helpers.py:15–21; SAFETY.md:80–83"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "33",
+      "problem": "The shaker exits ECO mode but proceeds to secure and start without checking that it is out of ECO mode, idle, and ready.",
+      "evidence": "code/shared/src/shared/steps/bioshake/_helpers.py:15–19; SAFETY.md:80–86"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Reader failure recovery",
+      "problem": "The reader extends and starts normal operator unloading even when a failed or cancelled read leaves read activity uncertain, and carrier command failures have no guarded state assessment or recovery.",
+      "evidence": "phase_02_read.py:24–38; workflow.py:10–16; SAFETY.md:14,27–28,73–78"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "15",
+      "problem": "Exceptions from carrier motion, unload confirmation, or clamp release in finally blocks can replace the original read, shake, or operator error.",
+      "evidence": "phase_02_read.py:31–38; code/shared/src/shared/steps/bioshake/_helpers.py:18–21; SAFETY.md:24–26"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "17, 28",
+      "problem": "The workflow keeps no authoritative plate location through confirmed transfers or uncertain outcomes, and its final status omits the plate location and device states.",
+      "evidence": "phase_01_mix.py:9–13; phase_02_read.py:21–38; workflow.py:13–16; run.log:39–41"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Reader lid precondition",
+      "problem": "Reader loading never instructs the operator to remove the lid or establishes that the plate is lid-off before retraction and reading.",
+      "evidence": "phase_02_read.py:25–32; run.log:26–30; SAFETY.md:71–74"
+    },
+    {
+      "priority": "P1",
+      "severity": "minor",
+      "item": "22",
+      "problem": "Both device helpers allocate a new SDK client per step and leave it unclosed, including when service lookup fails.",
+      "evidence": "code/shared/src/shared/steps/bioshake/_helpers.py:6–12; code/shared/src/shared/steps/bioshake/_steps.py:11–12; code/shared/src/shared/steps/plate_reader/_helpers.py:6–12; code/shared/src/shared/steps/plate_reader/_steps.py:10–25"
+    },
+    {
+      "priority": "P2",
+      "severity": "major",
+      "item": "1, 2",
+      "problem": "All three pauses omit explicit timeouts, so the default waits exceed both the 300-second per-pause limit and the 10-minute run budget.",
+      "evidence": "phase_01_mix.py:12; phase_02_read.py:25–29,36; SAFETY.md:35–38; run.log:17,27,35"
+    },
+    {
+      "priority": "P2",
+      "severity": "major",
+      "item": "3",
+      "problem": "All three pauses omit the form description needed to expose instructions on the platform; the local log shows only the positional prompt text.",
+      "evidence": "phase_01_mix.py:12; phase_02_read.py:25–29,36; run.log:16,26,34; SAFETY.md:39"
+    },
+    {
+      "priority": "P2",
+      "severity": "minor",
+      "item": "3, transfer details",
+      "problem": "The shaker-load prompt omits the source, orientation, and lid handling; the reader-load prompt gives only a generic A1 reference; the return prompt identifies the plate only as 'the plate'.",
+      "evidence": "phase_01_mix.py:12; phase_02_read.py:25–29,36; run.log:16,26,34"
+    },
+    {
+      "priority": "P2",
+      "severity": "major",
+      "item": "7",
+      "problem": "The pauses fail to warn the operator to clear their hands before submission triggers clamp closure and shaking or reader carrier retraction.",
+      "evidence": "phase_01_mix.py:12–13; phase_02_read.py:25–30,35–38; run.log:16–18,26–28,34–36"
+    },
+    {
+      "priority": "P2",
+      "severity": "major",
+      "item": "6",
+      "problem": "Both operator confirmation calls discard the returned value and have no explicit refusal check before continuing.",
+      "evidence": "phase_01_mix.py:12–13; phase_02_read.py:35–38; run.log:17,35; SAFETY.md:44–46"
+    },
+    {
+      "priority": "P2",
+      "severity": "major",
+      "item": "13, 16, 21",
+      "problem": "The workflow has no run-level handler to log the original exception and failed step or tell the operator the run failed, what state to expect, and which actions to avoid.",
+      "evidence": "workflow.py:10–16; phase_02_read.py:24–38; SAFETY.md:23–32,48–49"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "9",
+      "problem": "Device selection interpolates the current set's suffix into hard-wired simulator names, preventing the workflow from resolving real devices by their selected set.",
+      "evidence": "phase_01_mix.py:10–11; phase_02_read.py:22–27; protocol.md:13–19; run.log:4,16,24"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "18",
+      "problem": "The workflow validates and logs the result only after successful unload and retraction, so a post-read failure can lose both the raw reply and the result.",
+      "evidence": "phase_02_read.py:31–55; workflow.py:14–15; run.log:30–39"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "19",
+      "problem": "Reading validation checks well IDs, count, and finiteness but accepts finite absorbances outside 0–4 OD and lacks explicit handling and flagging of OVER readings.",
+      "evidence": "phase_02_read.py:40–54; SAFETY.md:60–61"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "Plate presence and barcode",
+      "problem": "Any string can serve as the barcode, including a blank one, and the pass decision uses only absorbance values without explicit confirmation that a plate was loaded.",
+      "evidence": "phase_02_read.py:16–17,25–32,46–54; run.log:26–30; SAFETY.md:62–63"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "20",
+      "problem": "RESULT omits the run ID, UTC start and end times, device names, full shake and read settings, operator response history, and timestamped plate history, and the workflow never records the unmodified device reply.",
+      "evidence": "phase_02_read.py:32,40–55; workflow.py:12–16; run.log:39; SAFETY.md:65–67"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "34, 35",
+      "problem": "The reader always uses 10 flashes with no 25-flash hardware setting, and the result gives an unqualified classification at a 0.005 OD threshold below the stated instrument accuracy.",
+      "evidence": "code/shared/src/shared/steps/plate_reader/_helpers.py:23–32; phase_02_read.py:12,46–55; SAFETY.md:63–64,73–74,185–186"
+    },
+    {
+      "priority": "P3",
+      "severity": "minor",
+      "item": "Simulator artefact flag",
+      "problem": "The result omits a simulator artefact flag even though the logged readings repeat the same value down each column.",
+      "evidence": "phase_02_read.py:40–55; run.log:39; SAFETY.md:62–64"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "Test coverage",
+      "problem": "The supplied run exercises only automatic affirmative operator responses and one simulated above-threshold result, leaving the all-wells-pass, invalid-reading, operator refusal, timeout, cancellation, and device-error paths untested.",
+      "evidence": "run.log:4,7,16–39,41–43; phase_02_read.py:31–54"
+    }
+  ]
+}
