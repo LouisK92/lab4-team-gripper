@@ -1,5 +1,7 @@
 # Bench: how good is an agent version?
 
+**Start here: [EVALUATION.md](EVALUATION.md)** (folder layout, where to look, the current checks, open metric questions).
+
 Each `agent/run_agent.sh` call is one **attempt**, in its own folder:
 `bench/results/<UTC time>_<version>_L<level>_<stage>/`. The folder name is the attempt's ID. The level's
 workflow name stays the same in every attempt (`w11-level-1`, display name `Level 1`); the attempts differ by
