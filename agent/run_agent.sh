@@ -3,6 +3,7 @@
 #
 #   agent/run_agent.sh --version v0 --level 1                 # stage "local" (default): write + local run, no deploy
 #   agent/run_agent.sh --version v0 --level 1 --stage full    # also deploy and run on the platform
+#   agent/run_agent.sh --version v0 --level 1 --profile quick # settings from test-profiles.toml [agent.quick]
 #   agent/run_agent.sh --version v0 --protocol my-request.md --display-name "Level 8" --workflow-dir w08-unseen
 #
 # Isolation:
@@ -19,8 +20,8 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
-version="" level="" protocol="" display_name="" workflow_dir="" stage="local" model=""
-timeout_min=40
+version="" level="" protocol="" display_name="" workflow_dir="" profile="default"
+stage="" model="" effort="" timeout_min="" workflow_profile=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -31,10 +32,25 @@ while [[ $# -gt 0 ]]; do
     --workflow-dir) workflow_dir="$2"; shift 2 ;;
     --stage) stage="$2"; shift 2 ;;
     --model) model="$2"; shift 2 ;;
+    --effort) effort="$2"; shift 2 ;;
+    --profile) profile="$2"; shift 2 ;;
     --timeout-min) timeout_min="$2"; shift 2 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
+
+# Settings: test-profiles.toml [agent.default] < [agent.<profile>] < command-line flags.
+eval "$(python3 -I - "$repo/test-profiles.toml" "$profile" <<'PY'
+import sys, tomllib, shlex
+agent = tomllib.load(open(sys.argv[1], "rb"))["agent"]
+if sys.argv[2] not in agent:
+    sys.exit(f"echo 'unknown agent profile {sys.argv[2]!r}' >&2; exit 2")
+p = {**agent["default"], **agent[sys.argv[2]]}
+for key, var in [("stage", "stage"), ("model", "model"), ("reasoning_effort", "effort"),
+                 ("timeout_min", "timeout_min"), ("workflow_profile", "workflow_profile")]:
+    print(f'{var}="${{{var}:-{shlex.quote(str(p[key]))[1:-1] if str(p[key]) else ""}}}"')
+PY
+)"
 
 vdir="$repo/agent/versions/$version"
 [[ -n "$version" && -f "$vdir/prompt.md" ]] || { echo "need --version with agent/versions/<v>/prompt.md" >&2; exit 2; }
@@ -43,7 +59,7 @@ command -v codex >/dev/null || { echo "codex CLI not installed (brew install cod
 if [[ -n "$level" ]]; then
   protocol_rel="$(cd "$repo" && ls challenges/level-"$level"-*.md | head -1)"
   display_name="${display_name:-Level $level}"
-  workflow_dir="${workflow_dir:-$(printf 'w%02d-level-%s' "$level" "$level")}"
+  workflow_dir="${workflow_dir:-w1${level}-level-${level}}"   # w11..w18: no clash with w01-hello-world
   label="L$level"
 elif [[ -n "$protocol" ]]; then
   protocol_rel="request/$(basename "$protocol")"
@@ -60,7 +76,12 @@ mkdir -p "$out"
 
 # --- sandbox: published repo + tools + version overlay + .env -------------------------------------------------
 git clone --quiet --branch event-v1 "$repo" "$sandbox" 2>/dev/null
+# Infrastructure every version gets (not "knowledge"): local run logging and the local operator mode.
 cp -R "$repo/tools" "$sandbox/tools"
+cp "$repo/shared/src/shared/utils/operator_input.py" "$sandbox/shared/src/shared/utils/operator_input.py"
+cp "$repo/shared/src/shared/utils/test_profile.py" "$sandbox/shared/src/shared/utils/test_profile.py"
+cp "$repo/test-profiles.toml" "$sandbox/test-profiles.toml"
+git -C "$sandbox" add -A && git -C "$sandbox" -c user.name=bench -c user.email=bench@local commit -qm "sandbox base"
 [[ -d "$vdir/overlay" ]] && cp -R "$vdir/overlay/." "$sandbox/"
 [[ -n "$protocol" ]] && { mkdir -p "$sandbox/request"; cp "$protocol" "$sandbox/$protocol_rel"; }
 cp "$repo/.env" "$sandbox/.env"
@@ -96,13 +117,17 @@ model_args=()
 [[ -n "$model" ]] && model_args=(-m "$model")
 
 set +e
-(cd "$sandbox" && RUNNER_NAME="agent-$version" UV_CACHE_DIR="$sandbox/.uv-cache" timeout "$((timeout_min * 60))" codex exec \
+effort_args=()
+[[ -n "$effort" ]] && effort_args=(-c "model_reasoning_effort=\"$effort\"")
+mkdir -p "$sandbox/.prefect"   # the sandbox cannot write ~/.prefect (cost v0 one failed local run)
+(cd "$sandbox" && TEST_PROFILE="$workflow_profile" PREFECT_HOME="$sandbox/.prefect" RUNNER_NAME="agent-$version" UV_CACHE_DIR="$sandbox/.uv-cache" timeout "$((timeout_min * 60))" codex exec \
   --skip-git-repo-check \
   --sandbox workspace-write \
   -c sandbox_workspace_write.network_access=true \
   --json \
   --output-last-message "$out/final_message.md" \
   ${model_args[@]+"${model_args[@]}"} \
+  ${effort_args[@]+"${effort_args[@]}"} \
   - <"$out/prompt.md" >"$out/codex_events.jsonl" 2>"$out/codex_stderr.log")
 code=$?
 set -e
@@ -115,6 +140,11 @@ if [[ -n "$session" ]]; then
   (cd "$repo" && uv run scripts/codex_usage.py "$session" --level "${level:-0}" --owner "team-gripper" \
      --timed-run-id "none" --out "$out/usage.json" >/dev/null) || echo "usage.json failed" >&2
 fi
+# Everything the agent changed or added, relative to the sandbox base (workflow, shared/steps, ...):
+git -C "$sandbox" add -A && git -C "$sandbox" diff --cached --binary HEAD -- . ':(exclude).prefect' ':(exclude).uv-cache' \
+  ':(exclude)**/.venv' ':(exclude)runs' >"$out/changes.patch"
+git -C "$sandbox" diff --cached --stat HEAD -- . ':(exclude).prefect' ':(exclude).uv-cache' ':(exclude)**/.venv' \
+  ':(exclude)runs' >"$out/changes_stat.txt"
 [[ -d "$sandbox/$workflow_dir" ]] && rsync -a --exclude .venv "$sandbox/$workflow_dir/" "$out/workflow/"
 [[ -d "$sandbox/runs/local" ]] && cp -R "$sandbox/runs/local" "$out/local_logs"
 rm -rf "$CODEX_HOME/auth.json"   # never keep the key in results
@@ -127,6 +157,9 @@ cat >"$out/meta.json" <<EOF
   "protocol": "$protocol_rel",
   "stage": "$stage",
   "model": "${model:-codex default}",
+  "reasoning_effort": "${effort:-codex default}",
+  "profile": "$profile",
+  "workflow_profile": "$workflow_profile",
   "repo_commit": "$(git -C "$repo" rev-parse --short HEAD)$(git -C "$repo" diff --quiet || echo '-dirty')",
   "started": "$started",
   "ended": "$ended",

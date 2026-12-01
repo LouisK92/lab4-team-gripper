@@ -1,0 +1,31 @@
+# workflow: w90-mix-test
+# args: --no-read
+# who: louis
+# profile: fast (time_scale 0.1)
+# started: 2026-12-01T12:27:05Z
+# git: 27da997 (dirty)
+# operator: auto 
+warning: The `if-necessary-or-explicit` pre-release mode is deprecated and will be removed in a future release. Use `if-necessary` instead.
+13:27:08.154 | INFO    | prefect - Starting temporary server on http://127.0.0.1:8158
+See https://docs.prefect.io/v3/concepts/server#how-to-guides for more information on running a dedicated Prefect server.
+13:27:11.185 | INFO    | Flow run 'viridian-guan' - Beginning flow run 'viridian-guan' for flow 'Workflow: Mix Test'
+13:27:11.198 | INFO    | Flow run 'viridian-guan' - Mix Test: 500 rpm for 20 s, secure_clamp=True, read=False
+13:27:11.252 | INFO    | Flow run 'ordinary-fennec' - Beginning subflow run 'ordinary-fennec' for flow 'Phase: 01: Mix'
+13:27:11.265 | INFO    | Flow run 'viridian-guan' - UniteLabs packages: {"unitelabs-sdk": "0.23.0"}
+13:27:15.063 | INFO    | Task run 'Step: Connect-61a' - Connecting to 'BioShake 3000-T elm - Sim 5' (service 2948904f-27ae-43c4-9fa6-6b2857b4145f)
+13:27:18.039 | INFO    | Task run 'Step: Connect-61a' - Finished in state Completed()
+13:27:18.643 | INFO    | Task run 'Step: List Commands-229' -   shaker_controller: ['subscribe_current_speed', 'get_is_home_position_locked', 'get_target_acceleration', 'get_target_speed', 'subscribe_is_idle', 'emergency_stop', 'home', 'start', 'start_for_time', 'stop']
+13:27:19.242 | INFO    | Task run 'Step: List Commands-229' -   clamp_controller: ['get_is_secured', 'release', 'secure']
+13:27:19.243 | INFO    | Task run 'Step: List Commands-229' - Finished in state Completed()
+13:27:21.302 | INFO    | Task run 'Step: Secure Clamp-ab1' - Clamp secured
+13:27:21.303 | INFO    | Task run 'Step: Secure Clamp-ab1' - Finished in state Completed()
+13:27:21.304 | INFO    | Task run 'Step: Shake For Time-6d1' - Shaking at 500 rpm for 20 s ...
+13:27:21.305 | WARNING | Task run 'Step: Shake For Time-6d1' - TEST PROFILE fast: 20 s -> 2 s (not protocol timing)
+13:27:24.773 | INFO    | Task run 'Step: Shake For Time-6d1' - Shake finished after 3.5 s (wall clock)
+13:27:24.774 | INFO    | Task run 'Step: Shake For Time-6d1' - Finished in state Completed()
+13:27:26.042 | INFO    | Task run 'Step: Release Clamp-bc2' - Clamp released
+13:27:26.044 | INFO    | Task run 'Step: Release Clamp-bc2' - Finished in state Completed()
+13:27:26.073 | INFO    | Flow run 'ordinary-fennec' - Finished in state Completed()
+13:27:26.089 | INFO    | Flow run 'viridian-guan' - Finished in state Completed()
+13:27:26.094 | INFO    | prefect - Stopping temporary server on http://127.0.0.1:8158
+# exit code: 0

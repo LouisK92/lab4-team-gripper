@@ -6,6 +6,7 @@ from prefect.cache_policies import NONE
 from unitelabs.sdk import Client, get_logger, step
 
 from shared.devices import check_device, current_device_set
+from shared.utils.test_profile import scaled
 
 
 def device_name(kind: str) -> str:
@@ -54,7 +55,7 @@ async def shake_step(shaker, speed_rpm: int, duration_s: int) -> None:
     logger.info(f"Shaking at {speed_rpm} rpm for {duration_s} s ...")
     t0 = time.monotonic()
     # Observable command: returns when the device has finished.
-    await shaker.shaker_controller.start_for_time(speed=speed_rpm, acceleration=5, duration=duration_s)
+    await shaker.shaker_controller.start_for_time(speed=speed_rpm, acceleration=5, duration=scaled(duration_s))
     logger.info(f"Shake finished after {time.monotonic() - t0:.1f} s (wall clock)")
 
 

@@ -1,0 +1,12 @@
+{
+  "run_id": "20261201T122223Z_v0_L1_local",
+  "version": "v0",
+  "level": "1",
+  "protocol": "challenges/level-1-wash-check.md",
+  "stage": "local",
+  "model": "codex default",
+  "repo_commit": "27da997-dirty",
+  "started": "2026-12-01T12:22:23Z",
+  "ended": "2026-12-01T12:25:54Z",
+  "codex_exit_code": 0
+}

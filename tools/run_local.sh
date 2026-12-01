@@ -3,6 +3,7 @@
 #
 #   tools/run_local.sh <workflow-dir> [workflow args...]
 #   tools/run_local.sh w90-mix-test --duration 5 --no-read
+#   tools/run_local.sh --profile fast w90-mix-test         # waits via scaled() take 10 % (test-profiles.toml)
 #
 # The log goes to runs/local/<workflow>__<YYYY-MM-DD_HHMMSS>__<who>.log (committed, see runs/README.md)
 # and to the terminal. <who> = RUNNER_NAME (environment, else .env), else your git user.name.
@@ -10,12 +11,24 @@
 # The script exits with the workflow's exit code, so callers (and agents) can tell pass from fail.
 set -euo pipefail
 
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+
+# Optional: --profile <name> from test-profiles.toml [workflow.<name>] (default: real, or $TEST_PROFILE).
+profile="${TEST_PROFILE:-real}"
+if [[ "${1:-}" == "--profile" ]]; then profile="$2"; shift 2; fi
+eval "$(python3 -I - "$repo/test-profiles.toml" "$profile" <<'PY'
+import sys, tomllib
+p = tomllib.load(open(sys.argv[1], "rb"))["workflow"].get(sys.argv[2])
+if p is None:
+    sys.exit(f"echo 'unknown workflow profile {sys.argv[2]!r} in test-profiles.toml' >&2; exit 2")
+print(f"export TEST_PROFILE={sys.argv[2]} TEST_TIME_SCALE={p['time_scale']} TEST_MIN_SECONDS={p['min_seconds']}")
+PY
+)"
+
 if [[ $# -lt 1 ]]; then
-  echo "usage: $0 <workflow-dir> [workflow args...]" >&2
+  echo "usage: $0 [--profile real|fast|instant] <workflow-dir> [workflow args...]" >&2
   exit 2
 fi
-
-repo="$(cd "$(dirname "$0")/.." && pwd)"
 wf="${1%/}"
 shift
 
@@ -30,6 +43,7 @@ log="$log_dir/${wf}__$(date +%Y-%m-%d_%H%M%S)__${who}.log"
   echo "# workflow: $wf"
   echo "# args: $*"
   echo "# who: $who"
+  echo "# profile: $TEST_PROFILE (time_scale $TEST_TIME_SCALE)"
   echo "# started: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "# git: $(git -C "$repo" rev-parse --short HEAD 2>/dev/null || echo none)$(git -C "$repo" diff --quiet 2>/dev/null || echo ' (dirty)')"
 } >"$log"

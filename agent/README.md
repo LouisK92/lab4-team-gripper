@@ -45,7 +45,7 @@ A new version = copy `versions/vN` to `versions/vN+1`, change one thing, run the
 
 | Version | Change | Status |
 |---|---|---|
-| v0 | Baseline: published repo + a plain task prompt. No extra knowledge, no shared steps, no checks. | ready to run |
+| v0 | Baseline: published repo + a plain task prompt. No extra knowledge, no shared steps, no checks. | L1 local: completed in 3.5 min, 2 local runs |
 
 ## Run
 
@@ -53,6 +53,7 @@ Prerequisites: `brew install codex`; `OPENAI_API_KEY` in `.env` (the `sk-...` se
 
 ```bash
 agent/run_agent.sh --version v0 --level 1                 # write + local run only (no platform runs)
+agent/run_agent.sh --version v0 --level 1 --profile quick # low reasoning effort, fast waits (test-profiles.toml)
 agent/run_agent.sh --version v0 --level 1 --stage full    # also deploy + platform run (overwrites our "Level 1")
 agent/run_agent.sh --version v0 --protocol path/to/request.md --display-name "Level 8" --workflow-dir w08-unseen
 ```

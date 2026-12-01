@@ -34,3 +34,4 @@ Each `agent/run_agent.sh` call writes one folder `bench/results/<UTC time>_<vers
 
 | Run | Version | Level | Stage | Completed | Correct | Iterations | Time | Tokens | Notes |
 |---|---|---|---|---|---|---|---|---|---|
+| 20261201T122223Z_v0_L1_local | v0 | 1 | local | yes | not checked yet (looks right: clamp, carrier, barcode, RESULT) | 2 local runs | 3.5 min | 1.41 M in (96 % cached), 4.2 k out, 29 requests | 1st local run failed: sandbox could not write ~/.prefect (harness bug, fixed). Model gpt-6.2-sol. Changes outside `workflow/` (shared/steps) not saved in this run; saved as `changes.patch` from now on |

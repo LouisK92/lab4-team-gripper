@@ -1,0 +1,42 @@
+# Test profiles: the settings we use often when testing.
+#
+#   tools/run_local.sh --profile fast <workflow> [args]        -> [workflow.fast]
+#   agent/run_agent.sh --profile quick --version v0 --level 1  -> [agent.quick] (on top of [agent.default])
+#
+# Deployed (platform) runs NEVER use these: the worker has no TEST_* variables, so every duration is the
+# protocol's real value. Run with profile "real" at least once before you deploy.
+
+# --- Workflow timing (local runs) ----------------------------------------------------------------------------
+# Only waits written as shared.utils.test_profile.scaled(seconds) are scaled: protocol durations that are pure
+# waiting (shake time, spin time, incubation, the gap between kinetic reads). Device-fixed times are NOT scaled:
+# Hettich ramp/brake (min 60 s each), Hettich door (10 s), VSpin load/unload (14/10 s), reader read time,
+# arm moves, and the 1 to 2 min worker wait of platform runs.
+
+[workflow.real]
+time_scale = 1.0
+min_seconds = 1
+
+[workflow.fast]
+time_scale = 0.1      # a 60 s shake takes 6 s, a 5 min incubation 30 s
+min_seconds = 1
+
+[workflow.instant]
+time_scale = 0.0      # every scaled wait becomes min_seconds
+min_seconds = 1
+
+# --- Agent (agent/run_agent.sh) ------------------------------------------------------------------------------
+[agent.default]
+model = ""               # empty = the Codex default (gpt-6.2-sol on 2026-12-01)
+reasoning_effort = ""    # low | medium | high; empty = the Codex default
+timeout_min = 30         # a ceiling, not a wait: the run ends when the agent is done
+stage = "local"          # local = write + local run only; full = also deploy + platform run
+workflow_profile = "real"  # the workflow profile for the agent's local runs
+
+[agent.quick]
+reasoning_effort = "low"
+timeout_min = 15
+workflow_profile = "fast"
+
+[agent.timed]            # like a scored timed run: real durations, deploy and platform run
+stage = "full"
+timeout_min = 45

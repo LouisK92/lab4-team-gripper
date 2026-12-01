@@ -15,7 +15,9 @@ a completed run on the lab's simulated devices.
    missing device steps from DEVICES.md.
 2. `uv sync --directory {{WORKFLOW_DIR}}`.
 3. Run it locally: `tools/run_local.sh {{WORKFLOW_DIR}}`. The log is saved in `runs/local/`. Fix errors and
-   run again until it completes and logs the `RESULT ` line.
+   run again until it completes and logs the `RESULT ` line. In a local run, operator prompts are answered
+   automatically like the scored run's scripted operator (`LOCAL_OPERATOR=auto`, see
+   `shared/src/shared/utils/operator_input.py`).
 4. `uv run scripts/check.py` must pass.
 {{STAGE_STEPS}}
 
