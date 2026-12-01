@@ -1,0 +1,48 @@
+﻿# workflow: w11-level-1
+# profile: real
+# operator: auto
+warning: The `if-necessary-or-explicit` pre-release mode is deprecated and will be removed in a future release. Use `if-necessary` instead.
+14:58:40.159 | INFO    | prefect - Starting temporary server on http://127.0.0.1:8220
+See https://docs.prefect.io/v3/concepts/server#how-to-guides for more information on running a dedicated Prefect server.
+14:59:00.382 | WARNING | prefect.server - Unable to read memo_store.toml from C:\Users\Juli\.prefect\memo_store.toml during block auto-registration: PermissionError(13, 'Access is denied').
+All blocks will be registered.
+14:59:01.720 | WARNING | prefect.server - Unable to write to memo_store.toml at C:\Users\Juli\.prefect\memo_store.toml after block auto-registration: PermissionError(13, 'Access is denied').
+ Subsequent server start ups will perform block auto-registration, which may result in slower server startup.
+14:59:02.296 | INFO    | Flow run 'bald-copperhead' - Beginning flow run 'bald-copperhead' for flow 'Workflow: Level 1'
+14:59:02.327 | INFO    | Flow run 'bald-copperhead' - Starting Level 1 wash check
+14:59:02.437 | INFO    | Flow run 'bald-copperhead' - UniteLabs packages: {"unitelabs-sdk": "0.23.0"}
+14:59:02.448 | INFO    | Flow run 'paper-caribou' - Beginning subflow run 'paper-caribou' for flow 'Phase: 01: Mix Plate'
+14:59:02.456 | INFO    | Flow run 'paper-caribou' - OPERATOR ACTION REQUIRED: Place the coated, washed 96-well plate from the bench on the BioShake with A1 at the back left, then confirm.
+14:59:02.458 | INFO    | Flow run 'paper-caribou' - LOCAL OPERATOR (auto) confirmed
+14:59:02.498 | INFO    | Task run 'Step: Mix Plate-f02' - Mixing plate at 500 rpm for 60 seconds
+15:00:13.766 | INFO    | Task run 'Step: Mix Plate-f02' - Mix complete and clamp released
+15:00:13.770 | INFO    | Task run 'Step: Mix Plate-f02' - Finished in state Completed()
+15:00:13.801 | INFO    | Flow run 'paper-caribou' - Finished in state Completed()
+15:00:13.896 | INFO    | Flow run 'bald-herring' - Beginning subflow run 'bald-herring' for flow 'Phase: 02: Load and Read Plate'
+15:00:13.904 | INFO    | Task run 'Step: Move Reader Carrier-112' - Moving reader carrier to extended position
+15:00:17.708 | INFO    | Task run 'Step: Move Reader Carrier-112' - Reader carrier is extended
+15:00:17.719 | INFO    | Task run 'Step: Move Reader Carrier-112' - Finished in state Completed()
+15:00:17.719 | INFO    | Flow run 'bald-herring' - OPERATOR ACTION REQUIRED: Move the washed plate from the BioShake onto the extended reader carrier with A1 at the back left. Enter the barcode printed on the plate.
+15:00:17.719 | INFO    | Flow run 'bald-herring' - LOCAL OPERATOR (auto) answered: {'barcode': 'LOCAL-BARCODE-001'}
+15:00:17.727 | INFO    | Task run 'Step: Move Reader Carrier-2ac' - Moving reader carrier to retracted position
+15:00:21.978 | INFO    | Task run 'Step: Move Reader Carrier-2ac' - Reader carrier is retracted
+15:00:21.980 | INFO    | Task run 'Step: Move Reader Carrier-2ac' - Finished in state Completed()
+15:00:21.988 | INFO    | Task run 'Step: Read Plate Absorbance-20f' - Reading all 96 wells at 492 nm
+15:00:28.566 | INFO    | Task run 'Step: Read Plate Absorbance-20f' - Received absorbance for 96 wells
+15:00:28.573 | INFO    | Task run 'Step: Read Plate Absorbance-20f' - Finished in state Completed()
+15:00:28.608 | INFO    | Flow run 'bald-herring' - Finished in state Completed()
+15:00:28.693 | INFO    | Flow run 'real-dodo' - Beginning subflow run 'real-dodo' for flow 'Phase: 03: Return Plate'
+15:00:28.696 | INFO    | Task run 'Step: Move Reader Carrier-76d' - Moving reader carrier to extended position
+15:00:33.293 | INFO    | Task run 'Step: Move Reader Carrier-76d' - Reader carrier is extended
+15:00:33.299 | INFO    | Task run 'Step: Move Reader Carrier-76d' - Finished in state Completed()
+15:00:33.301 | INFO    | Flow run 'real-dodo' - OPERATOR ACTION REQUIRED: Remove the washed plate from the extended reader carrier and keep it with you, then confirm.
+15:00:33.301 | INFO    | Flow run 'real-dodo' - LOCAL OPERATOR (auto) confirmed
+15:00:33.304 | INFO    | Task run 'Step: Move Reader Carrier-0b7' - Moving reader carrier to retracted position
+15:00:36.320 | INFO    | Task run 'Step: Move Reader Carrier-0b7' - Reader carrier is retracted
+15:00:36.323 | INFO    | Task run 'Step: Move Reader Carrier-0b7' - Finished in state Completed()
+15:00:36.356 | INFO    | Flow run 'real-dodo' - Finished in state Completed()
+15:00:36.357 | INFO    | Flow run 'bald-copperhead' - RESULT {"protocol": "L1", "plate": "LOCAL-BARCODE-001", "wavelength_nm": 492, "readings": {"A1": 0.0, "A2": 0.0007367168550425374, "A3": 0.0014746855660056778, "A4": 0.002213910394529728, "A5": 0.0029543956240535405, "A6": 0.0036961455599637317, "A7": 0.004439164529744682, "A8": 0.005183456883130119, "A9": 0.0059290269922557095, "A10": 0.006675879251813448, "A11": 0.007424018079206888, "A12": 0.00817344791470801, "B1": 0.0, "B2": 0.0007367168550425374, "B3": 0.0014746855660056778, "B4": 0.002213910394529728, "B5": 0.0029543956240535405, "B6": 0.0036961455599637317, "B7": 0.004439164529744682, "B8": 0.005183456883130119, "B9": 0.0059290269922557095, "B10": 0.006675879251813448, "B11": 0.007424018079206888, "B12": 0.00817344791470801, "C1": 0.0, "C2": 0.0007367168550425374, "C3": 0.0014746855660056778, "C4": 0.002213910394529728, "C5": 0.0029543956240535405, "C6": 0.0036961455599637317, "C7": 0.004439164529744682, "C8": 0.005183456883130119, "C9": 0.0059290269922557095, "C10": 0.006675879251813448, "C11": 0.007424018079206888, "C12": 0.00817344791470801, "D1": 0.0, "D2": 0.0007367168550425374, "D3": 0.0014746855660056778, "D4": 0.002213910394529728, "D5": 0.0029543956240535405, "D6": 0.0036961455599637317, "D7": 0.004439164529744682, "D8": 0.005183456883130119, "D9": 0.0059290269922557095, "D10": 0.006675879251813448, "D11": 0.007424018079206888, "D12": 0.00817344791470801, "E1": 0.0, "E2": 0.0007367168550425374, "E3": 0.0014746855660056778, "E4": 0.002213910394529728, "E5": 0.0029543956240535405, "E6": 0.0036961455599637317, "E7": 0.004439164529744682, "E8": 0.005183456883130119, "E9": 0.0059290269922557095, "E10": 0.006675879251813448, "E11": 0.007424018079206888, "E12": 0.00817344791470801, "F1": 0.0, "F2": 0.0007367168550425374, "F3": 0.0014746855660056778, "F4": 0.002213910394529728, "F5": 0.0029543956240535405, "F6": 0.0036961455599637317, "F7": 0.004439164529744682, "F8": 0.005183456883130119, "F9": 0.0059290269922557095, "F10": 0.006675879251813448, "F11": 0.007424018079206888, "F12": 0.00817344791470801, "G1": 0.0, "G2": 0.0007367168550425374, "G3": 0.0014746855660056778, "G4": 0.002213910394529728, "G5": 0.0029543956240535405, "G6": 0.0036961455599637317, "G7": 0.004439164529744682, "G8": 0.005183456883130119, "G9": 0.0059290269922557095, "G10": 0.006675879251813448, "G11": 0.007424018079206888, "G12": 0.00817344791470801, "H1": 0.0, "H2": 0.0007367168550425374, "H3": 0.0014746855660056778, "H4": 0.002213910394529728, "H5": 0.0029543956240535405, "H6": 0.0036961455599637317, "H7": 0.004439164529744682, "H8": 0.005183456883130119, "H9": 0.0059290269922557095, "H10": 0.006675879251813448, "H11": 0.007424018079206888, "H12": 0.00817344791470801}, "mean": 0.0040750706375378394, "above_threshold": ["A8", "A9", "A10", "A11", "A12", "B8", "B9", "B10", "B11", "B12", "C8", "C9", "C10", "C11", "C12", "D8", "D9", "D10", "D11", "D12", "E8", "E9", "E10", "E11", "E12", "F8", "F9", "F10", "F11", "F12", "G8", "G9", "G10", "G11", "G12", "H8", "H9", "H10", "H11", "H12"], "passed": false}
+15:00:36.359 | INFO    | Flow run 'bald-copperhead' - Level 1 wash check complete
+15:00:36.382 | INFO    | Flow run 'bald-copperhead' - Finished in state Completed()
+15:00:36.394 | INFO    | prefect - Stopping temporary server on http://127.0.0.1:8220
+# exit code: 0

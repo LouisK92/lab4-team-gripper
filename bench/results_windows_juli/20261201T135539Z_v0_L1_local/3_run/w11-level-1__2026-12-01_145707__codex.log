@@ -1,0 +1,7 @@
+﻿# workflow: w11-level-1
+# profile: real
+# operator: auto
+warning: The `if-necessary-or-explicit` pre-release mode is deprecated and will be removed in a future release. Use `if-necessary` instead.
+error: No environment file found at: C:UsersJuliDocumentsClaudeProjectsthenextcan-you-read-dolab4-team-gripperagent-checkbenchresults20261201T135539Z_v0_L1_local_sandbox.env
+# exit code: 2
+[shortened to the first 60 lines: this attempt failed before any device command]

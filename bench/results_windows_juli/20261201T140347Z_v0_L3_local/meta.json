@@ -1,0 +1,15 @@
+{
+  "run_id": "20261201T140347Z_v0_L3_local",
+  "version": "v0",
+  "level": "3",
+  "protocol": "challenges/level-3-standard-curve.md",
+  "stage": "local",
+  "model": "codex default",
+  "reasoning_effort": "low",
+  "profile": "quick",
+  "workflow_profile": "fast",
+  "repo_commit": "dedc3b5",
+  "started": "2026-12-01T14:03:48Z",
+  "ended": "2026-12-01T14:10:15Z",
+  "codex_exit_code": 0
+}
