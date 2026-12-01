@@ -101,3 +101,27 @@ Questions to answer:
 3. One score per attempt, or a profile (correctness / safety / operator / efficiency / consistency)?
 4. How many repeats per version and level before we compare versions? (Each L1 attempt: about 4 min,
    about 1 M input tokens.)
+
+## 6. The blind issue evaluation (used for the pitch numbers)
+
+`bench/eval_issues.sh <attempt>` → `<attempt>/4_eval/issues.json`. How it stays unbiased:
+
+- **Blind input.** The evaluator gets a neutral temporary folder with only: `SAFETY.md` (the rules), the
+  protocol, the code the agent wrote, and the final run log (agent version names replaced by `agent`). It does NOT
+  see the attempt folder name, the agent version, the agent's prompt, its plan for review, or its final message.
+- **Same judge for everyone.** A fresh Codex session (same model, read-only, no memory between attempts) with the
+  identical prompt and a fixed JSON schema: each finding has a priority (P1 unsafe on failure, P2 operator
+  interaction, P3 untrustworthy result), a severity, the checklist item, the problem, and the evidence (file:line).
+- **Fixed definitions.** The three priorities are defined in the evaluator prompt (in the script), "count each
+  distinct problem once".
+- **Counting.** `bench/pitch_tables.py` counts findings per priority per attempt → `pitch/data/issues.csv`.
+
+Known limits (say them when asked):
+
+- One LLM judge sample per attempt. Consistency check: the 4 vanilla level-1 attempts scored 9 to 11 / 6 / 8, so
+  the judge is stable on similar code; no second judge, no human validation yet.
+- The judge is the same model family as the author agent, and it uses SAFETY.md, which is also what the add-on
+  versions read: the add-on versions are measured against the rules they were given. A vanilla agent never saw
+  them. That is the point of the comparison, but it favours the add-ons by design.
+- Counts, not weights: a critical and a minor finding count the same (severity is stored, so it can be weighted).
+- Small n (3 to 4 attempts per configuration, level 1 only).
