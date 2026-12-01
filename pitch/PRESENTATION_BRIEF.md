@@ -22,9 +22,9 @@ devices.
 
 | # | Priority | Example (one per priority, visual: a short code snippet or a lab sketch) |
 |---|---|---|
-| 1 | {{P1_TITLE}} (current: **Unsafe when something fails**) | {{P1_EXAMPLE}} (current: if the shake fails, the code releases the shaker clamp immediately, while the shaker may still spin; or the reader carrier retracts while the operator's hand is still loading the plate) |
-| 2 | {{P2_TITLE}} (current: **Operator interaction that confuses or stalls**) | {{P2_EXAMPLE}} (current: the operator form shows a bare "barcode" box with no instruction, waits up to 1 h while the run limit is 10 min, and an answer "no" changes nothing) |
-| 3 | {{P3_TITLE}} (current: **Results you cannot trust**) | {{P3_EXAMPLE}} (current: level 2 "completed", but the centrifuge never ran: the agent only tested the unbalanced branch; an empty reader carrier would report the washer as clean) |
+| 1 | {{P1_TITLE}} (current: **Generated workflows can act unsafely when something goes wrong**) | {{P1_EXAMPLE}} (current: if the shake fails, the code releases the shaker clamp immediately, while the shaker may still spin; or the reader carrier retracts while the operator's hand is still loading the plate) |
+| 2 | {{P2_TITLE}} (current: **The person at the bench gets unclear or missing instructions, so the run stalls or they do the wrong thing**) | {{P2_EXAMPLE}} (current: the operator gets an empty form with no instructions, and a "no" is ignored) |
+| 3 | {{P3_TITLE}} (current: **The run says "completed", but it didn't do what the protocol asked**) | {{P3_EXAMPLE}} (current: the experiment "completed", but the centrifuge never ran: the agent only tested the case where the plates were unbalanced) |
 
 Key message: all of these passed "it runs and logs a result".
 
@@ -58,16 +58,46 @@ Current candidates (to be replaced by the real v1 output):
   the form, default 1 h timeout).
 - D3 wrong: `"passed": not above_threshold` computed without checking that a plate was read (empty carrier = pass).
 
-Real v1 output (attempt `20261201T135936Z_v1_L1_local`, level 1):
-- D1 right: `except BaseException as error: log(error); await stop_shaker(); await home_shaker(); await release_clamp(); raise`
-  (log the original error, stop and home the shaker before the clamp opens, keep the original error).
-- D2 right: `await ask_operator(prompt, ReaderLoad, timeout=PAUSE_TIMEOUT, description=prompt)` and
-  `if not answer.confirmed: raise ValueError("Shaker loading and hands clear were not confirmed")`
-  (instructions on the form, 120 s timeout instead of 1 h, a "no" stops the run).
-- D3 right: `if any(not isfinite(v) or not 0 <= v <= 4 for v in values): raise ValueError("Reader returned an invalid absorbance")`
-  plus plate tracking that starts at `"UNKNOWN"` and only records a location after the operator confirms it.
-- The reviewer agent found 5 issues in v1's first draft; the author agent fixed 2 and rejected 3 with reasons
-  (one rejection was wrong: it thought extra RESULT keys were not allowed).
+Real v1 output (attempt `20261201T135936Z_v1_L1_local`, level 1). Show as code, wrong left, right right:
+
+D1 (unsafe on failure)
+```python
+# plain agent
+finally:
+    await shaker.clamp_controller.release()      # opens while the shaker may still spin
+```
+```python
+# our system
+except BaseException:
+    await stop_shaker(shaker)
+    await home_shaker(shaker)
+    await release_clamp(shaker)                  # only after stop and home
+    raise                                        # the original error is kept
+```
+
+D2 (operator instructions)
+```python
+# plain agent
+answer = await ask_operator("Enter the plate barcode.", PlateLoaded)   # empty form, waits up to 1 h
+```
+```python
+# our system
+answer = await ask_operator(prompt, PlateLoaded, timeout=120,
+    description="Move the plate from the shaker to the reader carrier, A1 back left, then enter its barcode.")
+if not answer.confirmed:
+    raise ValueError("Plate loading was not confirmed")                 # a "no" stops the run
+```
+
+D3 (result matches the protocol), current candidate; to be replaced by the level 2 branch-test example if v2 shows it:
+```python
+# plain agent
+"passed": not above_threshold                     # an empty carrier reads blank: "passed"
+```
+```python
+# our system
+if any(not isfinite(v) or not 0 <= v <= 4 for v in values):
+    raise ValueError("Reader returned an invalid absorbance")
+```
 
 Optional: one screenshot/recording of the agent at work and the platform run view: {{DEMO_MEDIA}}.
 
