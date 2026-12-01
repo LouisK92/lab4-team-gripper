@@ -1,0 +1,154 @@
+note 1053 shock_ignition: default parameters infeasible (pulse ends at 16.63 ns > 15.0 ns)
+selftest: OK
+  invalid std:shock_ignition|1L R=300: pulse ends at 16.63 ns > 15.0 ns
+  invalid std:shock_ignition|1L R=300: pulse ends at 16.63 ns > 15.0 ns
+  invalid std:shock_ignition|1L R=300: pulse ends at 16.63 ns > 15.0 ns
+  invalid std:shock_ignition|1L R=500: pulse ends at 16.63 ns > 15.0 ns
+  invalid std:shock_ignition|1L R=500: pulse ends at 16.63 ns > 15.0 ns
+  invalid std:shock_ignition|1L R=500: pulse ends at 16.63 ns > 15.0 ns
+  invalid std:shock_ignition|1L R=700: pulse ends at 16.63 ns > 15.0 ns
+  invalid std:shock_ignition|1L R=700: pulse ends at 16.63 ns > 15.0 ns
+  invalid std:shock_ignition|1L R=700: pulse ends at 16.63 ns > 15.0 ns
+  invalid std:shock_ignition|1L R=900: pulse ends at 16.63 ns > 15.0 ns
+  invalid std:shock_ignition|1L R=900: pulse ends at 16.63 ns > 15.0 ns
+  invalid std:shock_ignition|1L R=900: pulse ends at 16.63 ns > 15.0 ns
+  invalid std:shock_ignition|1L R=1200: pulse ends at 16.63 ns > 15.0 ns
+  invalid std:shock_ignition|1L R=1200: pulse ends at 16.63 ns > 15.0 ns
+  invalid std:shock_ignition|1L R=1200: pulse ends at 16.63 ns > 15.0 ns
+[1] 90 standard-idea runs
+  run   534 std:square|1L                ok       rhoR=0.1537 g/cm2 (8s) 
+  run   535 std:square|1L                ok       rhoR=0.1404 g/cm2 (8s) 
+  run   536 std:square|1L                ok       rhoR=0.1174 g/cm2 (8s) 
+  run   537 std:square|1L                ok       rhoR=0.0881 g/cm2 (9s) 
+  run   538 std:square|1L                ok       rhoR=0.2210 g/cm2 (11s) 
+  run   539 std:square|1L                ok       rhoR=0.1794 g/cm2 (11s) 
+  run   540 std:square|1L                ok       rhoR=0.1299 g/cm2 (11s) 
+  run   541 std:square|1L                ok       rhoR=0.2592 g/cm2 (15s) 
+  run   542 std:square|1L                ok       rhoR=0.2095 g/cm2 (16s) 
+  run   543 std:square|1L                ok       rhoR=0.1486 g/cm2 (8s) 
+  run   544 std:square|1L                ok       rhoR=0.1314 g/cm2 (16s) 
+  run   545 std:square|1L                ok       rhoR=0.2257 g/cm2 (11s) 
+  run   546 std:square|1L                ok       rhoR=0.1817 g/cm2 (10s) 
+  run   547 std:foot_main|1L             ok       rhoR=0.0889 g/cm2 (9s) 
+  run   548 std:foot_main|1L             ok       rhoR=0.1714 g/cm2 (12s) 
+  run   549 std:square|1L                ok       rhoR=0.2442 g/cm2 (15s) 
+  run   550 std:foot_main|1L             ok       rhoR=0.2228 g/cm2 (8s) 
+  run   551 std:square|1L                ok       rhoR=0.2041 g/cm2 (15s) 
+  run   552 std:foot_main|1L             ok       rhoR=0.2740 g/cm2 (8s) 
+  run   553 std:foot_main|1L             ok       rhoR=0.2943 g/cm2 (11s) 
+  run   554 std:foot_main|1L             ok       rhoR=0.3037 g/cm2 (11s) 
+  run   555 std:foot_main|1L             ok       rhoR=0.2708 g/cm2 (8s) 
+  run   556 std:foot_main|1L             ok       rhoR=0.2849 g/cm2 (16s) 
+  run   557 std:foot_main|1L             ok       rhoR=0.2128 g/cm2 (17s) 
+  run   558 std:foot_main|1L             ok       rhoR=0.1975 g/cm2 (8s) 
+  run   559 std:foot_main|1L             ok       rhoR=0.3077 g/cm2 (11s) 
+  run   560 std:foot_main|1L             ok       rhoR=0.3304 g/cm2 (16s) 
+  run   561 std:foot_main|1L             ok       rhoR=0.2362 g/cm2 (11s) 
+  run   562 std:picket_foot_main|1L      ok       rhoR=0.0568 g/cm2 (9s) 
+  run   563 std:foot_main|1L             ok       rhoR=0.3146 g/cm2 (15s) 
+  run   564 std:picket_foot_main|1L      ok       rhoR=0.1882 g/cm2 (8s) 
+  run   565 std:foot_main|1L             ok       rhoR=0.2477 g/cm2 (15s) 
+  run   566 std:picket_foot_main|1L      ok       rhoR=0.0859 g/cm2 (12s) 
+  run   567 std:picket_foot_main|1L      ok       rhoR=0.2902 g/cm2 (8s) 
+  run   568 std:picket_foot_main|1L      ok       rhoR=0.2857 g/cm2 (11s) 
+  run   569 std:picket_foot_main|1L      ok       rhoR=0.2981 g/cm2 (8s) 
+  run   570 std:picket_foot_main|1L      ok       rhoR=0.2925 g/cm2 (11s) 
+  run   571 std:picket_foot_main|1L      ok       rhoR=0.1777 g/cm2 (17s) 
+  run   572 std:picket_foot_main|1L      ok       rhoR=0.2216 g/cm2 (8s) 
+  run   573 std:picket_foot_main|1L      ok       rhoR=0.3055 g/cm2 (11s) 
+  run   574 std:picket_foot_main|1L      ok       rhoR=0.2585 g/cm2 (17s) 
+  run   575 std:picket_foot_main|1L      ok       rhoR=0.2435 g/cm2 (11s) 
+  run   576 std:picket_foot_main|1L      ok       rhoR=0.3133 g/cm2 (16s) 
+  run   577 std:double_picket|1L         ok       rhoR=0.0633 g/cm2 (9s) 
+  run   578 std:picket_foot_main|1L      ok       rhoR=0.3231 g/cm2 (16s) 
+  run   579 std:double_picket|1L         ok       rhoR=0.1338 g/cm2 (9s) 
+  run   580 std:double_picket|1L         ok       rhoR=0.1131 g/cm2 (12s) 
+  run   581 std:picket_foot_main|1L      ok       rhoR=0.2560 g/cm2 (16s) 
+  run   582 std:double_picket|1L         ok       rhoR=0.1830 g/cm2 (8s) 
+  run   583 std:double_picket|1L         ok       rhoR=0.2369 g/cm2 (12s) 
+  run   584 std:double_picket|1L         ok       rhoR=0.2082 g/cm2 (8s) 
+  run   585 std:double_picket|1L         ok       rhoR=0.2670 g/cm2 (12s) 
+  run   586 std:double_picket|1L         ok       rhoR=0.1683 g/cm2 (17s) 
+  run   587 std:double_picket|1L         ok       rhoR=0.1796 g/cm2 (8s) 
+  run   588 std:double_picket|1L         ok       rhoR=0.2471 g/cm2 (17s) 
+  run   589 std:double_picket|1L         ok       rhoR=0.2835 g/cm2 (11s) 
+  run   590 std:double_picket|1L         ok       rhoR=0.3083 g/cm2 (17s) 
+  run   591 std:double_picket|1L         ok       rhoR=0.2220 g/cm2 (11s) 
+  run   592 std:staircase|1L             ok       rhoR=0.1112 g/cm2 (9s) 
+  run   593 std:double_picket|1L         ok       rhoR=0.3030 g/cm2 (16s) 
+  run   594 std:staircase|1L             ok       rhoR=0.2127 g/cm2 (8s) 
+  run   595 std:staircase|1L             ok       rhoR=0.1621 g/cm2 (12s) 
+  run   596 std:double_picket|1L         ok       rhoR=0.2454 g/cm2 (16s) 
+  run   597 std:staircase|1L             ok       rhoR=0.2937 g/cm2 (11s) 
+  run   598 std:staircase|1L             ok       rhoR=0.2926 g/cm2 (8s) 
+  run   599 std:staircase|1L             ok       rhoR=0.2104 g/cm2 (17s) 
+  run   600 std:staircase|1L             ok       rhoR=0.3294 g/cm2 (11s) 
+  run   601 std:staircase|1L             ok       rhoR=0.3053 g/cm2 (8s) 
+  run   602 std:staircase|1L             ok       rhoR=0.3206 g/cm2 (16s) 
+  run   603 std:staircase|1L             ok       rhoR=0.2270 g/cm2 (8s) 
+  run   604 std:staircase|1L             ok       rhoR=0.3415 g/cm2 (11s) 
+  run   605 std:staircase|1L             ok       rhoR=0.2712 g/cm2 (10s) 
+  run   606 std:staircase|1L             ok       rhoR=0.3499 g/cm2 (15s) 
+  run   607 std:kidder|1L                ok       rhoR=0.1177 g/cm2 (9s) 
+  run   608 std:staircase|1L             ok       rhoR=0.3380 g/cm2 (15s) 
+  run   609 std:kidder|1L                ok       rhoR=0.2807 g/cm2 (8s) 
+  run   610 std:kidder|1L                ok       rhoR=0.1612 g/cm2 (11s) 
+  run   611 std:staircase|1L             ok       rhoR=0.2687 g/cm2 (15s) 
+  run   612 std:kidder|1L                ok       rhoR=0.3741 g/cm2 (11s) 
+  run   613 std:kidder|1L                ok       rhoR=0.3627 g/cm2 (8s) 
+  run   614 std:kidder|1L                ok       rhoR=0.2750 g/cm2 (17s) 
+  run   615 std:kidder|1L                ok       rhoR=0.3609 g/cm2 (11s) 
+  run   616 std:kidder|1L                ok       rhoR=0.3352 g/cm2 (8s) 
+  run   617 std:kidder|1L                ok       rhoR=0.3101 g/cm2 (15s) 
+  run   618 std:kidder|1L                ok       rhoR=0.2308 g/cm2 (8s) 
+  run   619 std:kidder|1L                ok       rhoR=0.3445 g/cm2 (10s) 
+  run   620 std:kidder|1L                ok       rhoR=0.3460 g/cm2 (14s) 
+  run   621 std:kidder|1L                ok       rhoR=0.2580 g/cm2 (9s) 
+  run   622 std:kidder|1L                ok       rhoR=0.3216 g/cm2 (13s) 
+  run   623 std:kidder|1L                ok       rhoR=0.2540 g/cm2 (12s) 
+
+Top 10 standard designs:
+  0.3741 g/cm2  std:kidder|1L                {'r_dt_um': 500, 'abl_mat': 'Be', 'abl_um': 50, 'abl_rho_frac': 1.0}
+  0.3627 g/cm2  std:kidder|1L                {'r_dt_um': 700, 'abl_mat': 'Be', 'abl_um': 20, 'abl_rho_frac': 1.0}
+  0.3609 g/cm2  std:kidder|1L                {'r_dt_um': 700, 'abl_mat': 'Be', 'abl_um': 50, 'abl_rho_frac': 1.0}
+  0.3499 g/cm2  std:staircase|1L             {'r_dt_um': 700, 'abl_mat': 'Be', 'abl_um': 100, 'abl_rho_frac': 1.0}
+  0.3460 g/cm2  std:kidder|1L                {'r_dt_um': 700, 'abl_mat': 'Be', 'abl_um': 100, 'abl_rho_frac': 1.0}
+  0.3445 g/cm2  std:kidder|1L                {'r_dt_um': 900, 'abl_mat': 'Be', 'abl_um': 50, 'abl_rho_frac': 1.0}
+  0.3415 g/cm2  std:staircase|1L             {'r_dt_um': 900, 'abl_mat': 'Be', 'abl_um': 50, 'abl_rho_frac': 1.0}
+  0.3380 g/cm2  std:staircase|1L             {'r_dt_um': 900, 'abl_mat': 'Be', 'abl_um': 100, 'abl_rho_frac': 1.0}
+  0.3352 g/cm2  std:kidder|1L                {'r_dt_um': 900, 'abl_mat': 'Be', 'abl_um': 20, 'abl_rho_frac': 1.0}
+  0.3304 g/cm2  std:foot_main|1L             {'r_dt_um': 700, 'abl_mat': 'Be', 'abl_um': 100, 'abl_rho_frac': 1.0}
+
+[2] 9 ablator runs on std:kidder|1L, R_DT=500
+  run   624 std:kidder|1L                ok       rhoR=0.1799 g/cm2 (7s) 
+  run   625 std:kidder|1L                ok       rhoR=0.2401 g/cm2 (7s) 
+  run   626 std:kidder|1L                ok       rhoR=0.2291 g/cm2 (7s) 
+  run   627 std:kidder|1L                ok       rhoR=0.3527 g/cm2 (7s) 
+  run   628 std:kidder|1L                ok       rhoR=0.3219 g/cm2 (7s) 
+  run   629 std:kidder|1L                ok       rhoR=0.3605 g/cm2 (8s) 
+  run   630 std:kidder|1L                ok       rhoR=0.3704 g/cm2 (9s) 
+  run   631 std:kidder|1L                ok       rhoR=0.3597 g/cm2 (11s) 
+  run   632 std:kidder|1L                ok       rhoR=0.3219 g/cm2 (12s) 
+  std:kidder|1L 500 -> ku16 rel L1 0.101
+  std:kidder|1L 500 -> ku24 rel L1 0.066
+  std:kidder|1L 500 -> ku32 rel L1 0.033
+  std:kidder|1L 700 -> ku16 rel L1 0.101
+  std:kidder|1L 700 -> ku24 rel L1 0.066
+  std:kidder|1L 700 -> ku32 rel L1 0.033
+  std:kidder|1L 700 -> ku16 rel L1 0.101
+  std:kidder|1L 700 -> ku24 rel L1 0.066
+  std:kidder|1L 700 -> ku32 rel L1 0.033
+  run   633 ku:16|1L                     ok       rhoR=0.3445 g/cm2 (8s) 
+  run   634 ku:24|1L                     ok       rhoR=0.3578 g/cm2 (8s) 
+  run   635 ku:32|1L                     ok       rhoR=0.3611 g/cm2 (8s) 
+  run   636 ku:24|1L                     ok       rhoR=0.3711 g/cm2 (10s) 
+  run   637 ku:16|1L                     ok       rhoR=0.3754 g/cm2 (10s) 
+  run   638 ku:24|1L                     ok       rhoR=0.3718 g/cm2 (10s) 
+  run   639 ku:16|1L                     ok       rhoR=0.3600 g/cm2 (10s) 
+  run   640 ku:32|1L                     ok       rhoR=0.3728 g/cm2 (10s) 
+  run   641 ku:32|1L                     ok       rhoR=0.3646 g/cm2 (10s) 
+
+[4] verifying 3 designs at scoring zoning
+  run   642 ku:16|1L                     ok       rhoR=0.3847 g/cm2 (43s) 
+  run   643 std:kidder|1L                ok       rhoR=0.3706 g/cm2 (46s) 
+  run   644 ku:32|1L                     ok       rhoR=0.3668 g/cm2 (47s) 

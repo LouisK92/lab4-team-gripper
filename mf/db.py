@@ -131,5 +131,22 @@ def insert_run(con, campaign_id, source, parametrization, params, design, result
     return cur.lastrowid
 
 
+def insert_invalid(con, campaign_id, source, wavelength_nm, parametrization, params, error) -> int:
+    """Record a parameter set that could not even be turned into a design (e.g. pulse does not fit the window)."""
+    blob = json.dumps(params, sort_keys=True, default=float)
+    import hashlib
+    key = "invalid-" + hashlib.sha256((parametrization + str(wavelength_nm) + blob).encode()).hexdigest()[:16]
+    row = con.execute("SELECT id FROM runs WHERE design_key = ?", (key,)).fetchone()
+    if row:
+        return row["id"]
+    cur = con.execute(
+        "INSERT INTO runs(campaign_id, created, source, wavelength_nm, parametrization, params_json, design_json,"
+        " design_key, zoning, status, error, code_version) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+        (campaign_id, now(), source, wavelength_nm, parametrization, blob, "{}", key, "coarse", "invalid", error,
+         config.CODE_VERSION))
+    con.commit()
+    return cur.lastrowid
+
+
 def find_by_key(con, key: str):
     return con.execute("SELECT * FROM runs WHERE design_key = ? ORDER BY id DESC LIMIT 1", (key,)).fetchone()

@@ -1,0 +1,15 @@
+{
+  "name": "351-sdm-kidder-B",
+  "parametrization": "std:kidder|1L",
+  "wavelength_nm": 351,
+  "bounds": {
+    "p_p0": [2.5, 9.0, "log"],
+    "p_tc": [10.5, 14.5],
+    "p_p_main": [280.0, 330.0],
+    "r_dt_um": [620.0, 960.0],
+    "abl_um": [40.0, 95.0]
+  },
+  "fixed": {"p_n_knots": 30, "abl_mat": "Be", "abl_rho_frac": 1.0},
+  "parent": "351-push1-lhs",
+  "description": "Region B from the push1 sensitivity study: Kidder knobs + size, Be solid; foam/C/W/physics flags fixed (no gain or no effect). Collapse time pushed toward the 15 ns window. Seeded by all in-box runs (OAT, LHS, region A)."
+}

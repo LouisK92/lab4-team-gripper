@@ -23,19 +23,24 @@ if subprocess.run([sys.executable, str(Path(__file__).with_name("selftest.py"))]
 con = db.connect()
 
 
+CID = None   # campaign of the current section (set before each items() call)
+
+
 def items(name, plist):
     out = []
     for q in plist:
         try:
             out.append((name, q, space.make_design(name, q, WL)))
         except (pulse.PulseError, ValueError) as e:
-            print(f"  skip {name} {q}: {e}")
+            db.insert_invalid(con, CID, "standard", WL, name, q, str(e))   # infeasible settings are kept too
+            print(f"  invalid {name} R={q.get('r_dt_um')}: {e}")
     return out
 
 
 # 1) standard ideas x target size x Be thickness
 cid = db.campaign(con, f"{WL}-baseline-standard-{TAG}", WL, "std:*|1L",
                   description="Standard pulse ideas with default shape parameters x R_DT x Be thickness, coarse zoning")
+CID = cid
 jobs = []
 for fam, r, th in itertools.product(pulse.FAMILIES, (300, 500, 700, 900, 1200), (20, 50, 100)):
     jobs += items(f"std:{fam}|1L", [{"r_dt_um": r, "abl_mat": "Be", "abl_um": th, "abl_rho_frac": 1.0}])
@@ -52,6 +57,7 @@ best = ok[0]["params"]
 cid2 = db.campaign(con, f"{WL}-baseline-ablator-{TAG}", WL, "std:*|1L", parent=f"{WL}-baseline-standard-{TAG}",
                    description="Ablator material/thickness at the best standard design's size and pulse family")
 fam_best = ok[0]["parametrization"]
+CID = cid2
 mats = [("Be", t) for t in (10, 30, 70)] + [("W", t) for t in (2, 5, 10)] + [("C", t) for t in (20, 50, 100)]
 jobs = items(fam_best, [{**best, "abl_mat": m, "abl_um": t} for m, t in mats])
 print(f"\n[2] {len(jobs)} ablator runs on {fam_best}, R_DT={best['r_dt_um']}")
@@ -60,6 +66,7 @@ rows2 = runner.run_batch(jobs, cid2, "standard")
 # 3) standard ideas expressed in the general parametrization (knots_uniform K=16) for the top-5 designs
 cid3 = db.campaign(con, f"{WL}-baseline-ku-projection-{TAG}", WL, "ku:K|1L", parent=f"{WL}-baseline-standard-{TAG}",
                    description="Top standard designs projected onto knots_uniform K=16/24/32: does rhoR survive?")
+CID = cid3
 jobs = []
 import numpy as np
 for r in ok[:3]:

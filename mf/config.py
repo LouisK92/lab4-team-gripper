@@ -46,8 +46,9 @@ FOAM_MIN_FRACTION = 0.02
 # Energy: incident energy must not exceed the budget (organizers: equal or less is fine).
 ENERGY_TOL = 1e-4
 # MULTI integrates P dt with its own time steps (~0.3 % above the exact table integral on sharp edges), and the
-# organizers take the energy MULTI reports. We aim pulses at this fraction of the budget so MULTI stays below it.
-ENERGY_TARGET_FRACTION = 0.995
+# organizers take the energy MULTI reports. We aim pulses at this fraction of the budget so MULTI stays below it
+# (MULTI read up to +0.55 % above the table integral for steep Kidder cut-offs).
+ENERGY_TARGET_FRACTION = 0.99   # 0.995 overshot by up to 0.55 % in MULTI (runs 672, 673, 790); rhoR cost of -1 % energy ~0.1 %
 
 
 def energy_target_mj(wavelength_nm: int) -> float:

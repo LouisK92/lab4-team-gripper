@@ -17,6 +17,9 @@ from . import config, materials, pulse
 from .deck import Design
 
 PHYS_KEYS = ("iheation", "inegpre", "alphal")
+# Optional params and the value an absent key means. History selection requires every optional key that is not
+# in the SDM-1 space to equal its default (or the campaign's fixed value), so different settings never mix.
+OPTIONAL_DEFAULTS = {"e_frac": 1.0, "abl_rho_frac": 1.0, "iheation": 1, "inegpre": 1, "alphal": 1.0}
 
 
 def _target(kind: str, q: dict):
@@ -70,11 +73,13 @@ def full_params(name: str, params: dict) -> dict:
     import inspect
     pk = name.partition("|")[0]
     if not pk.startswith("std:"):
-        return dict(params)
+        return {**OPTIONAL_DEFAULTS, **params}
     sig = inspect.signature(pulse.FAMILIES[pk[4:]])
     out = {f"p_{k}": v.default for k, v in list(sig.parameters.items())[1:]
            if not isinstance(v.default, (tuple, list))}
     out.update(params)
+    for k, v in OPTIONAL_DEFAULTS.items():
+        out.setdefault(k, v)
     return out
 
 

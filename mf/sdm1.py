@@ -60,6 +60,10 @@ def usage() -> dict:
 
 # ------------------------------------------------------------------ history selection
 def _inside(params: dict, sp: list, fixed: dict) -> bool:
+    names = {d["name"] for d in sp}
+    for k, default in space.OPTIONAL_DEFAULTS.items():   # settings outside the box must match exactly
+        if k not in names and k not in fixed and params.get(k, default) != default:
+            return False
     for k, v in fixed.items():
         if k not in params or (params[k] != v and not (isinstance(v, float) and math.isclose(params[k], v))):
             return False
@@ -156,13 +160,7 @@ def run_campaign(name: str, parametrization: str, wavelength_nm: int, bounds: di
             except (pulse.PulseError, ValueError) as e:
                 invalid.append((q, str(e)))
         for q, err in invalid:   # infeasible parameter combinations are recorded too (value null for SDM-1)
-            con.execute("INSERT INTO runs(campaign_id, created, source, wavelength_nm, parametrization, params_json,"
-                        " design_json, design_key, zoning, status, error, code_version) VALUES "
-                        "(?,?,?,?,?,?,?,?,?,?,?,?)",
-                        (cid, db.now(), "sdm1", wavelength_nm, parametrization, json.dumps(q), "{}",
-                         "invalid-" + str(hash(json.dumps(q, sort_keys=True))), "coarse", "invalid", err,
-                         config.CODE_VERSION))
-            con.commit()
+            db.insert_invalid(con, cid, "sdm1", wavelength_nm, parametrization, q, err)
             print(f"  invalid proposal: {err}")
         runner.run_batch(items, cid, "sdm1")
     best = con.execute("SELECT MAX(score_rhor) FROM runs WHERE campaign_id = ?", (cid,)).fetchone()[0]
