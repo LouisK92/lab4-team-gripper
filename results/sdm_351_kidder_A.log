@@ -1,0 +1,21 @@
+SDM-1 usage before: {'tier': 'full', 'daily': {'used': 0, 'limit': 50, 'remaining': 50, 'resets_at': '2026-12-02T00:00:00Z'}, 'total': {'used': 0, 'limit': 500, 'remaining': 500}, 'per_minute': 10}
+[351-sdm-kidder-A] call 1/2: history 14, 8 proposals
+  invalid proposal: pulse ends at 18.36 ns > 15.0 ns
+  run   376 std:kidder|1L                ok       rhoR=0.1133 g/cm2 (8s) 
+  run   377 std:kidder|1L                ok       rhoR=0.6518 g/cm2 (9s) 
+  run   378 std:kidder|1L                ok       rhoR=0.5801 g/cm2 (10s) 
+  run   379 std:kidder|1L                ok       rhoR=0.5223 g/cm2 (10s) 
+  run   380 std:kidder|1L                ok       rhoR=0.7957 g/cm2 (10s) 
+  run   381 std:kidder|1L                ok       rhoR=0.3782 g/cm2 (11s) 
+  run   382 std:kidder|1L                ok       rhoR=0.1526 g/cm2 (12s) 
+[351-sdm-kidder-A] call 2/2: history 22, 8 proposals
+  invalid proposal: pulse ends at 16.17 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.90 ns > 15.0 ns
+  run   385 std:kidder|1L                ok       rhoR=0.7676 g/cm2 (9s) 
+  run   386 std:kidder|1L                ok       rhoR=0.5138 g/cm2 (9s) 
+  run   387 std:kidder|1L                ok       rhoR=0.6388 g/cm2 (10s) 
+  run   388 std:kidder|1L                ok       rhoR=0.8014 g/cm2 (10s) 
+  run   389 std:kidder|1L                ok       rhoR=0.7963 g/cm2 (10s) 
+  run   390 std:kidder|1L                ok       rhoR=0.2524 g/cm2 (11s) 
+[351-sdm-kidder-A] done. best in campaign: 0.8013823067054083
+SDM-1 usage after: {'tier': 'full', 'daily': {'used': 2, 'limit': 50, 'remaining': 48, 'resets_at': '2026-12-02T00:00:00Z'}, 'total': {'used': 2, 'limit': 500, 'remaining': 498}, 'per_minute': 10}

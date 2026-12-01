@@ -1,0 +1,134 @@
+[1] 105 standard-idea runs
+  run    11 std:foot_main|1L             ok       rhoR=0.1000 g/cm2 (8s) 
+  run    12 std:foot_main|1L             ok       rhoR=0.0803 g/cm2 (9s) 
+  run    13 std:foot_main|1L             ok       rhoR=0.2196 g/cm2 (11s) 
+  run    14 std:foot_main|1L             ok       rhoR=0.1102 g/cm2 (12s) 
+  run    15 std:square|1L                ok       rhoR=0.1741 g/cm2 (15s) 
+  run    16 std:square|1L                ok       rhoR=0.2227 g/cm2 (15s) 
+  run    17 std:square|1L                ok       rhoR=0.2491 g/cm2 (15s) 
+  run    18 std:square|1L                ok       rhoR=0.2118 g/cm2 (16s) 
+  run    19 std:square|1L                ok       rhoR=0.1457 g/cm2 (16s) 
+  run    20 std:foot_main|1L             ok       rhoR=0.1111 g/cm2 (16s) 
+  run    21 std:foot_main|1L             ok       rhoR=0.2395 g/cm2 (8s) 
+  run    22 std:picket_foot_main|1L      failed   rhoR=- g/cm2 (1s) exit -11
+  run    23 std:picket_foot_main|1L      failed   rhoR=- g/cm2 (2s) exit -11
+  run    24 std:foot_main|1L             ok       rhoR=0.4701 g/cm2 (11s) 
+  run    25 std:foot_main|1L             ok       rhoR=0.3369 g/cm2 (8s) 
+  run    26 std:picket_foot_main|1L      failed   rhoR=- g/cm2 (1s) exit -11
+  run    27 std:foot_main|1L             ok       rhoR=0.2166 g/cm2 (8s) 
+  run    28 std:picket_foot_main|1L      failed   rhoR=- g/cm2 (3s) exit -11
+  run    29 std:picket_foot_main|1L      failed   rhoR=- g/cm2 (2s) exit -11
+  run    30 std:picket_foot_main|1L      failed   rhoR=- g/cm2 (1s) exit -11
+  run    31 std:foot_main|1L             ok       rhoR=0.4098 g/cm2 (16s) 
+  run    32 std:picket_foot_main|1L      failed   rhoR=- g/cm2 (1s) exit -11
+  run    33 std:picket_foot_main|1L      failed   rhoR=- g/cm2 (1s) exit -11
+  run    34 std:picket_foot_main|1L      failed   rhoR=- g/cm2 (3s) exit -11
+  run    35 std:foot_main|1L             ok       rhoR=0.4095 g/cm2 (11s) 
+  run    36 std:picket_foot_main|1L      failed   rhoR=- g/cm2 (1s) exit -11
+  run    37 std:picket_foot_main|1L      failed   rhoR=- g/cm2 (1s) exit -11
+  run    38 std:foot_main|1L             ok       rhoR=0.2435 g/cm2 (10s) 
+  run    39 std:picket_foot_main|1L      failed   rhoR=- g/cm2 (2s) exit -11
+  run    40 std:double_picket|1L         failed   rhoR=- g/cm2 (1s) exit -11
+  run    41 std:picket_foot_main|1L      failed   rhoR=- g/cm2 (1s) exit -11
+  run    42 std:picket_foot_main|1L      failed   rhoR=- g/cm2 (2s) exit -11
+  run    43 std:double_picket|1L         failed   rhoR=- g/cm2 (1s) exit -11
+  run    44 std:double_picket|1L         failed   rhoR=- g/cm2 (1s) exit -11
+  run    45 std:double_picket|1L         failed   rhoR=- g/cm2 (0s) exit -11
+  run    46 std:double_picket|1L         failed   rhoR=- g/cm2 (1s) exit -11
+  run    47 std:double_picket|1L         failed   rhoR=- g/cm2 (0s) exit -11
+  run    48 std:double_picket|1L         failed   rhoR=- g/cm2 (1s) exit -11
+  run    49 std:picket_foot_main|1L      failed   rhoR=- g/cm2 (2s) exit -11
+  run    50 std:double_picket|1L         failed   rhoR=- g/cm2 (2s) exit -11
+  run    51 std:double_picket|1L         failed   rhoR=- g/cm2 (0s) exit -11
+  run    52 std:double_picket|1L         failed   rhoR=- g/cm2 (1s) exit -11
+  run    53 std:foot_main|1L             ok       rhoR=0.4112 g/cm2 (16s) 
+  run    54 std:double_picket|1L         failed   rhoR=- g/cm2 (2s) exit -11
+  run    55 std:double_picket|1L         failed   rhoR=- g/cm2 (1s) exit -11
+  run    56 std:double_picket|1L         failed   rhoR=- g/cm2 (1s) exit -11
+  run    57 std:double_picket|1L         failed   rhoR=- g/cm2 (1s) exit -11
+  run    58 std:double_picket|1L         failed   rhoR=- g/cm2 (1s) exit -11
+  run    59 std:foot_main|1L             ok       rhoR=0.3344 g/cm2 (16s) 
+  run    60 std:foot_main|1L             ok       rhoR=0.2277 g/cm2 (16s) 
+  run    61 std:staircase|1L             ok       rhoR=0.0774 g/cm2 (10s) 
+  run    62 std:staircase|1L             ok       rhoR=0.0995 g/cm2 (10s) 
+  run    63 std:staircase|1L             ok       rhoR=0.1213 g/cm2 (10s) 
+  run    64 std:staircase|1L             ok       rhoR=0.1292 g/cm2 (13s) 
+  run    65 std:staircase|1L             ok       rhoR=0.1707 g/cm2 (13s) 
+  run    66 std:staircase|1L             ok       rhoR=0.2003 g/cm2 (13s) 
+  run    67 std:staircase|1L             ok       rhoR=0.1397 g/cm2 (10s) 
+  run    68 std:staircase|1L             ok       rhoR=0.1463 g/cm2 (18s) 
+  run    69 std:staircase|1L             ok       rhoR=0.2119 g/cm2 (18s) 
+  run    70 std:staircase|1L             ok       rhoR=0.1298 g/cm2 (8s) 
+  run    71 std:staircase|1L             ok       rhoR=0.2495 g/cm2 (18s) 
+  run    72 std:staircase|1L             ok       rhoR=0.1953 g/cm2 (11s) 
+  run    73 std:shock_ignition|1L        ok       rhoR=0.0799 g/cm2 (10s) 
+  run    74 std:staircase|1L             ok       rhoR=0.1519 g/cm2 (11s) 
+  run    75 std:staircase|1L             ok       rhoR=0.2244 g/cm2 (17s) 
+  run    76 std:shock_ignition|1L        ok       rhoR=0.1017 g/cm2 (11s) 
+  run    77 std:shock_ignition|1L        ok       rhoR=0.1091 g/cm2 (15s) 
+  run    78 std:staircase|1L             ok       rhoR=0.1751 g/cm2 (17s) 
+  run    79 std:shock_ignition|1L        ok       rhoR=0.2382 g/cm2 (10s) 
+  run    80 std:shock_ignition|1L        failed   rhoR=- g/cm2 (2s) exit -11
+  run    81 std:shock_ignition|1L        ok       rhoR=0.3071 g/cm2 (8s) 
+  run    82 std:shock_ignition|1L        ok       rhoR=0.4146 g/cm2 (13s) 
+  run    83 std:kidder|1L                failed   rhoR=- g/cm2 (1s) exit -11
+  run    84 std:kidder|1L                failed   rhoR=- g/cm2 (1s) exit -11
+  run    85 std:shock_ignition|1L        ok       rhoR=0.1217 g/cm2 (19s) 
+  run    86 std:kidder|1L                failed   rhoR=- g/cm2 (0s) exit -11
+  run    87 std:kidder|1L                failed   rhoR=- g/cm2 (1s) exit -11
+  run    88 std:kidder|1L                failed   rhoR=- g/cm2 (1s) exit -11
+  run    89 std:kidder|1L                failed   rhoR=- g/cm2 (0s) exit -11
+  run    90 std:kidder|1L                failed   rhoR=- g/cm2 (1s) exit -11
+  run    91 std:kidder|1L                failed   rhoR=- g/cm2 (0s) exit -11
+  run    92 std:kidder|1L                failed   rhoR=- g/cm2 (0s) exit -11
+  run    93 std:shock_ignition|1L        ok       rhoR=0.2852 g/cm2 (8s) 
+  run    94 std:kidder|1L                failed   rhoR=- g/cm2 (1s) exit -11
+  run    95 std:kidder|1L                failed   rhoR=- g/cm2 (0s) exit -11
+  run    96 std:kidder|1L                failed   rhoR=- g/cm2 (1s) exit -11
+  run    97 std:kidder|1L                failed   rhoR=- g/cm2 (0s) exit -11
+  run    98 std:kidder|1L                failed   rhoR=- g/cm2 (0s) exit -11
+  run    99 std:kidder|1L                failed   rhoR=- g/cm2 (0s) exit -11
+  run   100 std:shock_ignition|1L        ok       rhoR=0.3621 g/cm2 (19s) 
+  run   101 std:shock_ignition|1L        ok       rhoR=0.3863 g/cm2 (11s) 
+  run   102 std:shock_ignition|1L        ok       rhoR=0.3812 g/cm2 (17s) 
+  run   103 std:shock_ignition|1L        ok       rhoR=0.2236 g/cm2 (29s) 
+  run   104 std:shock_ignition|1L        ok       rhoR=0.3452 g/cm2 (24s) 
+  run   105 std:shock_ignition|1L        ok       rhoR=0.4130 g/cm2 (28s) 
+
+Top 10 standard designs:
+  0.4701 g/cm2  std:foot_main|1L             {'r_dt_um': 700, 'abl_mat': 'Be', 'abl_um': 50, 'abl_rho_frac': 1.0}
+  0.4146 g/cm2  std:shock_ignition|1L        {'r_dt_um': 700, 'abl_mat': 'Be', 'abl_um': 50, 'abl_rho_frac': 1.0}
+  0.4130 g/cm2  std:shock_ignition|1L        {'r_dt_um': 900, 'abl_mat': 'Be', 'abl_um': 100, 'abl_rho_frac': 1.0}
+  0.4112 g/cm2  std:foot_main|1L             {'r_dt_um': 700, 'abl_mat': 'Be', 'abl_um': 100, 'abl_rho_frac': 1.0}
+  0.4098 g/cm2  std:foot_main|1L             {'r_dt_um': 500, 'abl_mat': 'Be', 'abl_um': 100, 'abl_rho_frac': 1.0}
+  0.4095 g/cm2  std:foot_main|1L             {'r_dt_um': 900, 'abl_mat': 'Be', 'abl_um': 50, 'abl_rho_frac': 1.0}
+  0.3863 g/cm2  std:shock_ignition|1L        {'r_dt_um': 900, 'abl_mat': 'Be', 'abl_um': 50, 'abl_rho_frac': 1.0}
+  0.3812 g/cm2  std:shock_ignition|1L        {'r_dt_um': 700, 'abl_mat': 'Be', 'abl_um': 100, 'abl_rho_frac': 1.0}
+  0.3621 g/cm2  std:shock_ignition|1L        {'r_dt_um': 500, 'abl_mat': 'Be', 'abl_um': 100, 'abl_rho_frac': 1.0}
+  0.3452 g/cm2  std:shock_ignition|1L        {'r_dt_um': 1200, 'abl_mat': 'Be', 'abl_um': 100, 'abl_rho_frac': 1.0}
+
+[2] 9 ablator runs on std:foot_main|1L, R_DT=700
+  run   106 std:foot_main|1L             ok       rhoR=0.3402 g/cm2 (7s) 
+  run   107 std:foot_main|1L             ok       rhoR=0.1315 g/cm2 (7s) 
+  run   108 std:foot_main|1L             ok       rhoR=0.2283 g/cm2 (7s) 
+  run   109 std:foot_main|1L             ok       rhoR=0.1372 g/cm2 (7s) 
+  run   110 std:foot_main|1L             ok       rhoR=0.2711 g/cm2 (7s) 
+  run   111 std:foot_main|1L             ok       rhoR=0.3534 g/cm2 (8s) 
+  run   112 std:foot_main|1L             ok       rhoR=0.4702 g/cm2 (8s) 
+  run   113 std:foot_main|1L             ok       rhoR=0.4713 g/cm2 (11s) 
+  run   114 std:foot_main|1L             ok       rhoR=0.3760 g/cm2 (12s) 
+  std:foot_main|1L -> ku16 rel L1 0.084
+  std:shock_ignition|1L -> ku16 rel L1 0.157
+  std:shock_ignition|1L -> ku16 rel L1 0.157
+  std:foot_main|1L -> ku16 rel L1 0.084
+  std:foot_main|1L -> ku16 rel L1 0.084
+  run   115 ku:16|1L                     ok       rhoR=0.1056 g/cm2 (8s) 
+  run   116 ku:16|1L                     ok       rhoR=0.0896 g/cm2 (8s) 
+  run   117 ku:16|1L                     ok       rhoR=0.0977 g/cm2 (10s) 
+  run   118 ku:16|1L                     ok       rhoR=0.0948 g/cm2 (11s) 
+  run   119 ku:16|1L                     ok       rhoR=0.1051 g/cm2 (12s) 
+
+[4] verifying 3 designs at scoring zoning
+  run   120 std:foot_main|1L             ok       rhoR=0.4891 g/cm2 (30s) 
+  run   121 std:foot_main|1L             ok       rhoR=0.4821 g/cm2 (46s) 
+  run   122 std:foot_main|1L             ok       rhoR=0.4901 g/cm2 (54s) 

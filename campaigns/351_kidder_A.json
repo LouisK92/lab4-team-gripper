@@ -1,0 +1,17 @@
+{
+  "name": "351-sdm-kidder-A",
+  "parametrization": "std:kidder|1L",
+  "wavelength_nm": 351,
+  "bounds": {
+    "p_p0": [1.0, 60.0, "log"],
+    "p_tc": [4.0, 14.0],
+    "p_p_main": [150.0, 330.0],
+    "r_dt_um": [400.0, 1000.0],
+    "abl_um": [20.0, 120.0],
+    "abl_mat": ["Be", "C"],
+    "abl_rho_frac": [0.3, 1.0]
+  },
+  "fixed": {"p_n_knots": 30},
+  "parent": "351-baseline-standard-v3",
+  "description": "Sub-area A: Kidder isentropic ramp (best standard idea) x target size/ablator/foam, 351 nm. Seeded by baseline v3 runs in the box."
+}
