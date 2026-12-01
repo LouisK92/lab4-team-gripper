@@ -1,0 +1,22 @@
+PHASE 01: Mix washed plate
+STEP  Leave shaker ECO mode
+STEP  Check shaker is idle and homed
+STEP  Release shaker clamp
+OPER  OPERATOR ACTION REQUIRED: Place the washed plate from the bench onto BioShake 3000-T elm - Sim 5, A1 back-left, lid off. Clear your hands before confirming. The clamp will close and the shaker will st
+OPER  LOCAL OPERATOR (auto) answered: {'confirmed': True}
+STEP  Secure shaker clamp
+STEP  Shake plate
+STEP  Release shaker clamp
+PHASE 02: Transfer and read plate
+STEP  Extend reader carrier
+OPER  OPERATOR ACTION REQUIRED: Move the washed plate from **BioShake 3000-T elm - Sim 5** to the extended **Infinite 200 Pro - Sim 5** carrier, A1 back-left and lid off. Enter the plate barcode. Clear your
+OPER  LOCAL OPERATOR (auto) answered: {'barcode': 'BA664645'}
+STEP  Retract reader carrier
+STEP  Read absorbance
+RESULT {"protocol": "L1", "plate": "BA664645", "wavelength_nm": 492, "readings": {"A1": 0.0, "A2": 0.0007367168550425374, "A3": 0.0014746855660056778, "A4": 0.002213910394529728, "A5": 0.0029543956240535405,...
+PHASE 03: Return plate to operator
+STEP  Extend reader carrier
+OPER  OPERATOR ACTION REQUIRED: Take washed plate BA664645 from the extended Infinite 200 Pro - Sim 5 carrier to the operator bench. Keep A1 back-left and the lid off. Clear your hands before confirming. Th
+OPER  LOCAL OPERATOR (auto) answered: {'confirmed': True}
+STEP  Retract reader carrier
+exit code: 0

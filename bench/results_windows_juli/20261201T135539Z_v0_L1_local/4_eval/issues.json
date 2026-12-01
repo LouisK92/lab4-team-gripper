@@ -1,0 +1,158 @@
+{
+  "findings": [
+    {
+      "priority": "P1",
+      "severity": "critical",
+      "item": "32",
+      "problem": "The shaker releases its clamp in a finally block after a failed or cancelled shake without first stopping and homing the shaker.",
+      "evidence": "code/shared/src/shared/steps/bioshake/_helpers.py:13–16"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "31",
+      "problem": "The workflow asks the operator to load the shaker before opening its clamp, which can already be locked at power-on.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:8–13; code/shared/src/shared/steps/bioshake/_helpers.py:10–16; run.log:15–18"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "33",
+      "problem": "The workflow requests ECO exit only after loading and never verifies that the shaker is out of ECO, idle, and homed before commanding the clamp.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:8–13; code/shared/src/shared/steps/bioshake/_helpers.py:10–14"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Safe device recovery",
+      "problem": "A failed or interrupted clamp, carrier, or read command has no state-aware recovery or verification, so the workflow can exit with an uncertain clamp, carrier position, or active read.",
+      "evidence": "code/w11-level-1/src/w11_level_1/workflow.py:15–22; code/shared/src/shared/steps/bioshake/_helpers.py:9–18; code/shared/src/shared/steps/plate_reader/_helpers.py:12–19,25–41"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "13",
+      "problem": "There is no workflow-level error handler to log the original exception type, message, and failed step before recovery.",
+      "evidence": "code/w11-level-1/src/w11_level_1/workflow.py:15–35"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "14–15",
+      "problem": "A clamp release or client close that raises during exception unwinding can replace the original device error or cancellation.",
+      "evidence": "code/shared/src/shared/steps/bioshake/_helpers.py:13–18; code/shared/src/shared/steps/plate_reader/_helpers.py:12–19,25–41"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "28",
+      "problem": "The workflow keeps no plate-location record through transfers and carrier moves and cannot mark the plate UNKNOWN when a transfer or move has an uncertain outcome.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:8–13; code/w11-level-1/src/w11_level_1/phase_02_read.py:13–21; code/w11-level-1/src/w11_level_1/phase_03_unload.py:8–13; code/w11-level-1/src/w11_level_1/workflow.py:20–22"
+    },
+    {
+      "priority": "P2",
+      "severity": "major",
+      "item": "1–2",
+      "problem": "All three operator pauses omit explicit timeouts, leaving the documented 3600-second default above both the 300-second per-pause limit and the 10-minute run budget.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:9–12; code/w11-level-1/src/w11_level_1/phase_02_read.py:15–19; code/w11-level-1/src/w11_level_1/phase_03_unload.py:10–12; SAFETY.md:35–38"
+    },
+    {
+      "priority": "P2",
+      "severity": "major",
+      "item": "3",
+      "problem": "The operator calls supply positional prompt text but omit the explicit form descriptions required for the platform UI.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:9–12; code/w11-level-1/src/w11_level_1/phase_02_read.py:15–19; code/w11-level-1/src/w11_level_1/phase_03_unload.py:10–12"
+    },
+    {
+      "priority": "P2",
+      "severity": "major",
+      "item": "3, 34",
+      "problem": "The loading instructions omit lid handling, including the requirement to remove the lid before loading the reader.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:9–12; code/w11-level-1/src/w11_level_1/phase_02_read.py:15–20; run.log:15,25"
+    },
+    {
+      "priority": "P2",
+      "severity": "major",
+      "item": "7",
+      "problem": "The prompts never tell the operator to clear their hands before submission triggers shaker clamp closure or reader carrier retraction.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:9–13; code/w11-level-1/src/w11_level_1/phase_02_read.py:15–21; code/w11-level-1/src/w11_level_1/phase_03_unload.py:10–13; run.log:15–17,25–27,38–40"
+    },
+    {
+      "priority": "P2",
+      "severity": "major",
+      "item": "6",
+      "problem": "Shaker loading and reader unloading discard the confirmation result and have no caller-side False check before commanding motion.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:9–13; code/w11-level-1/src/w11_level_1/phase_03_unload.py:10–13; run.log:15–17,38–40"
+    },
+    {
+      "priority": "P2",
+      "severity": "major",
+      "item": "16–17, 21",
+      "problem": "There is no operator-facing failure message with the error, plate location, device state, and recovery precautions, including the extended-carrier warning after a reader pause times out.",
+      "evidence": "code/w11-level-1/src/w11_level_1/workflow.py:15–35; code/w11-level-1/src/w11_level_1/phase_02_read.py:14–21; code/w11-level-1/src/w11_level_1/phase_03_unload.py:9–13"
+    },
+    {
+      "priority": "P2",
+      "severity": "minor",
+      "item": "17",
+      "problem": "The final completion message omits that the plate is with the operator, the carrier is retracted, and the shaker is stopped with its clamp released.",
+      "evidence": "code/w11-level-1/src/w11_level_1/workflow.py:34–35; run.log:38–46"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "18",
+      "problem": "Raw device readings are never logged on receipt, and RESULT is delayed until after unloading, so a validation or unload failure can lose the acquired data from the run log.",
+      "evidence": "code/shared/src/shared/steps/plate_reader/_helpers.py:27–39; code/shared/src/shared/steps/plate_reader/_steps.py:19–22; code/w11-level-1/src/w11_level_1/workflow.py:21–34; run.log:30–44"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "19–20",
+      "problem": "The reader checks well IDs and count but accepts unchecked OD values, so invalid readings can corrupt the verdict or mean, trigger a late exception, or serialize as non-JSON NaN or Infinity.",
+      "evidence": "code/shared/src/shared/steps/plate_reader/_helpers.py:36–39; code/w11-level-1/src/w11_level_1/workflow.py:24–34"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "Plate presence and barcode",
+      "problem": "The reader load form accepts an unrestricted barcode string as the sole input and proceeds without validating it or obtaining explicit evidence that the plate is on the carrier, so an empty-carrier read can be reported as a passing plate.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:8–21; code/w11-level-1/src/w11_level_1/workflow.py:24–34; run.log:25–31"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "20",
+      "problem": "RESULT omits run ID, UTC timestamps and step timing, resolved device names, full shake and read settings, operator responses, and plate history.",
+      "evidence": "code/w11-level-1/src/w11_level_1/workflow.py:18–34; code/shared/src/shared/steps/bioshake/_helpers.py:14; code/shared/src/shared/steps/plate_reader/_helpers.py:27–35; run.log:44"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "34",
+      "problem": "The workflow always requests 10 flashes, including under the logged real profile, where the checklist requires 25.",
+      "evidence": "code/shared/src/shared/steps/plate_reader/_helpers.py:27–35; run.log:2; SAFETY.md:185"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "35",
+      "problem": "The result does not flag that the 0.005 OD pass threshold is below the documented real reader accuracy of ±0.010 OD.",
+      "evidence": "code/w11-level-1/src/w11_level_1/workflow.py:24–34; SAFETY.md:62–64"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "Reading plausibility",
+      "problem": "The run reports the same OD for all eight wells in each column and gives a verdict without flagging this simulation-like pattern, despite the real profile label.",
+      "evidence": "code/w11-level-1/src/w11_level_1/workflow.py:24–34; run.log:2,44; SAFETY.md:62–64"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "Test coverage",
+      "problem": "The supplied run exercises only auto-accepted prompts and a completed workflow with a failing assay verdict, leaving the passing verdict, rejected or timed-out prompts, malformed readings, device errors, and cancellation untested.",
+      "evidence": "run.log:3,15–16,25–26,38–39,44–48; code/w11-level-1/src/w11_level_1/workflow.py:24–34"
+    }
+  ]
+}

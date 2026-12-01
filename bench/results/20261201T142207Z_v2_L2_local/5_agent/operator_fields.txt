@@ -1,0 +1,1 @@
+operator fields: barcode,sample_plate_g,counterweight_g

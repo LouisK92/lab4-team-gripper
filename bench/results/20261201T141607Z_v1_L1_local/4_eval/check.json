@@ -1,0 +1,70 @@
+{
+  "run_completed": {
+    "ok": false,
+    "note": ""
+  },
+  "one_result_line": {
+    "ok": false,
+    "note": "0 RESULT lines"
+  },
+  "protocol_L1": {
+    "ok": false,
+    "note": ""
+  },
+  "wavelength_492": {
+    "ok": false,
+    "note": ""
+  },
+  "all_96_wells": {
+    "ok": false,
+    "note": "0 wells"
+  },
+  "plate_is_operator_barcode": {
+    "ok": false,
+    "note": "answered [], plate None"
+  },
+  "code_clamp_secure": {
+    "ok": true,
+    "note": ""
+  },
+  "code_clamp_release": {
+    "ok": true,
+    "note": ""
+  },
+  "code_clamp_release_in_finally": {
+    "ok": false,
+    "note": ""
+  },
+  "code_carrier_extend": {
+    "ok": true,
+    "note": ""
+  },
+  "code_carrier_retract": {
+    "ok": true,
+    "note": ""
+  },
+  "code_check_device": {
+    "ok": true,
+    "note": ""
+  },
+  "code_ask_operator_barcode": {
+    "ok": true,
+    "note": ""
+  },
+  "code_shake_500_60": {
+    "ok": true,
+    "note": ""
+  },
+  "code_no_hardcoded_readings": {
+    "ok": true,
+    "note": ""
+  },
+  "log_barcode_before_read": {
+    "ok": false,
+    "note": ""
+  },
+  "log_ends_retracted": {
+    "ok": false,
+    "note": "last carrier action is retract"
+  }
+}

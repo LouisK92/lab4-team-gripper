@@ -19,18 +19,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "bench" / "results"
 OUT = ROOT / "pitch" / "data"
-CONFIG = {"v0": "vanilla", "v1-safety": "safety_only", "v1": "all_addons"}
+CONFIG = {"v0": "vanilla", "v0-device-notes": "device_notes_only", "v1-safety": "safety_only", "v1": "all_addons"}
+ROOTS = [RESULTS, ROOT / "bench" / "results_windows_juli"]
 
 
 def attempts():
-    for run in sorted(RESULTS.iterdir()):
+    for run in sorted(p for root in ROOTS if root.is_dir() for p in root.iterdir() if p.is_dir()):
         meta_path = run / "meta.json"
         if not meta_path.exists() or not meta_path.read_text().strip():
             continue
         meta = json.loads(meta_path.read_text())
-        if meta.get("invalid") or not (run / "4_eval" / "metrics.json").exists():
+        if meta.get("invalid"):
             continue
-        yield run, meta, json.loads((run / "4_eval" / "metrics.json").read_text())
+        mpath = run / "4_eval" / "metrics.json"
+        yield run, meta, (json.loads(mpath.read_text()) if mpath.exists() else None)
 
 
 def main() -> None:
@@ -43,6 +45,8 @@ def main() -> None:
         level = meta.get("level")
         runs[(config, level)] += 1
         n = runs[(config, level)]
+        if m is None:  # attempts from elsewhere (e.g. results_windows_juli): issues only
+            m = {"minutes": "", "requests": "", "input_tokens": 0, "output_tokens": 0, "local_runs": "", "completed": True}
         cost.append([config, level, n, m["minutes"], m["requests"], round(m["input_tokens"] / 1e6, 2),
                      round(m["output_tokens"] / 1e3, 1), m["local_runs"]])
         levels[(config, level)][0] += 1

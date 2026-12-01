@@ -1,0 +1,10 @@
+{
+  "completed": false,
+  "local_runs": 1,
+  "minutes": 7.77,
+  "input_tokens": 1037580,
+  "output_tokens": 6608,
+  "requests": 23,
+  "checks": "8/17 (fail: run_completed, one_result_line, protocol_L1, wavelength_492, all_96_wells, plate_is_operator_barcode, code_clamp_release_in_finally, log_barcode_before_read, log_ends_retracted)",
+  "invalid": null
+}

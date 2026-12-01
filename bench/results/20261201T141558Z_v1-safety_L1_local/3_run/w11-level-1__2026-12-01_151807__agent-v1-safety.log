@@ -1,0 +1,8 @@
+# workflow: w11-level-1
+# args: 
+# who: agent-v1-safety
+# profile: real (time_scale 1.0)
+# started: 2026-12-01T14:18:07Z
+# git: 9a309eb (dirty)
+# operator: auto 
+# device lock: /tmp/lab4-devices-sim-5.lock (waiting if another run holds it)

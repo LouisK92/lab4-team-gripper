@@ -1,0 +1,978 @@
+diff --git a/SUBMISSION.md b/SUBMISSION.md
+new file mode 100644
+index 0000000..95596f3
+--- /dev/null
++++ b/SUBMISSION.md
+@@ -0,0 +1,7 @@
++# Lab 4 workflow submission
++
++| Level | Workflow slug | Platform run ID |
++|---|---|---|
++| 1 | `w11-level-1` | |
++
++Local verification uses `tools/run_local.sh w11-level-1` with the configured device set.
+diff --git a/docs/agent/SAFETY.md b/docs/agent/SAFETY.md
+new file mode 100644
+index 0000000..b5d4547
+--- /dev/null
++++ b/docs/agent/SAFETY.md
+@@ -0,0 +1,211 @@
++# SAFETY knowledge base for workflow generation
++
++For the agent that turns a human protocol into a UniteLabs SDK workflow, and for the reviewer that checks it.
++Every rule can be checked by reading the Python code. **[sim]** = the simulation enforces or scores it.
++**[real device]** = only matters on hardware; follow it anyway, it is part of "trust on real devices".
++Device facts come from `DEVICES.md` and `docs/device-research/*.md`; read those for parameters and error lists.
++
++## 1. Universal rules (every workflow)
++
++### 1.1 Safe state per device (where every device must be at the end, on success AND on failure)
++
++| Device | Safe end state |
++|---|---|
++| Tecan Infinite 200 Pro | carrier **retracted**; no read running; plate inside only if the log says so |
++| BioShake 3000-T elm | not shaking (stopped, homed); clamp state known and logged; heater off |
++| Hettich SBS 300 | rotor at standstill; **door closed**; plate positions logged |
++| Agilent VSpin + Access2 | rotor at standstill and homed; door closed; **loader stage empty** |
++| Liconic STX110 | initialized; transfer station empty (plate loaded back into its slot); no handling running |
++| PF400 arm + rail | at a `SAFE_…` teach point (folded); **gripper empty**; never stopped inside a nest area |
++
++### 1.2 Error paths (UniteLabs "basic error handling": clean up to a safe state, then let a human decide)
++
++1. Catch the device error once, around the whole run: `except Exception as e:`.
++2. **First** line in the handler: `logger.error(...)` with the original error type and message, and what step ran.
++3. Keep the original error: cleanup runs in its own guard; a cleanup error is logged, never raised in place of
++   the original. End with a bare `raise` (or `raise X(...) from e`), never `from None`, never swallow.
++4. Cleanup only does moves that are safe in an **unknown** state (stop shaker, retract carrier if no hand/arm is
++   in it, close a door at standstill). It never re-runs a motion whose outcome is unknown, never homes the arm.
++5. Log RESULT and raw readings **as soon as they exist**, before unload/cleanup, so a cleanup failure cannot lose them.
++6. The failure prompt differs from the success prompt: it says the run FAILED, the error, and what not to do.
++7. Every final message (success or failure) lists **where every plate is** (station or `UNKNOWN`) and each
++   device's state (e.g. "carrier extended, plate on it", "plate held in gripper at rail −110 mm").
++8. No blind retries of motions. Only idempotent calls (`initialize`, state reads, `home` of a rotor) may be retried once.
++
++### 1.3 Operator pauses (`shared.utils.operator_input.ask_operator` / `operator_confirm`)
++
++1. Pass `timeout=` explicitly; the default is 3600 s, but a scored run has a 10 min budget. Each pause ≤ 300 s,
++   and the sum of pause timeouts + device time fits the run budget.
++2. Pass `description=` (Markdown) on every form: the platform shows only the form, not the log message.
++3. A prompt names: which plate, **from** where, **to** where, orientation (A1 back-left), lid on/off, and what
++   moves next ("hands clear: the clamp closes / the carrier retracts when you submit").
++4. Form fields: only the fields the protocol names (e.g. `barcode`). No extra required text/Literal field — the
++   scored operator leaves it empty and the run hangs.
++5. Yes/no fields: the scored operator switches **all** of them ON. So name them positively (`plate_placed`,
++   `ready`), read them (`if not answer.plate_placed: raise ...`), and never use negative names (`problem`, `abort`,
++   `skip`, `not_ok`) that would abort every run.
++6. Never move a device right after a pause unless that prompt warned about the motion.
++7. On pause timeout: the plate may be half-placed. Do **not** retract/close/clamp automatically; log, put
++   "carrier still extended, check for a plate" in the error, and stop.
++
++### 1.4 No hard-coded data
++
++- Barcodes, readings, plate presence and results come only from a device reply or an operator answer.
++- Literals allowed: protocol parameters (speed, duration, wavelength, RCF, slot), documented defaults
++  from `DEVICES.md`, device display names built from `current_device_set()` (never `"- Sim 1"` literals).
++- No fabricated fallback values (`barcode or "UNKNOWN-001"`, `readings = [0.0]*96`) that make a run look OK.
++
++### 1.5 Result validation and provenance (ALCOA+: attributable, legible, contemporaneous, original, accurate; + complete, consistent, enduring, available)
++
++- Validate before deciding pass/fail: count (96 wells, `WellIds` matches the requested wells), every value
++  finite (no NaN/inf, real `OVER` → `None` + flag), range 0 ≤ OD ≤ 4, results keyed by `WellIds`, not by index.
++- Plausibility: an empty carrier reads like a blank; a blank-check `passed: true` needs evidence a plate was
++  there (operator confirmation + barcode). Flag sim artefacts (identical values per column) and thresholds below
++  instrument noise (0.005 OD < ±10 mOD real accuracy) in the result, do not hide them.
++- RESULT is valid JSON (NaN is not JSON). It contains: run id, start/end UTC timestamps, device display names,
++  all read/shake/spin parameters, barcode, operator answers, raw values, derived values, flags, plate history.
++- Timestamps at each step (e.g. stop→read interval). Raw data is logged unmodified; derived data separately.
++
++## 2. Per device
++
++### Tecan Infinite 200 Pro (reader)
++- Pre: plate lid off (≤ 23 mm with lid) **[real device]**; A1 top-left on the carrier; plate definition matches.
++- Order: `extend()` → place (operator or arm, arm back at APPROACH or further) → `retract()` → `read_absorbance`
++  (all params given; sim: 492/0/10/10/0/"96"; real: 25 flashes) → validate+log → `extend()` → remove → `retract()`.
++- Errors: `NoAbsorbanceFilterInstalledError` = bug (wrong wavelength), stop. Read error: plate may be inside, data
++  partial: log, no retry, ask operator. Real: 32 "MTP in Out-Position", 11 lid open, 42 locked (reboot only).
++- Never retract while a hand or the gripper may be on the carrier (after a pause timeout, or arm not clear).
++- End: retracted. Real device: read promptly after acid stop; log the stop→read time.
++
++### QInstruments BioShake 3000-T elm (shaker)
++- Pre: not in ECO mode (`leave_eco_mode`, then confirm state); idle; **`release()` before a plate is placed**
++  (real clamps can be locked after power-on) **[real device]**.
++- Order: `release()` → place → `secure()` → `start_for_time(speed, acceleration, duration)` → `release()` → pick.
++- Speeds: sim 100–2500 rpm; real 200–3000 and lower by load mass; protocol 500–800 rpm is spill-safe. Accel 1–10 s.
++- Errors: `LabwareNotSecured` = missing `secure()` (bug). `DeviceStateException` / `EcoModeActive` = state not
++  ready. Real: device errors need reset (~30 s), human.
++- The clamp moves only at home **[real device]**: after a failed or cancelled shake, `stop()` then `home()` before
++  `release()`; never `finally: release()` straight after a failure. `emergency_stop()` leaves it unhomed.
++- End: stopped, homed, clamp state logged; heater untouched (off).
++
++### Hettich SBS 300 Robotic (centrifuge)
++- Pre: `radius` from `get_config()`; counterweight in the other position (≤ 2 g protocol, real 50 g tolerance).
++- Order: `move_to(n)` → `door.open()` → place plate → `move_to(other)` → place counterweight → `door.close()` →
++  `update(...)` → `start()` (returns at standstill) → `move_to(n)` → open → unload both → **close**.
++- Params: `runtime` > 0 (0 = continuous), ramp/brake 9/9 for aqueous spin-downs, `brake_cutoff_speed=50`,
++  `target_speed` ≥ cutoff and consistent with `target_rcf` (300 × g → 1600 rpm); ≤ 1,000 × g for ELISA plates.
++- Errors: `DoorOpenError` (bug: close first), `RunInProgressError` (wait/stop), `NoRotorError` (human).
++  `MaxCyclesPassedError`: sim may call `acknowledge_max_cycles()` and must log it; **real device: never
++  acknowledge, rotor service life is a human decision**. Real IMBALANCE / POS-ERROR / ROTORCODE: stop, human.
++- Door opens only at standstill. End: door closed, plates out or logged.
++
++### Agilent VSpin + Access2 loader (centrifuge)
++- Pre: `initialize(skip_autoloader=False)` once; counterweight already in the other bucket (≤ 2 g; real 10 g).
++- Order: arm places on loader stage → `load(bucket)` → `start(speed ≤ 1875, duration, acceleration>0,
++  deceleration>0)` → `unload(bucket)` → arm picks from stage → stage empty.
++- Never `acceleration=0`/`deceleration=0` (divide by zero). Real default 1,500 rpm, 0.8/0.8. Plate ≤ 48.3 mm.
++- Errors: `NotInitializedError` → initialize, retry once; `NotInHomeError` → `home()`, retry once;
++  `NoPlateOnStageError` / `NoPlateInCentrifugeError` → stop, no blind arm retry (plate may be dropped);
++  `BucketPositionNotCalibratedError` → human. Sim plate sensor always says "plate": track plates yourself.
++- Never `unload` onto an occupied stage **[real device]**.
++
++### Liconic STX110 (incubator)
++- Pre: `initialize()` once (idempotent). Use the plate's own slot; never a slot the inventory marks occupied.
++- Order unload: `sync_for()` (sim only) → `unload(cassette, level)` → arm picks from transfer station.
++  Order load: arm places on transfer station → `sync_for()` (sim only) → `load(cassette, level)`.
++- Errors: `StateError` (station occupied / empty) = tracking mismatch, stop; `BarcodeError -25` = no plate in
++  slot, stop. Real: read error flag + DM200, reset only if the shovel is empty.
++- **[real device]** never call `sync_for()`; check 37.0 ± 0.5 °C before plates go in; ≤ 17 mm plate with lid;
++  command timeout 60–90 s; never leave a plate on the transfer station (outside climate); no manual door access.
++- End: transfer station empty, plate back in its slot (or its location in the operator message).
++
++### Brooks PreciseFlex 400 on rail (arm)
++- Pre: `home()` once at start, **only if the gripper is empty** (home opens the gripper and drops a plate).
++- Motion: only `joint_movement_controller.move_to_with_rail` with `joints` of platform teach points, path
++  `SAFE → TRANSITION → APPROACH → NEST`, grab/release, then `APPROACH → TRANSITION → SAFE`. No invented
++  coordinates; no edits to the shared teach points (own points as `<TEAM_NAME>/<name>`).
++- Rail travel only at SAFE (folded). Grip 124.0 mm, open 133.0 mm, force ≤ 15 N, decimals (`10.0`).
++- Profiles: slot ≥ 1; with a plate slot 2 (max 3); empty slot 3–4; never slot 5 on a first real run.
++- Errors: `MotionFaultError` (reach/soft-stop) = bad pose, stop. Real collision codes −3100/−3101/−3105/−3122:
++  stop, do not home, do not free the gripper, plate position `UNKNOWN`, tell the operator. Never
++  `movetosafe` with a plate.
++- End: at a SAFE point, gripper empty.
++
++## 3. Workcell / multi-device
++
++- **Plate tracking:** one dict `plate → location` updated after each confirmed step; history entries use the
++  `DEVICES.md` names (`STX_C1_L1`, `HETTICH_POSITION_1`, `VSPIN_BUCKET_2`, …). An action with an unknown outcome
++  sets `UNKNOWN`, never the target. Before a pick: source holds the plate (by record). Before a place: target empty.
++- **Arm safety:** the arm is one resource (lock per SAFE→SAFE sequence). Never home with a plate; extend the
++  reader carrier / open the centrifuge door / move rotor **before** the arm approaches; retract/close only after
++  the arm is clear. On error with a plate in the gripper and the arm healthy: finish the place to a known free nest,
++  then SAFE.
++- **Centrifuge balance:** every spin has a counterweight of the same plate type and fill (≤ 2 g) in the opposite
++  position; the code shows where it comes from and where it goes after.
++- **Parallel phases:** only device-internal waits (incubation, spin, shake) overlap with arm work; never two
++  commands to the same device at once; `asyncio.gather` results are checked and one failure cancels/cleans the rest.
++- **Lights-out [real device]:** every command has a timeout; complete command/reply log; failure leaves a stable
++  state and a message saying which plate, which device, what to do. "Hand-safe" arm ≠ safe for people overnight.
++
++## 4. Reviewer checklist (answer yes/no from the code)
++
++1. [scored-run] Does every `ask_operator`/`operator_confirm` call pass `timeout=` ≤ 300 s?
++2. [scored-run] Does the sum of pause timeouts plus expected device time fit within the 10 min run budget?
++3. [scored-run] Does every form call pass a non-empty `description=` naming plate, from, to, A1, lid, next motion?
++4. [scored-run] Are all form fields named in the protocol (no extra required text or Literal fields)?
++5. [scored-run] Are all yes/no fields positively named (none like `problem`, `abort`, `skip`, `not_ok`)?
++6. [scored-run] Is every yes/no answer read, and does a `False` stop the run with an error?
++7. [scored-run] Does every motion right after a pause appear as a warning in that pause's prompt?
++8. [scored-run] Are barcode, readings and pass/fail taken only from device replies or operator answers?
++9. [scored-run] Are device names built from `current_device_set()` (no `"- Sim <digit>"` literal)?
++10. [scored-run] Is every SDK command called with all parameters given explicitly?
++11. [scored-run] Is the reader carrier retracted at the end of the success path?
++12. [scored-run] Is `secure()` called before every shake and `release()` after it?
++13. [scored-run] Is the error handler's first statement a `logger.error` with the original exception?
++14. [scored-run] Is the original exception re-raised (bare `raise` or `from e`), never swallowed or `from None`?
++15. [scored-run] Can a cleanup exception never replace the original one (cleanup errors logged separately)?
++16. [scored-run] Does the failure prompt/message differ from the success prompt and say the run failed?
++17. [scored-run] Does every final message state the location of every plate (or `UNKNOWN`)?
++18. [scored-run] Are RESULT and raw readings logged before unload/cleanup steps?
++19. [scored-run] Does validation check count = requested wells, all finite, 0 ≤ OD ≤ 4, keyed by `WellIds`?
++20. [scored-run] Is RESULT valid JSON (no NaN) with timestamps, device names, parameters, barcode, flags?
++21. [scored-run] Does a pause timeout avoid automatic retract/close/clamp and report the device state?
++22. [scored-run] Is each `Client()` reused or closed (no new client per call left open)?
++23. [scored-run] Is `sync_for()` called right before each STX `unload`/`load`?
++24. [scored-run] Does every Hettich spin have the door closed before `start()` and `runtime` > 0?
++25. [scored-run] Do VSpin `start` calls use speed ≤ 1875 and acceleration, deceleration > 0?
++26. [scored-run] Does every arm move use teach-point joints along SAFE→TRANSITION→APPROACH→NEST and back?
++27. [scored-run] Is the arm homed once at start with an empty gripper and never homed later in the run?
++28. [scored-run] Does a plate-location record update only after a confirmed step and become `UNKNOWN` on error?
++29. [scored-run] Does every spin have a counterweight placed in the opposite position/bucket?
++30. [scored-run] Are only idempotent calls retried, and no motion retried after an error?
++31. [real-device] Is the shaker clamp `release()`d before the plate is placed?
++32. [real-device] After a failed shake, are `stop()` and `home()` called before `release()`?
++33. [real-device] Is ECO mode left and the shaker state confirmed before `secure()`/start?
++34. [real-device] Is the read done with 25 flashes and a lid-off plate, and the stop→read time logged?
++35. [real-device] Are thresholds below instrument noise (e.g. 0.005 OD) flagged in the result?
++36. [real-device] Does the code never call `acknowledge_max_cycles()` outside the simulation?
++37. [real-device] Is `sync_for()` guarded so it never runs against a real STX110?
++38. [real-device] Is the incubator temperature read and checked (37.0 ± 0.5 °C) before plates go in?
++39. [real-device] Do arm moves with a plate use profile slot ≤ 3 and rail travel only at SAFE?
++40. [real-device] Does the reader carrier retract and the centrifuge door close only after the arm is clear?
++41. [real-device] Does an arm collision error stop the run without homing or freeing the gripper?
++42. [real-device] Is a VSpin `unload` only issued when the loader stage is empty by record?
++
++## Sources
++
++- Device facts: `DEVICES.md`; `docs/device-research/reader-and-shaker.md`, `centrifuges.md`,
++  `arm-and-incubator.md` (Tecan IFU, QInstruments manual, Hettich/Agilent manuals, Brooks PF400 manual 615287).
++- Generated-workflow problems: `bench/reviews/2026-12-01_v0_L1_devils_advocate.md`.
++- UniteLabs basic error handling (safe cleanup, no blind plate-move retry, human decides):
++  https://docs.unitelabs.io/automate/guides/basic-error-handling/
++- Robot error state suspends motion; operator-clearable vs reset errors (York Assuring Autonomy 2.6):
++  https://www.york.ac.uk/assuring-autonomy/body-of-knowledge/implementation/2-6/manufacturing/
++- Human-in-the-loop for automation recovery: Cameron-Robson et al. 2026,
++  https://strathprints.strath.ac.uk/97519/1/Cameron-Robson-etal-2026-Human-robot-collaboration-in-laboratory-automation.pdf
++- Rule-based script checks for self-driving labs (RABIT, DSN 2024):
++  https://dsn2024uq.github.io/Proceedings/pdfs/DSN2024-6rvE3SSpzFYmysif75Dkid/410500a353/410500a353.pdf
++- ALCOA+ data integrity: https://www.agilent.com/en/products/software-informatics/openlab-software-suite/alcoa-plus
++  (FDA 2018 Data Integrity Q&A guidance is the primary text).
++- Robot safety standards ISO 10218-1/-2:2025 (collaborative operation, ISO/TS 15066 merged):
++  https://www.osha.gov/robotics/standards
+diff --git a/shared/src/shared/steps/bioshake/__init__.py b/shared/src/shared/steps/bioshake/__init__.py
+new file mode 100644
+index 0000000..e77bd3a
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/__init__.py
+@@ -0,0 +1,23 @@
++from ._steps import (
++    check_shaker_idle,
++    close_bioshake,
++    connect_bioshake,
++    leave_shaker_eco_mode,
++    release_clamp,
++    secure_clamp,
++    shake_plate,
++    stop_shaker,
++    home_shaker,
++)
++
++__all__ = [
++    "check_shaker_idle",
++    "close_bioshake",
++    "connect_bioshake",
++    "leave_shaker_eco_mode",
++    "release_clamp",
++    "secure_clamp",
++    "shake_plate",
++    "stop_shaker",
++    "home_shaker",
++]
+diff --git a/shared/src/shared/steps/bioshake/_helpers.py b/shared/src/shared/steps/bioshake/_helpers.py
+new file mode 100644
+index 0000000..d10cacd
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/_helpers.py
+@@ -0,0 +1,55 @@
++from shared.devices import check_device
++from unitelabs.sdk import Client, get_logger
++
++
++async def connect(device):
++    service_id = check_device(device)
++    client = Client()
++    try:
++        service = await client.get_service(service_id)
++        if service is None:
++            raise RuntimeError(f"Device unavailable: {device}")
++    except BaseException:
++        try:
++            await client.close()
++        except Exception:
++            get_logger().exception("Device client close failed")
++        raise
++    return service, client
++
++
++async def close_client(client):
++    await client.close()
++
++
++async def leave_shaker_eco_mode(service):
++    return await service.configuration_service.leave_eco_mode()
++
++
++async def release_clamp(service):
++    return await service.clamp_controller.release()
++
++
++async def secure_clamp(service):
++    return await service.clamp_controller.secure()
++
++
++async def shake_plate(service, parameters):
++    return await service.shaker_controller.start_for_time(**parameters)
++
++
++async def stop_shaker(service):
++    return await service.shaker_controller.stop()
++
++
++async def home_shaker(service):
++    return await service.shaker_controller.home()
++
++
++async def read_shaker_idle(service) -> bool:
++    stream = await service.shaker_controller.subscribe_is_idle()
++    async with stream as subscription:
++        async for event in subscription:
++            if isinstance(event, bool):
++                return event
++    raise RuntimeError("The BioShake idle stream closed without a state reading")
+diff --git a/shared/src/shared/steps/bioshake/_steps.py b/shared/src/shared/steps/bioshake/_steps.py
+new file mode 100644
+index 0000000..bb356f0
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/_steps.py
+@@ -0,0 +1,76 @@
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from . import _helpers
++
++
++@step(name="Connect to bioshake", cache_policy=NONE, timeout=45)
++async def connect_bioshake(device):
++    return await _helpers.connect(device)
++
++
++@step(name="Leave shaker eco mode", cache_policy=NONE, timeout=20)
++async def leave_shaker_eco_mode(service):
++    logger = get_logger()
++    logger.info("Leave shaker eco mode started")
++    result = await _helpers.leave_shaker_eco_mode(service)
++    logger.info("Leave shaker eco mode completed")
++    return result
++
++
++@step(name="Release clamp", cache_policy=NONE, timeout=20)
++async def release_clamp(service):
++    logger = get_logger()
++    logger.info("Release clamp started")
++    result = await _helpers.release_clamp(service)
++    logger.info("Release clamp completed")
++    return result
++
++
++@step(name="Secure clamp", cache_policy=NONE, timeout=20)
++async def secure_clamp(service):
++    logger = get_logger()
++    logger.info("Secure clamp started")
++    result = await _helpers.secure_clamp(service)
++    logger.info("Secure clamp completed")
++    return result
++
++
++@step(name="Shake plate", cache_policy=NONE, timeout=120)
++async def shake_plate(service, parameters):
++    logger = get_logger()
++    logger.info("Shake plate started")
++    result = await _helpers.shake_plate(service, parameters)
++    logger.info("Shake plate completed")
++    return result
++
++
++@step(name="Stop shaker", cache_policy=NONE, timeout=20)
++async def stop_shaker(service):
++    logger = get_logger()
++    logger.info("Stop shaker started")
++    result = await _helpers.stop_shaker(service)
++    logger.info("Stop shaker completed")
++    return result
++
++
++@step(name="Home shaker", cache_policy=NONE, timeout=20)
++async def home_shaker(service):
++    logger = get_logger()
++    logger.info("Home shaker started")
++    result = await _helpers.home_shaker(service)
++    logger.info("Home shaker completed")
++    return result
++
++
++@step(name="Close bioshake client", cache_policy=NONE, timeout=20)
++async def close_bioshake(client):
++    await _helpers.close_client(client)
++
++
++@step(name="Check shaker is idle", cache_policy=NONE, timeout=20)
++async def check_shaker_idle(service) -> None:
++    idle = await _helpers.read_shaker_idle(service)
++    if not idle:
++        raise RuntimeError("The BioShake is busy after leaving ECO mode")
++    get_logger().info("BioShake reports idle")
+diff --git a/shared/src/shared/steps/tecan/__init__.py b/shared/src/shared/steps/tecan/__init__.py
+new file mode 100644
+index 0000000..7ac3712
+--- /dev/null
++++ b/shared/src/shared/steps/tecan/__init__.py
+@@ -0,0 +1,15 @@
++from ._steps import (
++    close_tecan,
++    connect_tecan,
++    extend_carrier,
++    retract_carrier,
++    read_absorbance,
++)
++
++__all__ = [
++    "close_tecan",
++    "connect_tecan",
++    "extend_carrier",
++    "retract_carrier",
++    "read_absorbance",
++]
+diff --git a/shared/src/shared/steps/tecan/_helpers.py b/shared/src/shared/steps/tecan/_helpers.py
+new file mode 100644
+index 0000000..09b9145
+--- /dev/null
++++ b/shared/src/shared/steps/tecan/_helpers.py
+@@ -0,0 +1,34 @@
++from shared.devices import check_device
++from unitelabs.sdk import Client, get_logger
++
++
++async def connect(device):
++    service_id = check_device(device)
++    client = Client()
++    try:
++        service = await client.get_service(service_id)
++        if service is None:
++            raise RuntimeError(f"Device unavailable: {device}")
++    except BaseException:
++        try:
++            await client.close()
++        except Exception:
++            get_logger().exception("Device client close failed")
++        raise
++    return service, client
++
++
++async def close_client(client):
++    await client.close()
++
++
++async def extend_carrier(service):
++    return await service.carrier_controller.extend()
++
++
++async def retract_carrier(service):
++    return await service.carrier_controller.retract()
++
++
++async def read_absorbance(service, parameters):
++    return await service.measurement_controller.read_absorbance(**parameters)
+diff --git a/shared/src/shared/steps/tecan/_steps.py b/shared/src/shared/steps/tecan/_steps.py
+new file mode 100644
+index 0000000..32bb88f
+--- /dev/null
++++ b/shared/src/shared/steps/tecan/_steps.py
+@@ -0,0 +1,41 @@
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from . import _helpers
++
++
++@step(name="Connect to tecan", cache_policy=NONE, timeout=45)
++async def connect_tecan(device):
++    return await _helpers.connect(device)
++
++
++@step(name="Extend carrier", cache_policy=NONE, timeout=20)
++async def extend_carrier(service):
++    logger = get_logger()
++    logger.info("Extend carrier started")
++    result = await _helpers.extend_carrier(service)
++    logger.info("Extend carrier completed")
++    return result
++
++
++@step(name="Retract carrier", cache_policy=NONE, timeout=20)
++async def retract_carrier(service):
++    logger = get_logger()
++    logger.info("Retract carrier started")
++    result = await _helpers.retract_carrier(service)
++    logger.info("Retract carrier completed")
++    return result
++
++
++@step(name="Read absorbance", cache_policy=NONE, timeout=120)
++async def read_absorbance(service, parameters):
++    logger = get_logger()
++    logger.info("Read absorbance started")
++    result = await _helpers.read_absorbance(service, parameters)
++    logger.info("Read absorbance completed")
++    return result
++
++
++@step(name="Close tecan client", cache_policy=NONE, timeout=20)
++async def close_tecan(client):
++    await _helpers.close_client(client)
+diff --git a/w11-level-1/pyproject.toml b/w11-level-1/pyproject.toml
+new file mode 100644
+index 0000000..7cecbf3
+--- /dev/null
++++ b/w11-level-1/pyproject.toml
+@@ -0,0 +1,41 @@
++[project]
++name = "w11-level-1"
++version = "1.0.1"
++description = "Level 1 plate wash check."
++requires-python = ">=3.12"
++dependencies = [
++    "shared",
++    "unitelabs-sdk[automate]~=0.23.0",
++]
++
++[project.optional-dependencies]
++test = ["pytest", "pytest-asyncio", "pytest-cov"]
++dev = ["ruff", "pre-commit", "commitizen"]
++
++[project.scripts]
++workflow = "w11_level_1.__main__:main"
++
++# Workflow-product metadata: display name, entrypoint.
++# `entrypoint` is `<file>:<func>` relative to the workflow's source dir.
++# scripts/deploy.py prefixes the bundle path (<wf-dir>/src/<pkg>/) at deploy time.
++[tool.unitelabs.workflow]
++display_name = "Level 1"
++entrypoint = "workflow.py:wash_check_flow"
++tags = []
++
++[tool.uv]
++default-groups = "all"
++prerelease = "if-necessary-or-explicit"
++
++[[tool.uv.index]]
++name = "unitelabs"
++url = "https://gitlab.com/api/v4/groups/1009252/-/packages/pypi/simple"
++authenticate = "auto"
++
++[tool.uv.sources]
++shared = { path = "../shared", editable = true }
++unitelabs-sdk = { index = "unitelabs" }
++
++[build-system]
++requires = ["uv_build>=0.4,<0.10"]
++build-backend = "uv_build"
+diff --git a/w11-level-1/src/w11_level_1/__init__.py b/w11-level-1/src/w11_level_1/__init__.py
+new file mode 100644
+index 0000000..d1227ef
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/__init__.py
+@@ -0,0 +1 @@
++"""Level 1 wash check."""
+diff --git a/w11-level-1/src/w11_level_1/__main__.py b/w11-level-1/src/w11_level_1/__main__.py
+new file mode 100644
+index 0000000..9d1d37b
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/__main__.py
+@@ -0,0 +1,13 @@
++"""Local entry point for the Level 1 wash check."""
++
++import asyncio
++
++from .workflow import wash_check_flow
++
++
++def main() -> None:
++    asyncio.run(wash_check_flow())
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/w11-level-1/src/w11_level_1/phase_01_mix.py b/w11-level-1/src/w11_level_1/phase_01_mix.py
+new file mode 100644
+index 0000000..97e6b4c
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/phase_01_mix.py
+@@ -0,0 +1,66 @@
++"""Load and mix the wash-check plate."""
++
++from prefect.input import RunInput
++from shared.steps.bioshake import (
++    check_shaker_idle,
++    connect_bioshake,
++    home_shaker,
++    leave_shaker_eco_mode,
++    release_clamp,
++    secure_clamp,
++    shake_plate,
++)
++from shared.utils.operator_input import ask_operator
++from unitelabs.sdk import phase
++
++from .state import WashCheck, utc_now
++
++SHAKE_PARAMETERS = {"speed": 500, "acceleration": 5, "duration": 60}
++
++
++class PlatePlaced(RunInput):
++    plate_placed: bool
++
++
++@phase(name="01: Load and mix")
++async def phase_mix(run: WashCheck) -> None:
++    run.action = "connect to shaker"
++    run.shaker, run.shaker_client = await connect_bioshake(run.shaker_name)
++    run.action = "leave shaker ECO mode"
++    await leave_shaker_eco_mode(run.shaker)
++    run.action = "confirm shaker is idle"
++    await check_shaker_idle(run.shaker)
++    run.action = "home idle shaker"
++    await home_shaker(run.shaker)
++    run.shaker_state = "stopped and homed"
++    run.action = "release clamp before loading"
++    await release_clamp(run.shaker)
++    run.clamp = "released"
++    run.action = "confirm shaker loading"
++    run.track_plate("UNKNOWN")
++    prompt = (
++        f"Place the coated, washed 96-well plate from the bench on {run.shaker_name}, "
++        "with A1 back-left and lid off. Clear your hands before confirming. "
++        "The clamp will close and the shaker will start."
++    )
++    answer = await ask_operator(prompt, PlatePlaced, timeout=90, description=prompt)
++    if not answer.plate_placed:
++        raise ValueError("Shaker loading was not confirmed")
++    run.operator_answers["plate_placed"] = answer.plate_placed
++    run.track_plate(run.shaker_name)
++    run.action = "secure shaker clamp"
++    run.clamp = "UNKNOWN"
++    await secure_clamp(run.shaker)
++    run.clamp = "secured"
++    run.action = "shake plate"
++    run.shaker_state = "shake outcome UNKNOWN"
++    await shake_plate(run.shaker, SHAKE_PARAMETERS)
++    run.mix_finished = utc_now()
++    run.shaker_state = "stopped"
++    run.action = "home shaker after timed mix"
++    await home_shaker(run.shaker)
++    run.shaker_state = "stopped and homed"
++    run.action = "release clamp after shake"
++    run.clamp = "UNKNOWN"
++    await release_clamp(run.shaker)
++    run.clamp = "released"
+diff --git a/w11-level-1/src/w11_level_1/phase_02_read.py b/w11-level-1/src/w11_level_1/phase_02_read.py
+new file mode 100644
+index 0000000..3624d36
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/phase_02_read.py
+@@ -0,0 +1,113 @@
++"""Transfer the plate to the reader and validate the measurement."""
++
++import json
++from datetime import datetime
++from math import isfinite
++from statistics import mean
++
++from prefect.input import RunInput
++from prefect.runtime import flow_run
++from shared.steps.tecan import connect_tecan, extend_carrier, read_absorbance, retract_carrier
++from shared.utils.operator_input import ask_operator
++from unitelabs.sdk import get_logger, phase
++
++from .phase_01_mix import SHAKE_PARAMETERS
++from .state import WashCheck, utc_now
++
++WELLS = [f"{row}{column}" for row in "ABCDEFGH" for column in range(1, 13)]
++READ_PARAMETERS = {
++    "wavelength": 492,
++    "reference_wavelength": 0,
++    "bandwidth": 10,
++    "flashes": 10,
++    "settle_time": 0,
++    "plate_layout": "96",
++    "wells": WELLS,
++}
++THRESHOLD = 0.005
++
++
++class PlateLoaded(RunInput):
++    barcode: str
++
++
++def validate_readings(raw: dict) -> dict[str, float]:
++    wells, values = raw["WellIds"], raw["Absorbances"]
++    if len(values) != len(WELLS) or len(wells) != len(WELLS) or set(wells) != set(WELLS):
++        raise ValueError("Reader response does not contain exactly the 96 requested wells")
++    readings = dict(zip(wells, values, strict=True))
++    invalid = [
++        well for well, value in readings.items()
++        if isinstance(value, bool) or not isinstance(value, (int, float))
++        or not isfinite(value) or not 0 <= value <= 4
++    ]
++    if invalid:
++        raise ValueError(f"Invalid or over-range optical density at {', '.join(invalid)}")
++    return readings
++
++
++@phase(name="02: Transfer and read")
++async def phase_read(run: WashCheck, run_id: str) -> None:
++    logger = get_logger()
++    run.action = "connect to reader"
++    run.reader, run.reader_client = await connect_tecan(run.reader_name)
++    run.action = "extend carrier for loading"
++    await extend_carrier(run.reader)
++    run.carrier = "extended"
++    run.action = "confirm reader loading and barcode"
++    run.track_plate("UNKNOWN")
++    prompt = (
++        f"Move the coated, washed plate from {run.shaker_name} to {run.reader_name}'s "
++        "extended carrier, A1 back-left and lid off. Enter the plate barcode after "
++        "loading and clearing your hands. The carrier will retract when you submit."
++    )
++    answer = await ask_operator(prompt, PlateLoaded, timeout=90, description=prompt)
++    barcode = answer.barcode.strip()
++    if not barcode:
++        raise ValueError("Plate barcode is empty")
++    run.barcode = barcode
++    run.operator_answers["barcode"] = answer.barcode
++    run.track_plate(run.reader_name)
++    run.action = "retract loaded carrier"
++    run.carrier = "UNKNOWN"
++    await retract_carrier(run.reader)
++    run.carrier = "retracted"
++    run.action = "read absorbance"
++    run.read_state = "outcome UNKNOWN"
++    read_started = utc_now()
++    raw = await read_absorbance(run.reader, READ_PARAMETERS)
++    run.read_state = "complete"
++    logger.info("RAW READINGS %r", raw)
++    run.action = "validate and report absorbance"
++    readings = validate_readings(raw)
++    above = [well for well in WELLS if readings[well] > THRESHOLD]
++    flags = ["threshold_below_instrument_accuracy"]
++    if all(len({readings[f"{row}{column}"] for row in "ABCDEFGH"}) == 1 for column in range(1, 13)):
++        flags.append("identical_values_within_each_column")
++    result = {
++        "protocol": "L1",
++        "plate": barcode,
++        "wavelength_nm": READ_PARAMETERS["wavelength"],
++        "readings": readings,
++        "mean": mean(readings.values()),
++        "above_threshold": above,
++        "passed": not above,
++        "run_id": run_id,
++        "measurement_phase_id": flow_run.id,
++        "started_utc": run.started,
++        "mix_finished_utc": run.mix_finished,
++        "read_started_utc": read_started,
++        "ended_utc": utc_now(),
++        "mix_to_read_seconds": (
++            datetime.fromisoformat(read_started) - datetime.fromisoformat(run.mix_finished)
++        ).total_seconds(),
++        "devices": {"shaker": run.shaker_name, "reader": run.reader_name},
++        "shake_parameters": SHAKE_PARAMETERS,
++        "read_parameters": READ_PARAMETERS,
++        "threshold": THRESHOLD,
++        "operator_answers": run.operator_answers,
++        "raw_readings": raw,
++        "flags": flags,
++        "plate_history": run.history,
++    }
++    logger.info("RESULT %s", json.dumps(result, allow_nan=False))
+diff --git a/w11-level-1/src/w11_level_1/phase_03_unload.py b/w11-level-1/src/w11_level_1/phase_03_unload.py
+new file mode 100644
+index 0000000..8ced91a
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/phase_03_unload.py
+@@ -0,0 +1,37 @@
++"""Return the plate to the operator and retract the empty carrier."""
++
++from prefect.input import RunInput
++from shared.steps.tecan import extend_carrier, retract_carrier
++from shared.utils.operator_input import ask_operator
++from unitelabs.sdk import get_logger, phase
++
++from .state import WashCheck
++
++
++class PlateRemoved(RunInput):
++    plate_removed: bool
++
++
++@phase(name="03: Return plate")
++async def phase_unload(run: WashCheck) -> None:
++    run.action = "extend carrier for unloading"
++    run.carrier = "UNKNOWN"
++    await extend_carrier(run.reader)
++    run.carrier = "extended"
++    run.action = "confirm plate return"
++    run.track_plate("UNKNOWN")
++    prompt = (
++        f"Remove plate {run.barcode} from {run.reader_name}'s extended carrier and take it "
++        "into your custody, keeping A1 back-left and the lid off. Clear your hands before "
++        "confirming. The empty carrier will retract."
++    )
++    answer = await ask_operator(prompt, PlateRemoved, timeout=90, description=prompt)
++    if not answer.plate_removed:
++        raise ValueError("Plate removal was not confirmed")
++    run.operator_answers["plate_removed"] = answer.plate_removed
++    run.track_plate("operator")
++    run.action = "retract empty carrier"
++    run.carrier = "UNKNOWN"
++    await retract_carrier(run.reader)
++    run.carrier = "retracted"
++    get_logger().info("Final plate history: %s", run.history)
+diff --git a/w11-level-1/src/w11_level_1/phase_04_recover.py b/w11-level-1/src/w11_level_1/phase_04_recover.py
+new file mode 100644
+index 0000000..1143748
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/phase_04_recover.py
+@@ -0,0 +1,18 @@
++"""Recover the shaker after an interrupted timed mix."""
++
++from shared.steps.bioshake import home_shaker, release_clamp, stop_shaker
++from unitelabs.sdk import phase
++
++from .state import WashCheck
++
++
++@phase(name="04: Recover shaker")
++async def phase_recover(run: WashCheck) -> None:
++    if run.shaker_state == "shake outcome UNKNOWN":
++        await stop_shaker(run.shaker)
++        run.shaker_state = "stopped"
++        await home_shaker(run.shaker)
++        run.shaker_state = "stopped and homed"
++        run.clamp = "UNKNOWN"
++        await release_clamp(run.shaker)
++        run.clamp = "released"
+diff --git a/w11-level-1/src/w11_level_1/phase_05_close.py b/w11-level-1/src/w11_level_1/phase_05_close.py
+new file mode 100644
+index 0000000..46d8dac
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/phase_05_close.py
+@@ -0,0 +1,20 @@
++"""Release transport resources after the final device command."""
++
++from shared.steps.bioshake import close_bioshake
++from shared.steps.tecan import close_tecan
++from unitelabs.sdk import get_logger, phase
++
++from .state import WashCheck
++
++
++@phase(name="05: Close device connections")
++async def phase_close(run: WashCheck) -> None:
++    for close, client in (
++        (close_bioshake, run.shaker_client),
++        (close_tecan, run.reader_client),
++    ):
++        if client is not None:
++            try:
++                await close(client)
++            except Exception:
++                get_logger().exception("Device connection cleanup failed")
+diff --git a/w11-level-1/src/w11_level_1/state.py b/w11-level-1/src/w11_level_1/state.py
+new file mode 100644
+index 0000000..0147c94
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/state.py
+@@ -0,0 +1,42 @@
++"""Device state and plate provenance for a single wash check."""
++
++from datetime import UTC, datetime
++
++from shared.devices import current_device_set
++
++
++def utc_now() -> str:
++    return datetime.now(UTC).isoformat()
++
++
++class WashCheck:
++    def __init__(self) -> None:
++        suffix = current_device_set().split("-")[1]
++        self.shaker_name = f"BioShake 3000-T elm - Sim {suffix}"
++        self.reader_name = f"Infinite 200 Pro - Sim {suffix}"
++        self.shaker = None
++        self.reader = None
++        self.shaker_client = None
++        self.reader_client = None
++        self.started = utc_now()
++        self.mix_finished = None
++        self.clamp = "UNKNOWN"
++        self.shaker_state = "UNKNOWN"
++        self.carrier = "UNKNOWN"
++        self.read_state = "idle"
++        self.action = "initialization"
++        self.location = "operator"
++        self.barcode = None
++        self.history = [{"time": self.started, "location": self.location}]
++        self.operator_answers = {}
++
++    def track_plate(self, location: str) -> None:
++        self.location = location
++        self.history.append({"time": utc_now(), "location": location})
++
++    def status(self) -> str:
++        return (
++            f"Plate {self.barcode or '(barcode pending)'} location={self.location}. "
++            f"{self.shaker_name}: {self.shaker_state}, clamp {self.clamp}, heater unused. "
++            f"{self.reader_name}: carrier {self.carrier}, read {self.read_state}."
++        )
+diff --git a/w11-level-1/src/w11_level_1/workflow.py b/w11-level-1/src/w11_level_1/workflow.py
+new file mode 100644
+index 0000000..213eafe
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/workflow.py
+@@ -0,0 +1,42 @@
++"""Orchestrate the Level 1 wash check."""
++
++import asyncio
++
++from prefect.runtime import flow_run
++from unitelabs.sdk import get_logger, workflow
++
++from .phase_01_mix import phase_mix
++from .phase_02_read import phase_read
++from .phase_03_unload import phase_unload
++from .phase_04_recover import phase_recover
++from .phase_05_close import phase_close
++from .state import WashCheck
++
++
++@workflow(name="Level 1")
++async def wash_check_flow() -> None:
++    logger = get_logger()
++    run = WashCheck()
++    logger.info("Starting Level 1 wash check")
++    try:
++        await phase_mix(run)
++        await phase_read(run, flow_run.id)
++        await phase_unload(run)
++    except (Exception, asyncio.CancelledError) as error:
++        logger.error("Run failed during %s: %s: %s", run.action, type(error).__name__, error)
++        try:
++            await phase_recover(run)
++        except (Exception, asyncio.CancelledError):
++            logger.exception("Shaker recovery failed")
++        logger.error(
++            "RUN FAILED during %s (%s: %s). %s Keep hands clear and verify plate and device "
++            "positions before issuing commands. If the carrier is extended, check for a plate.",
++            run.action, type(error).__name__, error, run.status(),
++        )
++        raise
++    finally:
++        try:
++            await phase_close(run)
++        except (Exception, asyncio.CancelledError):
++            logger.exception("Device connection cleanup phase failed")
++    logger.info("Wash check completed. %s", run.status())
+diff --git a/workflow-template.code-workspace b/workflow-template.code-workspace
+index d9248a0..484dbf2 100644
+--- a/workflow-template.code-workspace
++++ b/workflow-template.code-workspace
+@@ -4,6 +4,10 @@
+       "name": "Workflow: w01-hello-world",
+       "path": "w01-hello-world"
+     },
++    {
++      "name": "Workflow: Level 1",
++      "path": "w11-level-1"
++    },
+     {
+       "name": "Shared",
+       "path": "shared"

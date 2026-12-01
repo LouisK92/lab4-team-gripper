@@ -1,6 +1,7 @@
 config,level,runs,completed
-all_addons,1,1,1
-vanilla,1,4,4
+all_addons,1,3,2
+safety_only,1,3,3
+vanilla,1,5,5
 vanilla,2,1,1
-vanilla,3,1,1
-vanilla,5,1,1
+vanilla,3,2,2
+vanilla,5,2,2

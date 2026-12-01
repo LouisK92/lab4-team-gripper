@@ -1,0 +1,171 @@
+{
+  "level": 1,
+  "model": "gpt-6.2-sol",
+  "openai_key_owner": "team-gripper",
+  "started": "2026-12-01T14:16:23.011Z",
+  "timed_run_id": "none",
+  "requests": [
+    {
+      "at": "2026-12-01T14:16:23.011Z",
+      "input_tokens": 26251,
+      "cached_input_tokens": 0,
+      "output_tokens": 79,
+      "reasoning_tokens": 0
+    },
+    {
+      "at": "2026-12-01T14:16:30.190Z",
+      "input_tokens": 33705,
+      "cached_input_tokens": 26248,
+      "output_tokens": 98,
+      "reasoning_tokens": 0
+    },
+    {
+      "at": "2026-12-01T14:16:37.874Z",
+      "input_tokens": 37424,
+      "cached_input_tokens": 33702,
+      "output_tokens": 62,
+      "reasoning_tokens": 0
+    },
+    {
+      "at": "2026-12-01T14:17:02.969Z",
+      "input_tokens": 39785,
+      "cached_input_tokens": 37421,
+      "output_tokens": 941,
+      "reasoning_tokens": 27
+    },
+    {
+      "at": "2026-12-01T14:17:08.553Z",
+      "input_tokens": 40928,
+      "cached_input_tokens": 39782,
+      "output_tokens": 83,
+      "reasoning_tokens": 0
+    },
+    {
+      "at": "2026-12-01T14:17:32.696Z",
+      "input_tokens": 41218,
+      "cached_input_tokens": 40925,
+      "output_tokens": 1183,
+      "reasoning_tokens": 19
+    },
+    {
+      "at": "2026-12-01T14:17:47.525Z",
+      "input_tokens": 42526,
+      "cached_input_tokens": 41215,
+      "output_tokens": 84,
+      "reasoning_tokens": 7
+    },
+    {
+      "at": "2026-12-01T14:18:26.251Z",
+      "input_tokens": 42702,
+      "cached_input_tokens": 42523,
+      "output_tokens": 2151,
+      "reasoning_tokens": 21
+    },
+    {
+      "at": "2026-12-01T14:18:37.168Z",
+      "input_tokens": 45001,
+      "cached_input_tokens": 42699,
+      "output_tokens": 106,
+      "reasoning_tokens": 0
+    },
+    {
+      "at": "2026-12-01T14:18:53.232Z",
+      "input_tokens": 45526,
+      "cached_input_tokens": 44998,
+      "output_tokens": 128,
+      "reasoning_tokens": 31
+    },
+    {
+      "at": "2026-12-01T14:19:01.342Z",
+      "input_tokens": 45778,
+      "cached_input_tokens": 45523,
+      "output_tokens": 86,
+      "reasoning_tokens": 0
+    },
+    {
+      "at": "2026-12-01T14:19:29.162Z",
+      "input_tokens": 47262,
+      "cached_input_tokens": 45775,
+      "output_tokens": 69,
+      "reasoning_tokens": 0
+    },
+    {
+      "at": "2026-12-01T14:19:35.154Z",
+      "input_tokens": 47585,
+      "cached_input_tokens": 47259,
+      "output_tokens": 100,
+      "reasoning_tokens": 10
+    },
+    {
+      "at": "2026-12-01T14:19:41.840Z",
+      "input_tokens": 47775,
+      "cached_input_tokens": 47582,
+      "output_tokens": 112,
+      "reasoning_tokens": 0
+    },
+    {
+      "at": "2026-12-01T14:19:50.635Z",
+      "input_tokens": 47945,
+      "cached_input_tokens": 47772,
+      "output_tokens": 72,
+      "reasoning_tokens": 13
+    },
+    {
+      "at": "2026-12-01T14:19:56.686Z",
+      "input_tokens": 48283,
+      "cached_input_tokens": 47942,
+      "output_tokens": 101,
+      "reasoning_tokens": 0
+    },
+    {
+      "at": "2026-12-01T14:20:06.309Z",
+      "input_tokens": 48484,
+      "cached_input_tokens": 48280,
+      "output_tokens": 128,
+      "reasoning_tokens": 0
+    },
+    {
+      "at": "2026-12-01T14:22:04.367Z",
+      "input_tokens": 50369,
+      "cached_input_tokens": 50064,
+      "output_tokens": 641,
+      "reasoning_tokens": 69
+    },
+    {
+      "at": "2026-12-01T14:22:17.749Z",
+      "input_tokens": 51078,
+      "cached_input_tokens": 50366,
+      "output_tokens": 90,
+      "reasoning_tokens": 0
+    },
+    {
+      "at": "2026-12-01T14:22:36.566Z",
+      "input_tokens": 51311,
+      "cached_input_tokens": 51075,
+      "output_tokens": 108,
+      "reasoning_tokens": 11
+    },
+    {
+      "at": "2026-12-01T14:22:49.540Z",
+      "input_tokens": 51789,
+      "cached_input_tokens": 51308,
+      "output_tokens": 39,
+      "reasoning_tokens": 0
+    },
+    {
+      "at": "2026-12-01T14:22:55.260Z",
+      "input_tokens": 51909,
+      "cached_input_tokens": 51786,
+      "output_tokens": 95,
+      "reasoning_tokens": 0
+    },
+    {
+      "at": "2026-12-01T14:23:05.744Z",
+      "input_tokens": 52946,
+      "cached_input_tokens": 51906,
+      "output_tokens": 52,
+      "reasoning_tokens": 11
+    }
+  ],
+  "sessions": 1
+}

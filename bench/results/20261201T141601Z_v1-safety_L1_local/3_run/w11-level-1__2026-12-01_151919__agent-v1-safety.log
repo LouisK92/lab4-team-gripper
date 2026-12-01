@@ -1,0 +1,139 @@
+# workflow: w11-level-1
+# args: 
+# who: agent-v1-safety
+# profile: real (time_scale 1.0)
+# started: 2026-12-01T14:19:19Z
+# git: 7ec56a6 (dirty)
+# operator: auto 
+# device lock: /tmp/lab4-devices-sim-5.lock (waiting if another run holds it)
+# waited 241 s for the devices
+warning: The `if-necessary-or-explicit` pre-release mode is deprecated and will be removed in a future release. Use `if-necessary` instead.
+15:23:41.772 | INFO    | prefect - Starting temporary server on http://127.0.0.1:8894
+See https://docs.prefect.io/v3/concepts/server#how-to-guides for more information on running a dedicated Prefect server.
+15:23:50.940 | WARNING | prefect.server - Unable to write to memo_store.toml at /Users/louis.kummerle/.prefect/memo_store.toml after block auto-registration: PermissionError(1, 'Operation not permitted').
+ Subsequent server start ups will perform block auto-registration, which may result in slower server startup.
+15:23:51.652 | INFO    | Flow run 'stoic-chihuahua' - Beginning flow run 'stoic-chihuahua' for flow 'Workflow: Level 1'
+15:23:51.666 | INFO    | Flow run 'stoic-chihuahua' - Starting Level 1 wash check
+15:23:51.715 | INFO    | Flow run 'spirited-bobcat' - Beginning subflow run 'spirited-bobcat' for flow 'Phase: 01: Load and mix'
+15:23:52.104 | INFO    | Flow run 'stoic-chihuahua' - UniteLabs packages: {"unitelabs-sdk": "0.23.0"}
+15:24:11.752 | ERROR   | Task run 'Step: Connect to bioshake-8fa' - Task run failed with exception: TimeoutExceededError('step "Connect to bioshake" exceeded its 20s timeout')
+Traceback (most recent call last):
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1625, in run_context
+    yield self
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1704, in run_task_async
+    await engine.call_task_fn(txn)
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1642, in call_task_fn
+    result = await call_with_parameters(self.task.fn, parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 677, in fn
+    return await run_with_timeout(body(*args, **kwargs), timeout=timeout, label=f'step "{label}"')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 821, in run_with_timeout
+    raise TimeoutExceededError(msg)
+unitelabs.sdk.automate.gate.TimeoutExceededError: step "Connect to bioshake" exceeded its 20s timeout
+15:24:11.756 | ERROR   | Task run 'Step: Connect to bioshake-8fa' - Task run failed due to timeout: TimeoutExceededError('step "Connect to bioshake" exceeded its 20s timeout')
+15:24:11.758 | INFO    | Task run 'Step: Connect to bioshake-8fa' - Running hook '_cancel_stopped_step' in response to entering state 'TimedOut'
+15:24:11.759 | INFO    | Task run 'Step: Connect to bioshake-8fa' - Hook '_cancel_stopped_step' finished running successfully
+15:24:11.761 | ERROR   | Task run 'Step: Connect to bioshake-8fa' - Finished in state TimedOut('Task run failed due to timeout: TimeoutExceededError(\'step "Connect to bioshake" exceeded its 20s timeout\')', type=FAILED)
+15:24:11.767 | ERROR   | Flow run 'spirited-bobcat' - Flow run failed due to timeout: TimeoutExceededError('step "Connect to bioshake" exceeded its 20s timeout')
+15:24:11.778 | INFO    | Flow run 'spirited-bobcat' - Running hook '_cancel_stopped_flow' in response to entering state 'TimedOut'
+15:24:11.778 | INFO    | Flow run 'spirited-bobcat' - Hook '_cancel_stopped_flow' finished running successfully
+15:24:11.779 | ERROR   | Flow run 'spirited-bobcat' - Finished in state TimedOut('Flow run failed due to timeout: TimeoutExceededError(\'step "Connect to bioshake" exceeded its 20s timeout\')', type=FAILED)
+15:24:11.779 | ERROR   | Flow run 'stoic-chihuahua' - Run failed during connect to shaker: TimeoutExceededError: step "Connect to bioshake" exceeded its 20s timeout
+15:24:11.812 | INFO    | Flow run 'discerning-ladybug' - Beginning subflow run 'discerning-ladybug' for flow 'Phase: 04: Recover shaker'
+15:24:11.824 | INFO    | Flow run 'discerning-ladybug' - Finished in state Completed()
+15:24:11.825 | ERROR   | Flow run 'stoic-chihuahua' - RUN FAILED during connect to shaker (TimeoutExceededError: step "Connect to bioshake" exceeded its 20s timeout). Plate (barcode pending) location=operator. BioShake 3000-T elm - Sim 5: UNKNOWN, clamp UNKNOWN, heater unused. Infinite 200 Pro - Sim 5: carrier UNKNOWN, read idle. Keep hands clear and verify plate and device positions before issuing commands. If the carrier is extended, check for a plate.
+15:24:11.855 | INFO    | Flow run 'petite-giraffe' - Beginning subflow run 'petite-giraffe' for flow 'Phase: 05: Close device connections'
+15:24:11.866 | INFO    | Flow run 'petite-giraffe' - Finished in state Completed()
+15:24:11.868 | ERROR   | Flow run 'stoic-chihuahua' - Flow run failed due to timeout: TimeoutExceededError('step "Connect to bioshake" exceeded its 20s timeout')
+15:24:11.873 | INFO    | Flow run 'stoic-chihuahua' - Running hook '_cancel_stopped_flow' in response to entering state 'TimedOut'
+15:24:11.874 | INFO    | Flow run 'stoic-chihuahua' - Hook '_cancel_stopped_flow' finished running successfully
+15:24:11.874 | ERROR   | Flow run 'stoic-chihuahua' - Finished in state TimedOut('Flow run failed due to timeout: TimeoutExceededError(\'step "Connect to bioshake" exceeded its 20s timeout\')', type=FAILED)
+Traceback (most recent call last):
+  File "/tmp/lab4-l1-venv/bin/workflow", line 10, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T141601Z_v1-safety_L1_local/_sandbox/w11-level-1/src/w11_level_1/__main__.py", line 9, in main
+    asyncio.run(wash_check_flow())
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/louis.kummerle/miniconda3/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1856, in run_flow_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1291, in result
+    raise self._raised
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1792, in run_context
+    yield self
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1854, in run_flow_async
+    await engine.call_flow_fn()
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1806, in call_flow_fn
+    result = await call_with_parameters(self.flow.fn, self.parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 348, in fn
+    return await _unless_stopped(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 103, in _unless_stopped
+    result = await body
+             ^^^^^^^^^^
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 339, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T141601Z_v1-safety_L1_local/_sandbox/w11-level-1/src/w11_level_1/workflow.py", line 22, in wash_check_flow
+    await phase_mix(run)
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1856, in run_flow_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1291, in result
+    raise self._raised
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1792, in run_context
+    yield self
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1854, in run_flow_async
+    await engine.call_flow_fn()
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/flow_engine.py", line 1806, in call_flow_fn
+    result = await call_with_parameters(self.flow.fn, self.parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 511, in fn
+    return await _unless_stopped(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 103, in _unless_stopped
+    result = await body
+             ^^^^^^^^^^
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 801, in run_with_timeout
+    return await coro
+           ^^^^^^^^^^
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 504, in body
+    return await result
+           ^^^^^^^^^^^^
+  File "/Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/bench/results/20261201T141601Z_v1-safety_L1_local/_sandbox/w11-level-1/src/w11_level_1/phase_01_mix.py", line 27, in phase_mix
+    run.shaker, run.shaker_client = await connect_bioshake(run.shaker_name)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1706, in run_task_async
+    return engine.state if return_type == "state" else await engine.result()
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1237, in result
+    raise self._raised
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1625, in run_context
+    yield self
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1704, in run_task_async
+    await engine.call_task_fn(txn)
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/prefect/task_engine.py", line 1642, in call_task_fn
+    result = await call_with_parameters(self.task.fn, parameters)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/unitelabs/sdk/automate/decorators.py", line 677, in fn
+    return await run_with_timeout(body(*args, **kwargs), timeout=timeout, label=f'step "{label}"')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/lab4-l1-venv/lib/python3.12/site-packages/unitelabs/sdk/automate/gate.py", line 821, in run_with_timeout
+    raise TimeoutExceededError(msg)
+unitelabs.sdk.automate.gate.TimeoutExceededError: step "Connect to bioshake" exceeded its 20s timeout
+15:24:11.887 | INFO    | prefect - Stopping temporary server on http://127.0.0.1:8894
+# exit code: 1
