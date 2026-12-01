@@ -4,7 +4,8 @@
 #   tools/run_local.sh <workflow-dir> [workflow args...]
 #   tools/run_local.sh w90-mix-test --duration 5 --no-read
 #
-# The log goes to runs/local/<workflow>_<UTC timestamp>.log (gitignored) and to the terminal.
+# The log goes to runs/local/<workflow>__<YYYY-MM-DD_HHMMSS>__<who>.log (committed, see runs/README.md)
+# and to the terminal. <who> = RUNNER_NAME (environment, else .env), else your git user.name.
 # The script exits with the workflow's exit code, so callers (and agents) can tell pass from fail.
 set -euo pipefail
 
@@ -19,11 +20,15 @@ shift
 
 log_dir="$repo/runs/local"
 mkdir -p "$log_dir"
-log="$log_dir/${wf}_$(date -u +%Y%m%dT%H%M%SZ).log"
+who="${RUNNER_NAME:-$(grep -E '^RUNNER_NAME=' "$repo/.env" 2>/dev/null | cut -d= -f2- || true)}"
+who="${who:-$(git -C "$repo" config user.name || true)}"
+who="$(printf '%s' "${who:-unknown}" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9-' '-' | sed 's/-*$//')"
+log="$log_dir/${wf}__$(date +%Y-%m-%d_%H%M%S)__${who}.log"
 
 {
   echo "# workflow: $wf"
   echo "# args: $*"
+  echo "# who: $who"
   echo "# started: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "# git: $(git -C "$repo" rev-parse --short HEAD 2>/dev/null || echo none)$(git -C "$repo" diff --quiet 2>/dev/null || echo ' (dirty)')"
 } >"$log"

@@ -96,7 +96,7 @@ model_args=()
 [[ -n "$model" ]] && model_args=(-m "$model")
 
 set +e
-(cd "$sandbox" && UV_CACHE_DIR="$sandbox/.uv-cache" timeout "$((timeout_min * 60))" codex exec \
+(cd "$sandbox" && RUNNER_NAME="agent-$version" UV_CACHE_DIR="$sandbox/.uv-cache" timeout "$((timeout_min * 60))" codex exec \
   --skip-git-repo-check \
   --sandbox workspace-write \
   -c sandbox_workspace_write.network_access=true \

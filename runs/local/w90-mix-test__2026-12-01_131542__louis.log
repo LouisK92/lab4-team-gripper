@@ -1,0 +1,33 @@
+# workflow: w90-mix-test
+# args: --duration 1 --no-read
+# who: louis
+# started: 2026-12-01T12:15:42Z
+# git: 54b38fd (dirty)
+warning: The `if-necessary-or-explicit` pre-release mode is deprecated and will be removed in a future release. Use `if-necessary` instead.
+   Building w90-mix-test @ file:///Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test
+warning: `build_system.requires = ["uv-build>=0.4,<0.10"]` does not contain the current uv version 0.13.5
+      Built w90-mix-test @ file:///Users/louis.kummerle/TissueMind/small_projects/ai_for_science_hack/lab4/w90-mix-test
+Uninstalled 1 package in 4ms
+Installed 1 package in 6ms
+13:15:45.746 | INFO    | prefect - Starting temporary server on http://127.0.0.1:8037
+See https://docs.prefect.io/v3/concepts/server#how-to-guides for more information on running a dedicated Prefect server.
+13:15:48.253 | INFO    | Flow run 'free-oarfish' - Beginning flow run 'free-oarfish' for flow 'Workflow: Mix Test'
+13:15:48.266 | INFO    | Flow run 'free-oarfish' - Mix Test: 500 rpm for 1 s, secure_clamp=True, read=False
+13:15:48.316 | INFO    | Flow run 'realistic-adder' - Beginning subflow run 'realistic-adder' for flow 'Phase: 01: Mix'
+13:15:48.332 | INFO    | Flow run 'free-oarfish' - UniteLabs packages: {"unitelabs-sdk": "0.23.0"}
+13:15:54.353 | INFO    | Task run 'Step: Connect-e07' - Connecting to 'BioShake 3000-T elm - Sim 5' (service 2948904f-27ae-43c4-9fa6-6b2857b4145f)
+13:15:57.912 | INFO    | Task run 'Step: Connect-e07' - Finished in state Completed()
+13:15:58.480 | INFO    | Task run 'Step: List Commands-4a4' -   shaker_controller: ['subscribe_current_speed', 'get_is_home_position_locked', 'get_target_acceleration', 'get_target_speed', 'subscribe_is_idle', 'emergency_stop', 'home', 'start', 'start_for_time', 'stop']
+13:15:58.918 | INFO    | Task run 'Step: List Commands-4a4' -   clamp_controller: ['get_is_secured', 'release', 'secure']
+13:15:58.921 | INFO    | Task run 'Step: List Commands-4a4' - Finished in state Completed()
+13:16:00.146 | INFO    | Task run 'Step: Secure Clamp-36e' - Clamp secured
+13:16:00.147 | INFO    | Task run 'Step: Secure Clamp-36e' - Finished in state Completed()
+13:16:00.148 | INFO    | Task run 'Step: Shake For Time-c7f' - Shaking at 500 rpm for 1 s ...
+13:16:02.809 | INFO    | Task run 'Step: Shake For Time-c7f' - Shake finished after 2.7 s (wall clock)
+13:16:02.810 | INFO    | Task run 'Step: Shake For Time-c7f' - Finished in state Completed()
+13:16:04.114 | INFO    | Task run 'Step: Release Clamp-f14' - Clamp released
+13:16:04.116 | INFO    | Task run 'Step: Release Clamp-f14' - Finished in state Completed()
+13:16:04.136 | INFO    | Flow run 'realistic-adder' - Finished in state Completed()
+13:16:04.152 | INFO    | Flow run 'free-oarfish' - Finished in state Completed()
+13:16:04.165 | INFO    | prefect - Stopping temporary server on http://127.0.0.1:8037
+# exit code: 0
