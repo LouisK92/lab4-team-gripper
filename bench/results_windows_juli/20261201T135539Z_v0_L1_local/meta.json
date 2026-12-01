@@ -1,0 +1,15 @@
+{
+  "run_id": "20261201T135539Z_v0_L1_local",
+  "version": "v0",
+  "level": "1",
+  "protocol": "challenges/level-1-wash-check.md",
+  "stage": "local",
+  "model": "codex default",
+  "reasoning_effort": "low",
+  "profile": "quick",
+  "workflow_profile": "fast",
+  "repo_commit": "dedc3b5",
+  "started": "2026-12-01T13:55:40Z",
+  "ended": "2026-12-01T14:00:56Z",
+  "codex_exit_code": 0
+}

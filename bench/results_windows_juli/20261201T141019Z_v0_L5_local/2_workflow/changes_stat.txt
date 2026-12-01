@@ -1,0 +1,15 @@
+ SUBMISSION.md                                    |    5 +
+ shared/src/shared/steps/tecan/__init__.py        |    3 +
+ shared/src/shared/steps/tecan/_helpers.py        |   43 +
+ shared/src/shared/steps/tecan/_steps.py          |   34 +
+ w15-level-5/pyproject.toml                       |   41 +
+ w15-level-5/src/w15_level_5/__init__.py          |    1 +
+ w15-level-5/src/w15_level_5/__main__.py          |   11 +
+ w15-level-5/src/w15_level_5/operator_forms.py    |   48 +
+ w15-level-5/src/w15_level_5/phase_01_request.py  |   27 +
+ w15-level-5/src/w15_level_5/phase_02_read.py     |   23 +
+ w15-level-5/src/w15_level_5/phase_03_teardown.py |   45 +
+ w15-level-5/src/w15_level_5/workflow.py          |   44 +
+ w15-level-5/uv.lock                              | 2718 ++++++++++++++++++++++
+ workflow-template.code-workspace                 |    4 +
+ 14 files changed, 3047 insertions(+)

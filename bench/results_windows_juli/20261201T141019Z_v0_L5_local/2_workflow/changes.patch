@@ -1,0 +1,412 @@
+diff --git a/SUBMISSION.md b/SUBMISSION.md
+new file mode 100644
+index 0000000..61da68e
+--- /dev/null
++++ b/SUBMISSION.md
+@@ -0,0 +1,5 @@
++# Lab 4 submission
++
++| Level | Workflow slug | Platform run ID |
++| --- | --- | --- |
++| 5 | `w15-level-5` | |
+diff --git a/shared/src/shared/steps/tecan/__init__.py b/shared/src/shared/steps/tecan/__init__.py
+new file mode 100644
+index 0000000..27e8d64
+--- /dev/null
++++ b/shared/src/shared/steps/tecan/__init__.py
+@@ -0,0 +1,3 @@
++from ._steps import WAVELENGTH_NM, extend_carrier, read_plate, retract_carrier
++
++__all__ = ["WAVELENGTH_NM", "extend_carrier", "read_plate", "retract_carrier"]
+diff --git a/shared/src/shared/steps/tecan/_helpers.py b/shared/src/shared/steps/tecan/_helpers.py
+new file mode 100644
+index 0000000..7ed6e70
+--- /dev/null
++++ b/shared/src/shared/steps/tecan/_helpers.py
+@@ -0,0 +1,43 @@
++from unitelabs.sdk import Client
++
++from shared.devices import check_device
++
++
++async def get_reader_service(device: str):
++    service_id = check_device(device)
++    client = Client()
++    try:
++        service = await client.get_service(service_id)
++        if service is None:
++            raise ValueError(f"Reader {device!r} is unavailable.")
++    except BaseException:
++        await client.close()
++        raise
++    return service, client
++
++
++async def move_carrier(device: str, action: str) -> None:
++    service, client = await get_reader_service(device)
++    try:
++        if action == "extend":
++            await service.carrier_controller.extend()
++        else:
++            await service.carrier_controller.retract()
++    finally:
++        await client.close()
++
++
++async def read_absorbance(device: str, wavelength: int, wells: list[str]) -> dict:
++    service, client = await get_reader_service(device)
++    try:
++        return await service.measurement_controller.read_absorbance(
++            wavelength=wavelength,
++            reference_wavelength=0,
++            bandwidth=10,
++            flashes=10,
++            settle_time=0,
++            plate_layout="96",
++            wells=wells,
++        )
++    finally:
++        await client.close()
+diff --git a/shared/src/shared/steps/tecan/_steps.py b/shared/src/shared/steps/tecan/_steps.py
+new file mode 100644
+index 0000000..7389044
+--- /dev/null
++++ b/shared/src/shared/steps/tecan/_steps.py
+@@ -0,0 +1,34 @@
++from datetime import UTC, datetime
++
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from ._helpers import move_carrier, read_absorbance
++
++WAVELENGTH_NM = 492
++
++
++async def _move_and_record(device: str, action: str) -> dict[str, str]:
++    get_logger().info("Reader carrier command: %s", action)
++    await move_carrier(device, action)
++    return {"action": action, "at": datetime.now(UTC).isoformat().replace("+00:00", "Z")}
++
++
++@step(name="Extend reader carrier", cache_policy=NONE)
++async def extend_carrier(device: str) -> dict[str, str]:
++    return await _move_and_record(device, "extend")
++
++
++@step(name="Retract reader carrier", cache_policy=NONE)
++async def retract_carrier(device: str) -> dict[str, str]:
++    return await _move_and_record(device, "retract")
++
++
++@step(name="Read plate absorbance", cache_policy=NONE)
++async def read_plate(device: str, wells: list[str]) -> dict[str, float]:
++    get_logger().info("Reading %d wells at %d nm", len(wells), WAVELENGTH_NM)
++    result = await read_absorbance(device, WAVELENGTH_NM, wells)
++    readings = dict(zip(result["WellIds"], result["Absorbances"], strict=True))
++    if len(result["WellIds"]) != len(wells) or readings.keys() != set(wells):
++        raise ValueError("Reader returned a different set of wells than requested.")
++    return {well: readings[well] for well in wells}
+diff --git a/w15-level-5/pyproject.toml b/w15-level-5/pyproject.toml
+new file mode 100644
+index 0000000..df68d9d
+--- /dev/null
++++ b/w15-level-5/pyproject.toml
+@@ -0,0 +1,41 @@
++[project]
++name = "w15-level-5"
++version = "1.0.1"
++description = "Operator-guided manual plate absorbance read."
++requires-python = ">=3.12"
++dependencies = [
++    "shared",
++    "unitelabs-sdk[automate]~=0.23.0",
++]
++
++[project.optional-dependencies]
++test = ["pytest", "pytest-asyncio", "pytest-cov"]
++dev = ["ruff", "pre-commit", "commitizen"]
++
++[project.scripts]
++workflow = "w15_level_5.__main__:main"
++
++# Workflow-product metadata: display name, entrypoint.
++# `entrypoint` is `<file>:<func>` relative to the workflow's source dir.
++# scripts/deploy.py prefixes the bundle path (<wf-dir>/src/<pkg>/) at deploy time.
++[tool.unitelabs.workflow]
++display_name = "Level 5"
++entrypoint = "workflow.py:manual_read_flow"
++tags = []
++
++[tool.uv]
++default-groups = "all"
++prerelease = "if-necessary-or-explicit"
++
++[[tool.uv.index]]
++name = "unitelabs"
++url = "https://gitlab.com/api/v4/groups/1009252/-/packages/pypi/simple"
++authenticate = "auto"
++
++[tool.uv.sources]
++shared = { path = "../shared", editable = true }
++unitelabs-sdk = { index = "unitelabs" }
++
++[build-system]
++requires = ["uv_build>=0.4,<0.10"]
++build-backend = "uv_build"
+diff --git a/w15-level-5/src/w15_level_5/__init__.py b/w15-level-5/src/w15_level_5/__init__.py
+new file mode 100644
+index 0000000..72485af
+--- /dev/null
++++ b/w15-level-5/src/w15_level_5/__init__.py
+@@ -0,0 +1 @@
++"""Level 5 manual plate read workflow."""
+diff --git a/w15-level-5/src/w15_level_5/__main__.py b/w15-level-5/src/w15_level_5/__main__.py
+new file mode 100644
+index 0000000..2372376
+--- /dev/null
++++ b/w15-level-5/src/w15_level_5/__main__.py
+@@ -0,0 +1,11 @@
++import asyncio
++
++from .workflow import manual_read_flow
++
++
++def main() -> None:
++    asyncio.run(manual_read_flow())
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/w15-level-5/src/w15_level_5/operator_forms.py b/w15-level-5/src/w15_level_5/operator_forms.py
+new file mode 100644
+index 0000000..ba9a546
+--- /dev/null
++++ b/w15-level-5/src/w15_level_5/operator_forms.py
+@@ -0,0 +1,48 @@
++from datetime import UTC, datetime
++from typing import Literal
++
++from prefect.input import RunInput
++
++from shared.utils.operator_input import ask_operator, operator_confirm
++
++ReadMode = Literal["full plate", "columns 1-6"]
++
++
++class LidCheck(RunInput):
++    lid_removed: bool
++
++
++class ReadRequest(LidCheck):
++    barcode: str
++    initials: str
++    read_mode: ReadMode
++
++
++class UnloadCheck(RunInput):
++    plate_removed: bool
++    spill: bool
++
++
++class CleanCheck(RunInput):
++    cleaned: bool
++
++
++def timestamp() -> str:
++    return datetime.now(UTC).isoformat().replace("+00:00", "Z")
++
++
++async def record_prompt[T: RunInput](
++    history: list[dict], name: str, prompt: str, form: type[T] | None = None, **prefill: object
++) -> T | None:
++    asked_at = timestamp()
++    if form is None:
++        await operator_confirm(prompt)
++        response = None
++        answer = {"confirmed": True}
++    else:
++        response = await ask_operator(prompt, form, description=prompt, **prefill)
++        answer = response.model_dump(exclude={"description"})
++    history.append(
++        {"step": name, "asked_at": asked_at, "answered_at": timestamp(), "answer": answer}
++    )
++    return response
+diff --git a/w15-level-5/src/w15_level_5/phase_01_request.py b/w15-level-5/src/w15_level_5/phase_01_request.py
+new file mode 100644
+index 0000000..94bd75d
+--- /dev/null
++++ b/w15-level-5/src/w15_level_5/phase_01_request.py
+@@ -0,0 +1,27 @@
++from unitelabs.sdk import phase
++
++from .operator_forms import LidCheck, ReadRequest, record_prompt
++
++
++@phase(name="01: Collect read request")
++async def phase_request() -> tuple[ReadRequest, bool, list[dict]]:
++    history: list[dict] = []
++    request = await record_prompt(
++        history,
++        "read request",
++        "Enter the barcode and your initials, select the wells to read, and report whether the plate lid is off.",
++        ReadRequest,
++        lid_removed=False,
++    )
++    lid_removed = request.lid_removed
++    for _ in range(2):
++        if lid_removed:
++            break
++        answer = await record_prompt(
++            history,
++            "lid",
++            f"Remove the lid from plate {request.barcode} on the bench and confirm it is off.",
++            LidCheck,
++        )
++        lid_removed = answer.lid_removed
++    return request, lid_removed, history
+diff --git a/w15-level-5/src/w15_level_5/phase_02_read.py b/w15-level-5/src/w15_level_5/phase_02_read.py
+new file mode 100644
+index 0000000..636a2f6
+--- /dev/null
++++ b/w15-level-5/src/w15_level_5/phase_02_read.py
+@@ -0,0 +1,23 @@
++from unitelabs.sdk import phase
++
++from shared.steps.tecan import extend_carrier, read_plate, retract_carrier
++
++from .operator_forms import ReadRequest, record_prompt
++
++
++@phase(name="02: Load and read plate")
++async def phase_read(
++    device: str, request: ReadRequest
++) -> tuple[dict[str, float], list[dict], list[dict]]:
++    operator_steps: list[dict] = []
++    carrier: list[dict] = []
++    carrier.append(await extend_carrier(device))
++    await record_prompt(
++        operator_steps,
++        "load plate",
++        f"Place unlidded plate {request.barcode} from the bench onto the reader carrier with A1 at the back left.",
++    )
++    carrier.append(await retract_carrier(device))
++    columns = 12 if request.read_mode == "full plate" else 6
++    wells = [f"{row}{column}" for row in "ABCDEFGH" for column in range(1, columns + 1)]
++    return await read_plate(device, wells), operator_steps, carrier
+diff --git a/w15-level-5/src/w15_level_5/phase_03_teardown.py b/w15-level-5/src/w15_level_5/phase_03_teardown.py
+new file mode 100644
+index 0000000..35cb385
+--- /dev/null
++++ b/w15-level-5/src/w15_level_5/phase_03_teardown.py
+@@ -0,0 +1,45 @@
++from unitelabs.sdk import phase
++
++from shared.steps.tecan import extend_carrier, retract_carrier
++
++from .operator_forms import CleanCheck, UnloadCheck, record_prompt
++
++
++@phase(name="03: Unload and clean reader")
++async def phase_teardown(
++    device: str, barcode: str
++) -> tuple[bool, list[dict], list[dict]]:
++    operator_steps: list[dict] = []
++    carrier: list[dict] = []
++    carrier.append(await extend_carrier(device))
++    spill = False
++    for _ in range(3):
++        answer = await record_prompt(
++            operator_steps,
++            "unload plate",
++            f"Take plate {barcode} off the reader carrier and return it to the bench. "
++            "Confirm the plate is off and report any liquid spilled on the carrier.",
++            UnloadCheck,
++        )
++        spill = spill or answer.spill
++        if answer.plate_removed:
++            break
++    else:
++        raise RuntimeError("Plate removal was not confirmed after three attempts.")
++
++    if spill:
++        for _ in range(3):
++            answer = await record_prompt(
++                operator_steps,
++                "cleaned",
++                "Clean the reader carrier with 70% ethanol on a lint-free tissue. "
++                "Dry the carrier and confirm when done.",
++                CleanCheck,
++            )
++            if answer.cleaned:
++                break
++        else:
++            raise RuntimeError("Carrier cleaning was not confirmed after three attempts.")
++
++    carrier.append(await retract_carrier(device))
++    return spill, operator_steps, carrier
+diff --git a/w15-level-5/src/w15_level_5/workflow.py b/w15-level-5/src/w15_level_5/workflow.py
+new file mode 100644
+index 0000000..4ec1aeb
+--- /dev/null
++++ b/w15-level-5/src/w15_level_5/workflow.py
+@@ -0,0 +1,44 @@
++import json
++from statistics import mean
++
++from unitelabs.sdk import get_logger, workflow
++
++from shared.devices import DEVICE_SETS, current_device_set
++from shared.steps.tecan import WAVELENGTH_NM
++
++from .phase_01_request import phase_request
++from .phase_02_read import phase_read
++from .phase_03_teardown import phase_teardown
++
++
++@workflow(name="Level 5")
++async def manual_read_flow() -> None:
++    logger = get_logger()
++    logger.info("Starting Level 5 manual read")
++    request, lid_removed, operator_steps = await phase_request()
++    carrier: list[dict] = []
++    readings: dict[str, float] = {}
++    spill = None
++    if lid_removed:
++        device = f"Infinite 200 Pro - {DEVICE_SETS[current_device_set()]}"
++        readings, load_steps, read_moves = await phase_read(device, request)
++        spill, unload_steps, teardown_moves = await phase_teardown(device, request.barcode)
++        operator_steps = [*operator_steps, *load_steps, *unload_steps]
++        carrier = [*read_moves, *teardown_moves]
++
++    result = {
++        "protocol": "L5",
++        "plate": request.barcode,
++        "initials": request.initials,
++        "read_mode": request.read_mode,
++        "wavelength_nm": WAVELENGTH_NM,
++        "readings": readings,
++        "mean": mean(readings.values()) if readings else None,
++        "operator_steps": operator_steps,
++        "spill": spill,
++        "carrier": carrier,
++        "carrier_retracted": True,
++    }
++    if not lid_removed:
++        result["stopped"] = "lid"
++    logger.info("RESULT %s", json.dumps(result, allow_nan=False))
+diff --git a/workflow-template.code-workspace b/workflow-template.code-workspace
+index d9248a0..85a9793 100644
+--- a/workflow-template.code-workspace
++++ b/workflow-template.code-workspace
+@@ -4,6 +4,10 @@
+       "name": "Workflow: w01-hello-world",
+       "path": "w01-hello-world"
+     },
++    {
++      "name": "Workflow: w15-level-5",
++      "path": "w15-level-5"
++    },
+     {
+       "name": "Shared",
+       "path": "shared"
