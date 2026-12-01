@@ -23,7 +23,7 @@ devices.
 | # | Priority | Example (one per priority, visual: a short code snippet or a lab sketch) |
 |---|---|---|
 | 1 | {{P1_TITLE}} (current: **Generated workflows can act unsafely when something goes wrong**) | {{P1_EXAMPLE}} (current: if the shake fails, the code releases the shaker clamp immediately, while the shaker may still spin; or the reader carrier retracts while the operator's hand is still loading the plate) |
-| 2 | {{P2_TITLE}} (current: **The person at the bench gets unclear or missing instructions, so the run stalls or they do the wrong thing**) | {{P2_EXAMPLE}} (current: the operator gets an empty form with no instructions, and a "no" is ignored) |
+| 2 | {{P2_TITLE}} (current: **The person at the bench gets unclear or missing instructions, so the run stalls or they do the wrong thing**) | {{P2_EXAMPLE}} (current, two bullets: "The operator's screen shows one empty box labelled 'barcode', with no word on which plate to move where." and "The workflow waits up to 1 hour for that answer, although the whole run must finish within 10 minutes.") |
 | 3 | {{P3_TITLE}} (current: **The run says "completed", but it didn't do what the protocol asked**) | {{P3_EXAMPLE}} (current: the experiment "completed", but the centrifuge never ran: the agent only tested the case where the plates were unbalanced) |
 
 Key message: all of these passed "it runs and logs a result".
