@@ -1,0 +1,33 @@
+<section id="solution" data-transition="fade">
+<p class="eyebrow">TEAM GRIPPER · UNITELABS CHALLENGE · 1 · THE SOLUTION</p>
+<h1 class="statement">A workflow that completes is not a workflow you can trust.</h1>
+<div class="cards">
+<div class="card">
+<p class="card-tag">Priority 1</p>
+<h3 class="card-title">Unsafe when something fails</h3>
+<p class="card-body">A failed shake releases the clamp while the shaker may still spin.</p>
+</div>
+<div class="card">
+<p class="card-tag">Priority 2</p>
+<h3 class="card-title">Operator prompts that stall</h3>
+<p class="card-body">A bare “barcode” box with no instruction, and a one-hour wait inside a ten-minute run.</p>
+</div>
+<div class="card">
+<p class="card-tag">Priority 3</p>
+<h3 class="card-title">Results you cannot trust</h3>
+<p class="card-body">An empty reader carrier reads blank, so a plate that was never loaded passes the wash check.</p>
+</div>
+</div>
+<p class="verdict">All three came from workflows that ran to the end and logged a result.</p>
+<p class="row-label">Our system: one agent writes, a second agent reviews, and every attempt is recorded</p>
+<div class="pipe">
+<div class="chip"><p class="chip-text">Protocol, written for people</p></div>
+<x-shape kind="arrow-right" class="pipe-arrow"></x-shape>
+<div class="chip"><p class="chip-text">Author agent writes the workflow</p></div>
+<x-shape kind="arrow-right" class="pipe-arrow"></x-shape>
+<div class="chip"><p class="chip-text">Reviewer agent, 42 safety checks</p></div>
+<x-shape kind="arrow-right" class="pipe-arrow"></x-shape>
+<div class="chip"><p class="chip-text">Run on the devices, strict test operator</p></div>
+</div>
+<aside>About 35 seconds. An AI agent can turn a lab protocol into a workflow that runs. That part works: a plain coding agent did it for us on four levels. But “it ran and logged a result” is the wrong finish line. We looked inside workflows that passed every check, and found three kinds of problems: unsafe behaviour when a step fails, operator prompts that confuse or stall, and results nobody should trust. So we did not build a better code writer. We built the system around it: a second, read-only agent reviews every workflow against a safety knowledge base of 42 checks and sends its findings back; a test operator that is as strict as the real one; and a bench that records every attempt, so each claim can be checked.</aside>
+</section>

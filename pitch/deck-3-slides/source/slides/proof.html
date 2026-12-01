@@ -1,0 +1,40 @@
+<section id="proof" class="dark">
+<p class="eyebrow">3 · THE PROOF</p>
+<h2 class="title">What the recorded runs show</h2>
+<div class="stats">
+<div class="stat">
+<p class="stat-num">4 of 4</p>
+<p class="stat-text">plain-agent runs completed Level 1, each 20 of 20 on our own checker</p>
+</div>
+<div class="stat">
+<p class="stat-num-warn">12</p>
+<p class="stat-text">kinds of problems six independent reviewers still found in those same workflows</p>
+</div>
+<div class="stat">
+<p class="stat-num">5</p>
+<p class="stat-text">issues our reviewer agent raised on the first draft; 2 fixed, 3 rejected with reasons</p>
+</div>
+<div class="stat">
+<p class="stat-num">4</p>
+<p class="stat-text">levels completed on the devices: 1, 2, 3 and 5. Three of them repeated on a second machine</p>
+</div>
+</div>
+<div class="lower">
+<div class="cost">
+<p class="cost-label">What trust costs, per workflow</p>
+<table class="cost-table">
+<tr><th style="width:38%; text-align:left">Level 1</th><th style="text-align:left">Plain agent, 4 runs</th><th style="text-align:left">Our system, 1 run</th></tr>
+<tr><td>Time</td><td>3.5 to 6.0 min</td><td>14.2 min</td></tr>
+<tr><td>Model calls</td><td>26 to 54</td><td>115</td></tr>
+<tr><td>Input tokens</td><td>1.0 to 2.3 million</td><td>8.1 million</td></tr>
+</table>
+</div>
+<div class="open">
+<p class="open-label">To fill in before the pitch</p>
+<p class="open-line">[Level 8, the unseen request: __]</p>
+<p class="open-line">[Issues per workflow, plain agent against ours: __ against __]</p>
+</div>
+</div>
+<p class="next">Next: inject a fault at every device step, so “safe on failure” is tested, not read.</p>
+<aside>About 35 seconds. The proof. A plain agent completed Level 1 four times out of four, with a perfect score on our own checker. Then six independent reviewers read those same workflows and still found twelve kinds of problems. That gap is why we built this. Our reviewer agent raised five issues on our system’s first draft; the author fixed two and argued against three. The agent completed four levels on the devices, and three of them again on a second machine. Trust has a price: about three times the time and four times the tokens of the plain agent, and we show that openly. [Say the Level 8 result and the issues-per-workflow numbers here once they are in.] Why us: everyone can show a run that completes. We can show what was wrong with it, and that every claim on this slide has a saved attempt behind it. Next we inject a fault at every device step, so safe on failure is tested, not read.</aside>
+</section>

@@ -1,0 +1,48 @@
+<section id="demo" data-transition="fade">
+<p class="eyebrow">2 · THE DEMO</p>
+<h2 class="title">One protocol line, two workflows</h2>
+<p class="lead">Level 1, real output from our runs. Same protocol, same model, same devices.</p>
+<div class="grid-head">
+<p class="head-cell">The protocol says</p>
+<p class="head-plain">A plain coding agent wrote</p>
+<p class="head-ours">Our system wrote</p>
+</div>
+<div class="grid-row">
+<p class="proto">Mix the plate for 60 s at 500 rpm.</p>
+<div>
+<div class="code-plain"><p class="code">finally:<br>&#160;&#160;await clamp_controller.release()</p></div>
+<p class="why-plain">Clamp opens while the shaker may still spin.</p>
+</div>
+<div>
+<div class="code-ours"><p class="code">except BaseException:<br>&#160;&#160;await stop_shaker(); await home_shaker()<br>&#160;&#160;await release_clamp(); raise</p></div>
+<p class="why-ours">Stops and homes first. The original error survives.</p>
+</div>
+</div>
+<div class="grid-row">
+<p class="proto">The operator enters the plate barcode.</p>
+<div>
+<div class="code-plain"><p class="code">await ask_operator(<br>&#160;&#160;"Move the plate … enter barcode.",<br>&#160;&#160;PlateLoaded)</p></div>
+<p class="why-plain">A bare box on the form, a 1 h default wait.</p>
+</div>
+<div>
+<div class="code-ours"><p class="code">await ask_operator(prompt, ReaderLoad,<br>&#160;&#160;timeout=120, description=prompt)<br>if not answer.confirmed: raise …</p></div>
+<p class="why-ours">Instruction on the form; a “no” stops the run.</p>
+</div>
+</div>
+<div class="grid-row">
+<p class="proto">Passed is true when no well is above 0.005.</p>
+<div>
+<div class="code-plain"><p class="code">"passed": not above_threshold</p></div>
+<p class="why-plain">An empty carrier reads blank, so it passes.</p>
+</div>
+<div>
+<div class="code-ours"><p class="code">if any(not isfinite(v) or not 0 &lt;= v &lt;= 4<br>&#160;&#160;for v in values): raise ValueError(…)</p></div>
+<p class="why-ours">Readings are validated before any verdict.</p>
+</div>
+</div>
+<div class="use-row">
+<p class="use-label">How you use it: one command per protocol</p>
+<p class="use-code">agent/run_agent.sh --version v1 --level 1</p>
+</div>
+<aside>About 50 seconds. This is how you use it: you give the system a protocol, with one command, and it returns a tested workflow. Here is what changes. Left, in orange, is what a plain coding agent wrote. Right, in blue, is what our system wrote, for the same line of the protocol. Line one, the shake: the plain agent releases the clamp in a finally block, so if the shake fails the clamp opens while the plate may still be moving. Ours stops and homes the shaker first, and keeps the original error. Line two, the barcode: the plain agent shows the operator an empty box and would wait an hour. Ours puts the instruction on the form, waits two minutes, and stops if the operator says no. Line three, the verdict: the plain agent would call an empty reader a clean plate. Ours checks the readings before it judges. [If there is a recording: play 10 seconds of the agent run or the platform run here.]</aside>
+</section>

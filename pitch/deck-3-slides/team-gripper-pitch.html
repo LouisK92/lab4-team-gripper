@@ -1,0 +1,435 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Team Gripper Pitch</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap"><style>*{box-sizing:content-box}html,body{margin:0;background:#0B151C}h1,h2,h3,p{margin:0}.frame{width:100vw;overflow:hidden;margin:0 0 12px 0}section{width:1664px;height:824px;overflow:hidden;transform-origin:0 0}aside{display:none}x-shape{display:block;clip-path:polygon(0 30%,60% 30%,60% 0,100% 50%,60% 100%,60% 70%,0 70%)}table{border-collapse:collapse}th{font-weight:600}td,th{padding:.35em .6em;border-bottom:1px solid #3A5361;text-align:left}</style><style>
+body {
+  --ink: #12212B;
+  --paper: #F5F3EC;
+  --paper-2: #E8E4D8;
+  --muted: #46545D;
+  --accent: #0B6E8A;
+  --warn: #B8480C;
+  --on-dark: #F5F3EC;
+  --on-dark-soft: #B9CDD3;
+  --accent-on-dark: #63C4D9;
+  --warn-on-dark: #F2A65A;
+  --code-plain: #2D2420;
+  --code-ours: #10323D;
+  font-family: 'Inter', Arial, sans-serif;
+  color: #12212B;
+}
+
+section {
+  padding: 128px;
+  background: #F5F3EC;
+  color: #12212B;
+  font-family: 'Inter', Arial, sans-serif;
+}
+
+.dark {
+  background: #12212B;
+  color: #F5F3EC;
+}
+
+/* Shared type */
+.eyebrow {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #0B6E8A;
+  line-height: 1.3;
+}
+.dark .eyebrow {
+  color: #63C4D9;
+}
+.statement {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 60px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-top: 16px;
+  color: #12212B;
+}
+.title {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-top: 16px;
+}
+.dark .title {
+  color: #F5F3EC;
+}
+.lead {
+  font-size: 28px;
+  line-height: 1.3;
+  color: #46545D;
+  margin-top: 12px;
+}
+.dark .lead {
+  color: #B9CDD3;
+}
+
+/* Slide 1: three failure cards */
+.cards {
+  display: flex;
+  flex-direction: row;
+  gap: 32px;
+  margin-top: 44px;
+}
+.card {
+  flex: 1;
+  background: #E8E4D8;
+  border-radius: 16px;
+  padding: 32px;
+}
+.card-tag {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #B8480C;
+}
+.card-title {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: 8px;
+  color: #12212B;
+}
+.card-body {
+  font-size: 24px;
+  line-height: 1.4;
+  margin-top: 12px;
+  color: #46545D;
+}
+.verdict {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 20px;
+  color: #12212B;
+}
+.row-label {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 44px;
+  color: #0B6E8A;
+}
+.pipe {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.chip {
+  flex: 1;
+  background: #12212B;
+  border-radius: 12px;
+  padding: 20px;
+}
+.chip-text {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #F5F3EC;
+}
+.pipe-arrow {
+  width: 44px;
+  height: 22px;
+  background: #0B6E8A;
+}
+
+/* Slide 2: protocol line, plain agent, our system */
+.grid-head {
+  display: grid;
+  grid-template-columns: 340px 600px 676px;
+  gap: 24px;
+  margin-top: 28px;
+}
+.head-cell {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #46545D;
+}
+.head-plain {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #B8480C;
+}
+.head-ours {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #0B6E8A;
+}
+.grid-row {
+  display: grid;
+  grid-template-columns: 340px 600px 676px;
+  gap: 24px;
+  margin-top: 12px;
+}
+.proto {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #12212B;
+}
+.code-plain {
+  background: #2D2420;
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+.code-ours {
+  background: #10323D;
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+.code {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 24px;
+  line-height: 1.35;
+  color: #F5F3EC;
+}
+.why-plain {
+  font-size: 24px;
+  line-height: 1.3;
+  margin-top: 8px;
+  color: #B8480C;
+}
+.why-ours {
+  font-size: 24px;
+  line-height: 1.3;
+  margin-top: 8px;
+  color: #0B6E8A;
+}
+.use-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+  margin-top: 28px;
+}
+.use-label {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #12212B;
+}
+.use-code {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 24px;
+  line-height: 1.3;
+  color: #F5F3EC;
+  background: #12212B;
+  border-radius: 10px;
+  padding: 10px 20px;
+}
+
+/* Slide 3: numbers, cost, open slots */
+.stats {
+  display: flex;
+  flex-direction: row;
+  gap: 32px;
+  margin-top: 40px;
+}
+.stat {
+  flex: 1;
+}
+.stat-num {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 88px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #63C4D9;
+}
+.stat-num-warn {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 88px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #F2A65A;
+}
+.stat-text {
+  font-size: 24px;
+  line-height: 1.4;
+  margin-top: 4px;
+  color: #F5F3EC;
+}
+.lower {
+  display: flex;
+  flex-direction: row;
+  gap: 48px;
+  margin-top: 40px;
+}
+.cost {
+  width: 980px;
+}
+.cost-label {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #63C4D9;
+}
+.cost-table {
+  width: 980px;
+  margin-top: 8px;
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 24px;
+  color: #F5F3EC;
+}
+.open {
+  flex: 1;
+  background: #1D3340;
+  border-radius: 16px;
+  padding: 24px 28px;
+}
+.open-label {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #F2A65A;
+}
+.open-line {
+  font-size: 24px;
+  line-height: 1.4;
+  margin-top: 8px;
+  color: #F5F3EC;
+}
+.next {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 32px;
+  color: #F5F3EC;
+}
+</style></head><body>
+<div class="frame">
+<section id="solution" data-transition="fade">
+<p class="eyebrow">TEAM GRIPPER · UNITELABS CHALLENGE · 1 · THE SOLUTION</p>
+<h1 class="statement">A workflow that completes is not a workflow you can trust.</h1>
+<div class="cards">
+<div class="card">
+<p class="card-tag">Priority 1</p>
+<h3 class="card-title">Unsafe when something fails</h3>
+<p class="card-body">A failed shake releases the clamp while the shaker may still spin.</p>
+</div>
+<div class="card">
+<p class="card-tag">Priority 2</p>
+<h3 class="card-title">Operator prompts that stall</h3>
+<p class="card-body">A bare “barcode” box with no instruction, and a one-hour wait inside a ten-minute run.</p>
+</div>
+<div class="card">
+<p class="card-tag">Priority 3</p>
+<h3 class="card-title">Results you cannot trust</h3>
+<p class="card-body">An empty reader carrier reads blank, so a plate that was never loaded passes the wash check.</p>
+</div>
+</div>
+<p class="verdict">All three came from workflows that ran to the end and logged a result.</p>
+<p class="row-label">Our system: one agent writes, a second agent reviews, and every attempt is recorded</p>
+<div class="pipe">
+<div class="chip"><p class="chip-text">Protocol, written for people</p></div>
+<x-shape kind="arrow-right" class="pipe-arrow"></x-shape>
+<div class="chip"><p class="chip-text">Author agent writes the workflow</p></div>
+<x-shape kind="arrow-right" class="pipe-arrow"></x-shape>
+<div class="chip"><p class="chip-text">Reviewer agent, 42 safety checks</p></div>
+<x-shape kind="arrow-right" class="pipe-arrow"></x-shape>
+<div class="chip"><p class="chip-text">Run on the devices, strict test operator</p></div>
+</div>
+<aside>About 35 seconds. An AI agent can turn a lab protocol into a workflow that runs. That part works: a plain coding agent did it for us on four levels. But “it ran and logged a result” is the wrong finish line. We looked inside workflows that passed every check, and found three kinds of problems: unsafe behaviour when a step fails, operator prompts that confuse or stall, and results nobody should trust. So we did not build a better code writer. We built the system around it: a second, read-only agent reviews every workflow against a safety knowledge base of 42 checks and sends its findings back; a test operator that is as strict as the real one; and a bench that records every attempt, so each claim can be checked.</aside>
+</section>
+</div>
+<div class="frame">
+<section id="demo" data-transition="fade">
+<p class="eyebrow">2 · THE DEMO</p>
+<h2 class="title">One protocol line, two workflows</h2>
+<p class="lead">Level 1, real output from our runs. Same protocol, same model, same devices.</p>
+<div class="grid-head">
+<p class="head-cell">The protocol says</p>
+<p class="head-plain">A plain coding agent wrote</p>
+<p class="head-ours">Our system wrote</p>
+</div>
+<div class="grid-row">
+<p class="proto">Mix the plate for 60 s at 500 rpm.</p>
+<div>
+<div class="code-plain"><p class="code">finally:<br>&#160;&#160;await clamp_controller.release()</p></div>
+<p class="why-plain">Clamp opens while the shaker may still spin.</p>
+</div>
+<div>
+<div class="code-ours"><p class="code">except BaseException:<br>&#160;&#160;await stop_shaker(); await home_shaker()<br>&#160;&#160;await release_clamp(); raise</p></div>
+<p class="why-ours">Stops and homes first. The original error survives.</p>
+</div>
+</div>
+<div class="grid-row">
+<p class="proto">The operator enters the plate barcode.</p>
+<div>
+<div class="code-plain"><p class="code">await ask_operator(<br>&#160;&#160;"Move the plate … enter barcode.",<br>&#160;&#160;PlateLoaded)</p></div>
+<p class="why-plain">A bare box on the form, a 1 h default wait.</p>
+</div>
+<div>
+<div class="code-ours"><p class="code">await ask_operator(prompt, ReaderLoad,<br>&#160;&#160;timeout=120, description=prompt)<br>if not answer.confirmed: raise …</p></div>
+<p class="why-ours">Instruction on the form; a “no” stops the run.</p>
+</div>
+</div>
+<div class="grid-row">
+<p class="proto">Passed is true when no well is above 0.005.</p>
+<div>
+<div class="code-plain"><p class="code">"passed": not above_threshold</p></div>
+<p class="why-plain">An empty carrier reads blank, so it passes.</p>
+</div>
+<div>
+<div class="code-ours"><p class="code">if any(not isfinite(v) or not 0 &lt;= v &lt;= 4<br>&#160;&#160;for v in values): raise ValueError(…)</p></div>
+<p class="why-ours">Readings are validated before any verdict.</p>
+</div>
+</div>
+<div class="use-row">
+<p class="use-label">How you use it: one command per protocol</p>
+<p class="use-code">agent/run_agent.sh --version v1 --level 1</p>
+</div>
+<aside>About 50 seconds. This is how you use it: you give the system a protocol, with one command, and it returns a tested workflow. Here is what changes. Left, in orange, is what a plain coding agent wrote. Right, in blue, is what our system wrote, for the same line of the protocol. Line one, the shake: the plain agent releases the clamp in a finally block, so if the shake fails the clamp opens while the plate may still be moving. Ours stops and homes the shaker first, and keeps the original error. Line two, the barcode: the plain agent shows the operator an empty box and would wait an hour. Ours puts the instruction on the form, waits two minutes, and stops if the operator says no. Line three, the verdict: the plain agent would call an empty reader a clean plate. Ours checks the readings before it judges. [If there is a recording: play 10 seconds of the agent run or the platform run here.]</aside>
+</section>
+</div>
+<div class="frame">
+<section id="proof" class="dark">
+<p class="eyebrow">3 · THE PROOF</p>
+<h2 class="title">What the recorded runs show</h2>
+<div class="stats">
+<div class="stat">
+<p class="stat-num">4 of 4</p>
+<p class="stat-text">plain-agent runs completed Level 1, each 20 of 20 on our own checker</p>
+</div>
+<div class="stat">
+<p class="stat-num-warn">12</p>
+<p class="stat-text">kinds of problems six independent reviewers still found in those same workflows</p>
+</div>
+<div class="stat">
+<p class="stat-num">5</p>
+<p class="stat-text">issues our reviewer agent raised on the first draft; 2 fixed, 3 rejected with reasons</p>
+</div>
+<div class="stat">
+<p class="stat-num">4</p>
+<p class="stat-text">levels completed on the devices: 1, 2, 3 and 5. Three of them repeated on a second machine</p>
+</div>
+</div>
+<div class="lower">
+<div class="cost">
+<p class="cost-label">What trust costs, per workflow</p>
+<table class="cost-table">
+<tr><th style="width:38%; text-align:left">Level 1</th><th style="text-align:left">Plain agent, 4 runs</th><th style="text-align:left">Our system, 1 run</th></tr>
+<tr><td>Time</td><td>3.5 to 6.0 min</td><td>14.2 min</td></tr>
+<tr><td>Model calls</td><td>26 to 54</td><td>115</td></tr>
+<tr><td>Input tokens</td><td>1.0 to 2.3 million</td><td>8.1 million</td></tr>
+</table>
+</div>
+<div class="open">
+<p class="open-label">To fill in before the pitch</p>
+<p class="open-line">[Level 8, the unseen request: __]</p>
+<p class="open-line">[Issues per workflow, plain agent against ours: __ against __]</p>
+</div>
+</div>
+<p class="next">Next: inject a fault at every device step, so “safe on failure” is tested, not read.</p>
+<aside>About 35 seconds. The proof. A plain agent completed Level 1 four times out of four, with a perfect score on our own checker. Then six independent reviewers read those same workflows and still found twelve kinds of problems. That gap is why we built this. Our reviewer agent raised five issues on our system’s first draft; the author fixed two and argued against three. The agent completed four levels on the devices, and three of them again on a second machine. Trust has a price: about three times the time and four times the tokens of the plain agent, and we show that openly. [Say the Level 8 result and the issues-per-workflow numbers here once they are in.] Why us: everyone can show a run that completes. We can show what was wrong with it, and that every claim on this slide has a saved attempt behind it. Next we inject a fault at every device step, so safe on failure is tested, not read.</aside>
+</section>
+</div>
+<script>function fit(){var k=window.innerWidth/1920;document.querySelectorAll(".frame").forEach(function(f){f.style.height=(1080*k)+"px";f.firstElementChild.style.transform="scale("+k+")"})}fit();addEventListener("resize",fit)</script></body></html>

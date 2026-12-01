@@ -1,0 +1,305 @@
+body {
+  --ink: #12212B;
+  --paper: #F5F3EC;
+  --paper-2: #E8E4D8;
+  --muted: #46545D;
+  --accent: #0B6E8A;
+  --warn: #B8480C;
+  --on-dark: #F5F3EC;
+  --on-dark-soft: #B9CDD3;
+  --accent-on-dark: #63C4D9;
+  --warn-on-dark: #F2A65A;
+  --code-plain: #2D2420;
+  --code-ours: #10323D;
+  font-family: 'Inter', Arial, sans-serif;
+  color: #12212B;
+}
+
+section {
+  padding: 128px;
+  background: #F5F3EC;
+  color: #12212B;
+  font-family: 'Inter', Arial, sans-serif;
+}
+
+.dark {
+  background: #12212B;
+  color: #F5F3EC;
+}
+
+/* Shared type */
+.eyebrow {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #0B6E8A;
+  line-height: 1.3;
+}
+.dark .eyebrow {
+  color: #63C4D9;
+}
+.statement {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 60px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-top: 16px;
+  color: #12212B;
+}
+.title {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-top: 16px;
+}
+.dark .title {
+  color: #F5F3EC;
+}
+.lead {
+  font-size: 28px;
+  line-height: 1.3;
+  color: #46545D;
+  margin-top: 12px;
+}
+.dark .lead {
+  color: #B9CDD3;
+}
+
+/* Slide 1: three failure cards */
+.cards {
+  display: flex;
+  flex-direction: row;
+  gap: 32px;
+  margin-top: 44px;
+}
+.card {
+  flex: 1;
+  background: #E8E4D8;
+  border-radius: 16px;
+  padding: 32px;
+}
+.card-tag {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #B8480C;
+}
+.card-title {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: 8px;
+  color: #12212B;
+}
+.card-body {
+  font-size: 24px;
+  line-height: 1.4;
+  margin-top: 12px;
+  color: #46545D;
+}
+.verdict {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 20px;
+  color: #12212B;
+}
+.row-label {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 44px;
+  color: #0B6E8A;
+}
+.pipe {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.chip {
+  flex: 1;
+  background: #12212B;
+  border-radius: 12px;
+  padding: 20px;
+}
+.chip-text {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #F5F3EC;
+}
+.pipe-arrow {
+  width: 44px;
+  height: 22px;
+  background: #0B6E8A;
+}
+
+/* Slide 2: protocol line, plain agent, our system */
+.grid-head {
+  display: grid;
+  grid-template-columns: 340px 600px 676px;
+  gap: 24px;
+  margin-top: 28px;
+}
+.head-cell {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #46545D;
+}
+.head-plain {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #B8480C;
+}
+.head-ours {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #0B6E8A;
+}
+.grid-row {
+  display: grid;
+  grid-template-columns: 340px 600px 676px;
+  gap: 24px;
+  margin-top: 12px;
+}
+.proto {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #12212B;
+}
+.code-plain {
+  background: #2D2420;
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+.code-ours {
+  background: #10323D;
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+.code {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 24px;
+  line-height: 1.35;
+  color: #F5F3EC;
+}
+.why-plain {
+  font-size: 24px;
+  line-height: 1.3;
+  margin-top: 8px;
+  color: #B8480C;
+}
+.why-ours {
+  font-size: 24px;
+  line-height: 1.3;
+  margin-top: 8px;
+  color: #0B6E8A;
+}
+.use-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+  margin-top: 28px;
+}
+.use-label {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #12212B;
+}
+.use-code {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 24px;
+  line-height: 1.3;
+  color: #F5F3EC;
+  background: #12212B;
+  border-radius: 10px;
+  padding: 10px 20px;
+}
+
+/* Slide 3: numbers, cost, open slots */
+.stats {
+  display: flex;
+  flex-direction: row;
+  gap: 32px;
+  margin-top: 40px;
+}
+.stat {
+  flex: 1;
+}
+.stat-num {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 88px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #63C4D9;
+}
+.stat-num-warn {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 88px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #F2A65A;
+}
+.stat-text {
+  font-size: 24px;
+  line-height: 1.4;
+  margin-top: 4px;
+  color: #F5F3EC;
+}
+.lower {
+  display: flex;
+  flex-direction: row;
+  gap: 48px;
+  margin-top: 40px;
+}
+.cost {
+  width: 980px;
+}
+.cost-label {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #63C4D9;
+}
+.cost-table {
+  width: 980px;
+  margin-top: 8px;
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 24px;
+  color: #F5F3EC;
+}
+.open {
+  flex: 1;
+  background: #1D3340;
+  border-radius: 16px;
+  padding: 24px 28px;
+}
+.open-label {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #F2A65A;
+}
+.open-line {
+  font-size: 24px;
+  line-height: 1.4;
+  margin-top: 8px;
+  color: #F5F3EC;
+}
+.next {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 32px;
+  color: #F5F3EC;
+}
