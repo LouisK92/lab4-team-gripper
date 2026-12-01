@@ -5,39 +5,36 @@ Each `agent/run_agent.sh` call is one **attempt**, in its own folder:
 workflow name stays the same in every attempt (`w11-level-1`, display name `Level 1`); the attempts differ by
 folder. Nothing an attempt writes lands in the repo root.
 
-| File | What | In git |
-|---|---|---|
-| `meta.json` | version, level, stage, model, effort, profile, repo commit, start/end, exit code | yes |
-| `prompt.md` | the exact prompt the agent got | yes |
-| `final_message.md` | the agent's own summary | yes |
-| `changes.patch`, `changes_stat.txt` | everything the agent wrote or changed (workflow + shared/steps), no uv.lock | yes |
-| `local_logs/` | its local run logs | yes |
-| `usage.json` | token use per request | yes |
-| `trace.txt` | the decisions: phases, steps, operator prompts/answers, errors, RESULT (by `summarize.py`) | yes |
-| `check.json` | our checker for the level (by `summarize.py`) | yes |
-| `transcript.jsonl`, `codex_events.jsonl` | the full agent conversation (about 600 KB) | no, local only |
-| `code/` | every file the agent wrote, at its repo path: the workflow `src/`, `shared/steps/`, `PLAN.md` | yes |
-| `workflow/`, `sandbox/`, `codex_home/` | full copies | no, local only |
+```
+<attempt>/
+  meta.json        agent version, model, effort, profile, repo commit, start/end, exit code ("invalid" if it does not count)
+  1_input/         INPUT      protocol.md (the protocol it got), prompt.md (the exact instruction)
+  2_workflow/      OUTPUT 1   the generated workflow: every file the agent wrote, at its repo path
+                              (w11-level-1/src/..., shared/src/shared/steps/..., PLAN.md), + changes.patch
+  3_run/           OUTPUT 2   the local run logs of the workflow; the LAST log is the final run, earlier = failed tries
+  4_eval/          OUR VERDICT  check.json (checker), trace.txt (decisions in order), metrics.json (time, tokens, runs)
+  5_agent/         PROCESS    final_message.md (what the agent claims), usage.json (tokens per request),
+                              transcript.jsonl + codex_events.jsonl (full conversation, local only)
+  _sandbox/ _codex_home/      local only
+```
+
+To judge an attempt you look at **2_workflow** and **3_run**, with **4_eval** as our automatic summary of both.
+**1_input** is what it got, **5_agent** is how it got there (efficiency, mistakes).
 
 ## Where to look: did the attempt do well?
 
-1. `check.json`: which of our checks pass
-2. `trace.txt`: what the run did (phases, steps, operator prompts and answers, RESULT)
-3. `local_logs/*.log`: full detail; the last log is the final run, earlier ones are the failed tries
-4. `code/`: how it does it (parameters, safe-state handling, prompt texts)
-5. `code/<workflow>/PLAN.md` (v1+): what it intended, the open choices it made
-6. `final_message.md`: what the agent claims; compare with 1 to 3
-7. `meta.json`, `usage.json`: time, tokens, settings
-8. `transcript.jsonl` (local only): how it got there
-
-`meta.json` has `"invalid": "<reason>"` for attempts that do not count (harness bugs).
+1. `4_eval/check.json`, `4_eval/trace.txt`: the quick verdict, what the run did
+2. `2_workflow/`: the code (parameters, steps the protocol leaves out, safe states, prompt texts), `PLAN.md` (v1+)
+3. `3_run/*.log`: full detail of the run
+4. `5_agent/final_message.md`: what the agent claims; compare with 1 to 3
+5. `4_eval/metrics.json`, `5_agent/usage.json`: time, tokens, local runs
 
 ## Compare attempts
 
 ```bash
-uv run bench/summarize.py --level 1        # writes trace.txt + check.json per attempt, and bench/RESULTS.md
-diff bench/results/<A>/trace.txt bench/results/<B>/trace.txt     # did they decide the same?
-diff bench/results/<A>/changes.patch bench/results/<B>/changes.patch
+uv run bench/summarize.py --level 1        # writes 4_eval/ per attempt, and bench/RESULTS.md
+diff bench/results/<A>/4_eval/trace.txt bench/results/<B>/4_eval/trace.txt   # did they decide the same?
+diff -r bench/results/<A>/2_workflow bench/results/<B>/2_workflow           # did they write the same?
 ```
 
 Checkers live in `bench/checks/level_<N>.py` (our reading of the protocol, not the official scoring).
@@ -45,7 +42,7 @@ Checkers live in `bench/checks/level_<N>.py` (our reading of the protocol, not t
 ## Promote an attempt
 
 The repo root only holds the attempt we choose to deploy for a level (`w11-level-1/` etc.). Promote by applying
-its patch: `git apply bench/results/<A>/changes.patch` (then `uv sync --directory w11-level-1`).
+its patch: `git apply bench/results/<A>/2_workflow/changes.patch` (then `uv sync --directory w11-level-1`).
 
 ## Metrics (per run)
 

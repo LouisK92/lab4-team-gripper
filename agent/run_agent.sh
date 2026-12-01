@@ -12,9 +12,9 @@
 #   - Plus tools/ (shared by all versions) and agent/versions/<v>/overlay/ (the version's "system").
 #   - Codex gets its own CODEX_HOME per run: no personal ~/.codex config or instructions leak in.
 #
-# Output: bench/results/<UTC timestamp>_<version>_<label>/
-#   meta.json, prompt.md, codex_events.jsonl, transcript.jsonl, usage.json, final_message.md,
-#   workflow/ (the code the agent wrote), local_logs/ (the local run logs), sandbox/ (gitignored)
+# Output: bench/results/<UTC timestamp>_<version>_<label>_<stage>/ (layout: bench/README.md)
+#   meta.json, 1_input/ (protocol, prompt), 2_workflow/ (the code the agent wrote), 3_run/ (run logs),
+#   4_eval/ (bench/summarize.py), 5_agent/ (final message, usage, transcript), _sandbox/ _codex_home/ (local)
 #
 # Runs share the team's simulated devices: run ONE at a time.
 set -euo pipefail
@@ -74,8 +74,10 @@ fi
 
 run_id="$(date -u +%Y%m%dT%H%M%SZ)_${version}_${label}_${stage}"
 out="$repo/bench/results/$run_id"
-sandbox="$out/sandbox"
-mkdir -p "$out"
+# Attempt layout (bench/README.md): 1_input 2_workflow 3_run 4_eval 5_agent, plus local-only _sandbox _codex_home
+d_in="$out/1_input" d_wf="$out/2_workflow" d_run="$out/3_run" d_agent="$out/5_agent"
+sandbox="$out/_sandbox"
+mkdir -p "$d_in" "$d_wf" "$d_run" "$out/4_eval" "$d_agent"
 
 # --- sandbox: published repo + tools + version overlay + .env -------------------------------------------------
 git clone --quiet --branch event-v1 "$repo" "$sandbox" 2>/dev/null
@@ -88,6 +90,7 @@ git -C "$sandbox" add -A && git -C "$sandbox" -c user.name=bench -c user.email=b
 [[ -d "$vdir/overlay" ]] && cp -R "$vdir/overlay/." "$sandbox/"
 [[ -n "$protocol" ]] && { mkdir -p "$sandbox/request"; cp "$protocol" "$sandbox/$protocol_rel"; }
 cp "$repo/.env" "$sandbox/.env"
+cp "$sandbox/$protocol_rel" "$d_in/protocol.md"
 
 # --- prompt ------------------------------------------------------------------------------------------------
 if [[ "$stage" == "full" ]]; then
@@ -99,7 +102,7 @@ if [[ "$stage" == "full" ]]; then
 else
   stage_steps="Do NOT deploy and do NOT start platform runs. Stop after step 4."
 fi
-python3 -I - "$vdir/prompt.md" "$out/prompt.md" "$protocol_rel" "$workflow_dir" "$display_name" "$stage_steps" <<'EOF'
+python3 -I - "$vdir/prompt.md" "$d_in/prompt.md" "$protocol_rel" "$workflow_dir" "$display_name" "$stage_steps" <<'EOF'
 import sys
 src, dst, proto, wf, name, steps = sys.argv[1:]
 text = open(src).read()
@@ -109,7 +112,7 @@ open(dst, "w").write(text)
 EOF
 
 # --- codex, isolated ---------------------------------------------------------------------------------------
-export CODEX_HOME="$out/codex_home"
+export CODEX_HOME="$out/_codex_home"
 mkdir -p "$CODEX_HOME"
 openai_key="$(grep -E '^OPENAI_API_KEY=' "$repo/.env" | cut -d= -f2-)"
 [[ -n "$openai_key" ]] || { echo "OPENAI_API_KEY is empty in .env" >&2; exit 2; }
@@ -128,10 +131,10 @@ mkdir -p "$sandbox/.prefect"   # the sandbox cannot write ~/.prefect (cost v0 on
   --sandbox workspace-write \
   -c sandbox_workspace_write.network_access=true \
   --json \
-  --output-last-message "$out/final_message.md" \
+  --output-last-message "$d_agent/final_message.md" \
   ${model_args[@]+"${model_args[@]}"} \
   ${effort_args[@]+"${effort_args[@]}"} \
-  - <"$out/prompt.md" >"$out/codex_events.jsonl" 2>"$out/codex_stderr.log")
+  - <"$d_in/prompt.md" >"$d_agent/codex_events.jsonl" 2>"$d_agent/codex_stderr.log")
 code=$?
 set -e
 ended="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -139,21 +142,21 @@ ended="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 # --- collect -----------------------------------------------------------------------------------------------
 session="$(find "$CODEX_HOME/sessions" -name 'rollout-*.jsonl' 2>/dev/null | head -1)"
 if [[ -n "$session" ]]; then
-  cp "$session" "$out/transcript.jsonl"
+  cp "$session" "$d_agent/transcript.jsonl"
   (cd "$repo" && uv run scripts/codex_usage.py "$session" --level "${level:-0}" --owner "team-gripper" \
-     --timed-run-id "none" --out "$out/usage.json" >/dev/null) || echo "usage.json failed" >&2
+     --timed-run-id "none" --out "$d_agent/usage.json" >/dev/null) || echo "usage.json failed" >&2
 fi
 # Everything the agent changed or added, relative to the sandbox base (workflow, shared/steps, ...):
 git -C "$sandbox" add -A && git -C "$sandbox" diff --cached --binary HEAD -- . ':(exclude).prefect' ':(exclude).uv-cache' \
-  ':(exclude)**/.venv' ':(exclude)runs' ':(exclude)**/uv.lock' ':(exclude)**/__pycache__' >"$out/changes.patch"
+  ':(exclude)**/.venv' ':(exclude)runs' ':(exclude)**/uv.lock' ':(exclude)**/__pycache__' >"$d_wf/changes.patch"
 git -C "$sandbox" diff --cached --stat HEAD -- . ':(exclude).prefect' ':(exclude).uv-cache' ':(exclude)**/.venv' \
-  ':(exclude)runs' >"$out/changes_stat.txt"
-# code/: every file the agent wrote or changed, at its repo path (workflow src, shared/steps, PLAN.md, ...)
+  ':(exclude)runs' >"$d_wf/changes_stat.txt"
+# 2_workflow/: every file the agent wrote or changed, at its repo path (workflow src, shared/steps, PLAN.md, ...)
 git -C "$sandbox" diff --cached --name-only HEAD -- . ':(exclude).prefect' ':(exclude).uv-cache' ':(exclude)**/.venv' \
   ':(exclude)runs' ':(exclude)**/uv.lock' ':(exclude)**/__pycache__' ':(exclude)SUBMISSION.md' | while read -r f; do
-  if [[ -f "$sandbox/$f" ]]; then mkdir -p "$out/code/$(dirname "$f")" && cp "$sandbox/$f" "$out/code/$f"; fi
+  if [[ -f "$sandbox/$f" ]]; then mkdir -p "$d_wf/$(dirname "$f")" && cp "$sandbox/$f" "$d_wf/$f"; fi
 done
-[[ -d "$sandbox/runs/local" ]] && cp -R "$sandbox/runs/local" "$out/local_logs"
+if [[ -d "$sandbox/runs/local" ]]; then cp "$sandbox"/runs/local/*.log "$d_run/" 2>/dev/null || true; fi
 rm -rf "$CODEX_HOME/auth.json"   # never keep the key in results
 
 cat >"$out/meta.json" <<EOF

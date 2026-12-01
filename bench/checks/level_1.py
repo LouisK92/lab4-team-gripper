@@ -16,7 +16,7 @@ THRESHOLD = 0.005
 
 
 def _added_code(run: Path) -> str:
-    patch = run / "changes.patch"
+    patch = run / "2_workflow" / "changes.patch"
     if not patch.exists():
         return ""
     return "\n".join(

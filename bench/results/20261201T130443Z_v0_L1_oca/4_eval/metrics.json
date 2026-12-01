@@ -1,0 +1,10 @@
+{
+  "completed": true,
+  "local_runs": 2,
+  "minutes": 4.4,
+  "input_tokens": 1455295,
+  "output_tokens": 4798,
+  "requests": 34,
+  "checks": "20/20",
+  "invalid": "harness bug: TEST_PROFILE was 'ea' and stage 'oca'; script edited while running, meta rebuilt by hand"
+}

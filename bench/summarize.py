@@ -6,10 +6,11 @@
     uv run bench/summarize.py            # all runs
     uv run bench/summarize.py --level 1  # one level
 
-For each run folder it writes:
+For each attempt folder it writes into 4_eval/:
   trace.txt   the decisions that matter, from the last local run log: steps in order, operator prompts and
               answers, errors, the RESULT line. Compare two runs with `diff a/trace.txt b/trace.txt`.
   check.json  the level's checker (bench/checks/level_<N>.py), if there is one.
+  metrics.json  completed, local runs, minutes, tokens.
 """
 
 import argparse
@@ -25,7 +26,7 @@ LINE = re.compile(r"^\d\d:\d\d:\d\d\.\d+ \| (\w+)\s*\| (Task|Flow) run '([^']*)'
 
 
 def last_local_log(run: Path) -> Path | None:
-    logs = sorted((run / "local_logs").glob("*.log")) if (run / "local_logs").is_dir() else []
+    logs = sorted((run / "3_run").glob("*.log")) if (run / "3_run").is_dir() else []
     return logs[-1] if logs else None
 
 
@@ -72,7 +73,7 @@ def checker(level: str):
 
 
 def tokens(run: Path) -> tuple[int, int, int]:
-    path = run / "usage.json"
+    path = run / "5_agent" / "usage.json"
     if not path.exists():
         return 0, 0, 0
     reqs = json.loads(path.read_text())["requests"]
@@ -92,23 +93,29 @@ def main() -> None:
     args = parser.parse_args()
 
     rows = []
-    for run in sorted(p for p in RESULTS.iterdir() if (p / "meta.json").exists()):
+    for run in sorted(p for p in RESULTS.iterdir() if (p / "meta.json").exists() and (p / "1_input").is_dir()):
         meta = json.loads((run / "meta.json").read_text())
         if args.level and str(meta.get("level")) != args.level:
             continue
         log = last_local_log(run)
-        n_logs = len(list((run / "local_logs").glob("*.log"))) if (run / "local_logs").is_dir() else 0
+        n_logs = len(list((run / "3_run").glob("*.log"))) if (run / "3_run").is_dir() else 0
+        ev = run / "4_eval"
+        ev.mkdir(exist_ok=True)
         completed = bool(log) and log.read_text().rstrip().endswith("# exit code: 0")
         if log:
-            (run / "trace.txt").write_text("\n".join(trace(log)) + "\n")
+            (ev / "trace.txt").write_text("\n".join(trace(log)) + "\n")
         check_txt = "no checker"
         check_fn = checker(str(meta.get("level")))
         if check_fn and log:
             result = check_fn(run, log)
-            (run / "check.json").write_text(json.dumps(result, indent=2) + "\n")
+            (ev / "check.json").write_text(json.dumps(result, indent=2) + "\n")
             failed = [k for k, v in result.items() if not v["ok"]]
             check_txt = f"{len(result) - len(failed)}/{len(result)}" + (f" (fail: {', '.join(failed)})" if failed else "")
         t_in, t_out, n_req = tokens(run)
+        (ev / "metrics.json").write_text(json.dumps({
+            "completed": completed, "local_runs": n_logs, "minutes": round(minutes(meta), 2),
+            "input_tokens": t_in, "output_tokens": t_out, "requests": n_req, "checks": check_txt,
+            "invalid": meta.get("invalid")}, indent=2) + "\n")
         if meta.get("invalid"):
             check_txt = f"INVALID ({meta['invalid'][:60]}...)"
         rows.append(

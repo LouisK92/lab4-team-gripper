@@ -1,0 +1,10 @@
+{
+  "completed": true,
+  "local_runs": 2,
+  "minutes": 4.05,
+  "input_tokens": 1268499,
+  "output_tokens": 4072,
+  "requests": 34,
+  "checks": "20/20",
+  "invalid": "harness bug: TEST_PROFILE was 'ea' and stage 'oca' (profile parsing cut first/last letter); local runs may have failed for that reason"
+}

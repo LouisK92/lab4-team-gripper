@@ -234,6 +234,10 @@ context.json
 # team-gripper: agent sandboxes and per-run codex homes (may hold secrets). runs/ logs ARE committed.
 bench/results/*/sandbox/
 bench/results/*/codex_home/
+bench/results/*/_sandbox/
+bench/results/*/_codex_home/
+bench/results/*/5_agent/transcript.jsonl
+bench/results/*/5_agent/codex_events.jsonl
 # Big raw agent files stay local; git keeps meta, prompt, patch, usage, logs, trace, check.
 bench/results/*/transcript.jsonl
 bench/results/*/codex_events.jsonl
