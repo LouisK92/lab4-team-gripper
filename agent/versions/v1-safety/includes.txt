@@ -1,0 +1,2 @@
+# Repo files copied into the sandbox: <repo path> <sandbox path>
+agent/knowledge/SAFETY.md docs/agent/SAFETY.md
