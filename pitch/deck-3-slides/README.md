@@ -33,3 +33,7 @@ next slide, left arrow back, N for the speaker notes, F11 for full screen.
 
 "24 → 14 issues per workflow" on the last slide is the mean total per workflow from `pitch/data/issues.csv` at
 commit 85f3e94 (vanilla n=5, all add-ons n=3). Update it if the data changes.
+
+`team-gripper-pitch.pdf` is this version as a PDF: 3 pages, 16:9, exported on 2026-12-01 at 15:53 CET with the
+plots of commit 63aecb4. To make it again: open the HTML in Chrome, print, "Save as PDF" (the file has a print
+layout with one slide per page).
