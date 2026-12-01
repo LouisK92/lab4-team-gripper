@@ -56,8 +56,22 @@ fi
 export LOCAL_OPERATOR
 echo "# operator: $LOCAL_OPERATOR ${LOCAL_OPERATOR_ANSWERS:-}" >>"$log"
 
+# Device lock: all runs of one device set share the same simulated devices. Agents may think and code in
+# parallel, but only one local run per device set touches the devices at a time; the others wait here.
+device_set="$(grep -E '^DEVICE_SET=' "$repo/.env" | cut -d= -f2-)"
+lock="/tmp/lab4-devices-${device_set:-unknown}.lock"
+echo "# device lock: $lock (waiting if another run holds it)" | tee -a "$log"
+
 set +e
-uv run --env-file "$repo/.env" --directory "$repo/$wf" workflow "$@" 2>&1 | tee -a "$log"
+python3 -I -c '
+import fcntl, subprocess, sys, time
+f = open(sys.argv[1], "a")
+t0 = time.time()
+fcntl.flock(f, fcntl.LOCK_EX)
+if time.time() - t0 > 1:
+    print(f"# waited {time.time() - t0:.0f} s for the devices", flush=True)
+sys.exit(subprocess.call(sys.argv[2:]))
+' "$lock" uv run --env-file "$repo/.env" --directory "$repo/$wf" workflow "$@" 2>&1 | tee -a "$log"
 code=${PIPESTATUS[0]}
 set -e
 
