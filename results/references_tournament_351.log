@@ -1,0 +1,341 @@
+  reference 0.6205: NIF-like 4-step (4-shock) staircase, levels ~ 1:4:12:40, timed to fill the window
+  reference 0.5468: MULTI-IFE 2015DIR example pulse (Ramis & Meyer-ter-Vehn 2016), shifted to t=0, scaled to <=330 TW
+  reference 0.9046: Kidder homogeneous isentropic compression of a solid sphere (Kidder 1974/76), best knobs (#907)
+  reference 0.4367: shock-ignition (Betti 2007 / Perkins 2009 type): low-adiabat assembly + late 330 TW spike
+  reference 0.3131: LLE-style triple-picket OMEGA pulse, times x3.2 (hydro-equivalent 30 kJ -> 1 MJ), relative powers
+[351-tournament-staircase] call 1/10: history 2, 8 proposals + 5 guesses
+  invalid sdm1: pulse ends at 15.97 ns > 15.0 ns
+  invalid guess: pulse ends at 16.97 ns > 15.0 ns
+  guess 0.6205: hand: reference anchor: NIF-like 4-step
+  guess 0.6035: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+  guess 0.6378: R_DT x 1.015 (sharp size optimum)
+  guess 0.7076: hand: lower, longer first step: lower adiabat, use the full window like Kidder
+[351-tournament-staircase] call 2/10: history 14, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.32 ns > 15.0 ns
+  guess 0.692: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.7208: R_DT x 1.015 (sharp size optimum)
+  guess 0.6926: R_DT x 0.985 (sharp size optimum)
+[351-tournament-staircase] call 3/10: history 25, 8 proposals + 3 guesses
+  invalid guess: pulse ends at 15.12 ns > 15.0 ns
+  guess 0.7356: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+  guess 0.7439: crossover: mean of the top-3 designs
+[351-tournament-staircase] call 4/10: history 36, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.01 ns > 15.0 ns
+  guess 0.8034: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.7893: R_DT x 1.015 (sharp size optimum)
+  guess 0.8049: R_DT x 0.985 (sharp size optimum)
+[351-tournament-staircase] call 5/10: history 47, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.12 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.01 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.04 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.21 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.18 ns > 15.0 ns
+  invalid guess: pulse ends at 15.04 ns > 15.0 ns
+  guess 0.8117: crossover: mean of the top-3 designs
+  guess 0.8043: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+[351-tournament-staircase] call 6/10: history 58, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.00 ns > 15.0 ns
+  guess 0.8572: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.862: R_DT x 0.985 (sharp size optimum)
+  guess 0.8537: R_DT x 1.015 (sharp size optimum)
+[351-tournament-staircase] call 7/10: history 69, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.03 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.15 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.14 ns > 15.0 ns
+  invalid guess: pulse ends at 15.02 ns > 15.0 ns
+  guess 0.8913: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+  guess 0.8833: crossover: mean of the top-3 designs
+[351-tournament-staircase] call 8/10: history 80, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.05 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.15 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.00 ns > 15.0 ns
+  guess 0.8805: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.8923: R_DT x 1.015 (sharp size optimum)
+  guess 0.8868: R_DT x 0.985 (sharp size optimum)
+[351-tournament-staircase] call 9/10: history 91, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.16 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.00 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.14 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.80 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.94 ns > 15.0 ns
+  guess 0.8893: extrapolate best + 1.0 x (best - 2nd): continue the last improving direction
+  guess 0.8913: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+  guess 0.8914: crossover: mean of the top-3 designs
+[351-tournament-staircase] call 10/10: history 102, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.19 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.26 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.06 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.12 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.01 ns > 15.0 ns
+  guess 0.8877: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.8915: R_DT x 0.985 (sharp size optimum)
+  guess 0.8892: R_DT x 1.015 (sharp size optimum)
+[351-tournament-staircase] done. best in campaign: 0.8922911508541586
+[351-tournament-shock_ignition] call 1/10: history 6, 8 proposals + 5 guesses
+  invalid sdm1: pulse ends at 19.60 ns > 15.0 ns
+  invalid sdm1: prefix/tail already use 992 kJ of 990 kJ
+  invalid sdm1: pulse ends at 19.99 ns > 15.0 ns
+  invalid sdm1: pulse ends at 19.16 ns > 15.0 ns
+  invalid sdm1: pulse ends at 22.36 ns > 15.0 ns
+  invalid guess: pulse ends at 15.56 ns > 15.0 ns
+  invalid guess: pulse ends at 16.21 ns > 15.0 ns
+  invalid guess: pulse ends at 19.68 ns > 15.0 ns
+  guess 0.4367: hand: reference anchor: shock ignition
+  guess 0.4145: crossover: mean of the top-3 designs
+[351-tournament-shock_ignition] call 2/10: history 18, 8 proposals + 3 guesses
+  invalid sdm1: prefix/tail already use 1361 kJ of 990 kJ
+  invalid sdm1: pulse ends at 17.61 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.27 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.28 ns > 15.0 ns
+  guess 0.4539: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.4521: R_DT x 1.015 (sharp size optimum)
+  guess 0.4555: R_DT x 0.985 (sharp size optimum)
+[351-tournament-shock_ignition] call 3/10: history 29, 8 proposals + 3 guesses
+  invalid sdm1: prefix/tail already use 1183 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 1087 kJ of 990 kJ
+  guess 0.4971: crossover: mean of the top-3 designs
+  guess 0.4334: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+  guess 0.3392: extrapolate best + 1.0 x (best - 2nd): continue the last improving direction
+[351-tournament-shock_ignition] call 4/10: history 40, 8 proposals + 3 guesses
+  invalid sdm1: prefix/tail already use 978 kJ of 990 kJ
+  guess 0.6728: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.6714: R_DT x 0.985 (sharp size optimum)
+  guess 0.6833: R_DT x 1.015 (sharp size optimum)
+[351-tournament-shock_ignition] call 5/10: history 51, 8 proposals + 3 guesses
+  invalid sdm1: prefix/tail already use 1011 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 1000 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 1113 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 1001 kJ of 990 kJ
+  invalid guess: prefix/tail already use 978 kJ of 990 kJ
+  guess 0.6872: crossover: mean of the top-3 designs
+  guess 0.6804: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+[351-tournament-shock_ignition] call 6/10: history 62, 8 proposals + 3 guesses
+  invalid sdm1: prefix/tail already use 1014 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 983 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 985 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 1098 kJ of 990 kJ
+  guess 0.7172: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.7181: R_DT x 1.015 (sharp size optimum)
+  guess 0.7126: R_DT x 0.985 (sharp size optimum)
+[351-tournament-shock_ignition] call 7/10: history 73, 8 proposals + 3 guesses
+  invalid sdm1: prefix/tail already use 1003 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 1067 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 1023 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 1063 kJ of 990 kJ
+  guess 0.7387: crossover: mean of the top-3 designs
+  guess 0.6896: extrapolate best + 1.0 x (best - 2nd): continue the last improving direction
+  guess 0.7192: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+[351-tournament-shock_ignition] call 8/10: history 84, 8 proposals + 3 guesses
+  invalid sdm1: prefix/tail already use 1007 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 997 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 1013 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 1009 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 1054 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 999 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 1073 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 1129 kJ of 990 kJ
+  guess 0.8462: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.8466: R_DT x 0.985 (sharp size optimum)
+  guess 0.8686: R_DT x 1.015 (sharp size optimum)
+[351-tournament-shock_ignition] call 9/10: history 95, 8 proposals + 3 guesses
+  invalid sdm1: prefix/tail already use 978 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 1011 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 1021 kJ of 990 kJ
+  guess 0.8617: crossover: mean of the top-3 designs
+  guess 0.868: extrapolate best + 1.0 x (best - 2nd): continue the last improving direction
+  guess 0.8685: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+[351-tournament-shock_ignition] call 10/10: history 106, 8 proposals + 3 guesses
+  invalid sdm1: prefix/tail already use 1010 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 1008 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 1005 kJ of 990 kJ
+  invalid sdm1: prefix/tail already use 982 kJ of 990 kJ
+  guess 0.8619: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.8617: R_DT x 0.985 (sharp size optimum)
+  guess 0.8676: R_DT x 1.015 (sharp size optimum)
+[351-tournament-shock_ignition] done. best in campaign: 0.8837037333154247
+[351-tournament-picket_foot_main] call 1/10: history 5, 8 proposals + 4 guesses
+  invalid sdm1: pulse ends at 17.39 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.45 ns > 15.0 ns
+  guess 0.3804: extrapolate best + 1.0 x (best - 2nd): continue the last improving direction
+  guess 0.3854: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+  guess 0.6592: hand: weak picket (adiabat shaping) + Kidder-like 5 TW foot filling the window
+  guess 0.3877: crossover: mean of the top-3 designs
+[351-tournament-picket_foot_main] call 2/10: history 17, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.99 ns > 15.0 ns
+  invalid sdm1: pulse ends at 16.51 ns > 15.0 ns
+  guess 0.6713: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.6647: R_DT x 0.985 (sharp size optimum)
+  guess 0.6501: R_DT x 1.015 (sharp size optimum)
+[351-tournament-picket_foot_main] call 3/10: history 28, 8 proposals + 3 guesses
+  guess 0.6958: crossover: mean of the top-3 designs
+  guess 0.7281: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+  guess 0.7344: extrapolate best + 1.0 x (best - 2nd): continue the last improving direction
+[351-tournament-picket_foot_main] call 4/10: history 39, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.35 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.13 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.39 ns > 15.0 ns
+  invalid sdm1: prefix/tail already use 1030 kJ of 990 kJ
+  guess 0.7715: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.7568: R_DT x 1.015 (sharp size optimum)
+  guess 0.7729: R_DT x 0.985 (sharp size optimum)
+[351-tournament-picket_foot_main] call 5/10: history 50, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.26 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.35 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.85 ns > 15.0 ns
+  invalid guess: pulse ends at 15.15 ns > 15.0 ns
+  invalid guess: pulse ends at 15.47 ns > 15.0 ns
+  guess 0.8007: crossover: mean of the top-3 designs
+[351-tournament-picket_foot_main] call 6/10: history 61, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.10 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.36 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.25 ns > 15.0 ns
+  guess 0.7976: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.7988: R_DT x 0.985 (sharp size optimum)
+  guess 0.8: R_DT x 1.015 (sharp size optimum)
+[351-tournament-picket_foot_main] call 7/10: history 72, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.03 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.35 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.09 ns > 15.0 ns
+  guess 0.8087: crossover: mean of the top-3 designs
+  guess 0.8138: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+  guess 0.8117: extrapolate best + 1.0 x (best - 2nd): continue the last improving direction
+[351-tournament-picket_foot_main] call 8/10: history 83, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.01 ns > 15.0 ns
+  guess 0.813: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.8218: R_DT x 1.015 (sharp size optimum)
+  guess 0.8165: R_DT x 0.985 (sharp size optimum)
+[351-tournament-picket_foot_main] call 9/10: history 94, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.19 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.13 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.30 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.02 ns > 15.0 ns
+  guess 0.8212: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+  guess 0.8196: extrapolate best + 1.0 x (best - 2nd): continue the last improving direction
+  guess 0.824: crossover: mean of the top-3 designs
+[351-tournament-picket_foot_main] call 10/10: history 105, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.14 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.00 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.12 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.09 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.29 ns > 15.0 ns
+  guess 0.8234: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.8204: R_DT x 1.015 (sharp size optimum)
+  guess 0.8292: R_DT x 0.985 (sharp size optimum)
+[351-tournament-picket_foot_main] done. best in campaign: 0.8292108687417522
+[351-tournament-double_picket] call 1/10: history 5, 8 proposals + 4 guesses
+  guess 0.2744: extrapolate best + 1.0 x (best - 2nd): continue the last improving direction
+  guess 0.3058: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+  guess 0.3683: hand: weak, well separated pickets, long ramp: LLE-like but stretched to the window
+  guess 0.3304: crossover: mean of the top-3 designs
+[351-tournament-double_picket] call 2/10: history 17, 8 proposals + 3 guesses
+  guess 0.3766: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.3812: R_DT x 1.015 (sharp size optimum)
+  guess 0.3788: R_DT x 0.985 (sharp size optimum)
+[351-tournament-double_picket] call 3/10: history 28, 8 proposals + 3 guesses
+  guess 0.3674: extrapolate best + 1.0 x (best - 2nd): continue the last improving direction
+  guess 0.3814: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+  guess 0.3827: crossover: mean of the top-3 designs
+[351-tournament-double_picket] call 4/10: history 39, 8 proposals + 3 guesses
+  guess 0.3965: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.4022: R_DT x 0.985 (sharp size optimum)
+  guess 0.4317: R_DT x 1.015 (sharp size optimum)
+[351-tournament-double_picket] call 5/10: history 50, 8 proposals + 3 guesses
+  guess 0.4353: extrapolate best + 1.0 x (best - 2nd): continue the last improving direction
+  guess 0.4507: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+  guess 0.4358: crossover: mean of the top-3 designs
+[351-tournament-double_picket] call 6/10: history 61, 8 proposals + 3 guesses
+  guess 0.4831: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.4726: R_DT x 1.015 (sharp size optimum)
+  guess 0.4729: R_DT x 0.985 (sharp size optimum)
+[351-tournament-double_picket] call 7/10: history 72, 8 proposals + 3 guesses
+  guess 0.4774: extrapolate best + 1.0 x (best - 2nd): continue the last improving direction
+  guess 0.4819: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+  guess 0.4775: crossover: mean of the top-3 designs
+[351-tournament-double_picket] call 8/10: history 83, 8 proposals + 3 guesses
+  guess 0.4826: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.4825: R_DT x 0.985 (sharp size optimum)
+  guess 0.4844: R_DT x 1.015 (sharp size optimum)
+[351-tournament-double_picket] call 9/10: history 94, 8 proposals + 3 guesses
+  guess 0.4925: crossover: mean of the top-3 designs
+  guess 0.4919: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+  guess 0.4911: extrapolate best + 1.0 x (best - 2nd): continue the last improving direction
+[351-tournament-double_picket] call 10/10: history 105, 8 proposals + 3 guesses
+  guess 0.4854: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.4886: R_DT x 0.985 (sharp size optimum)
+  guess 0.4908: R_DT x 1.015 (sharp size optimum)
+[351-tournament-double_picket] done. best in campaign: 0.5015267215013293
+[351-tournament-foot_main] call 1/10: history 6, 8 proposals + 4 guesses
+  guess 0.4649: crossover: mean of the top-3 designs
+  guess 0.7573: hand: Kidder lesson: ~5 TW foot for ~10 ns, steep late ramp
+  guess 0.4579: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+  guess 0.4327: extrapolate best + 1.0 x (best - 2nd): continue the last improving direction
+[351-tournament-foot_main] call 2/10: history 18, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 18.37 ns > 15.0 ns
+  guess 0.7642: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.7491: R_DT x 1.015 (sharp size optimum)
+  guess 0.766: R_DT x 0.985 (sharp size optimum)
+[351-tournament-foot_main] call 3/10: history 29, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.02 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.90 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.84 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.96 ns > 15.0 ns
+  invalid sdm1: pulse ends at 17.25 ns > 15.0 ns
+  guess 0.7624: crossover: mean of the top-3 designs
+  guess 0.7668: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+  guess 0.7667: extrapolate best + 1.0 x (best - 2nd): continue the last improving direction
+[351-tournament-foot_main] call 4/10: history 40, 8 proposals + 3 guesses
+  guess 0.7726: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.7757: R_DT x 0.985 (sharp size optimum)
+  guess 0.7778: R_DT x 1.015 (sharp size optimum)
+[351-tournament-foot_main] call 5/10: history 51, 8 proposals + 3 guesses
+  guess 0.7775: crossover: mean of the top-3 designs
+  guess 0.7774: extrapolate best + 1.0 x (best - 2nd): continue the last improving direction
+  guess 0.7784: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+[351-tournament-foot_main] call 6/10: history 61, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.15 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.51 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.18 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.54 ns > 15.0 ns
+  invalid sdm1: pulse ends at 16.08 ns > 15.0 ns
+  invalid sdm1: pulse ends at 16.59 ns > 15.0 ns
+  invalid sdm1: pulse ends at 16.62 ns > 15.0 ns
+  guess 0.7894: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.7924: R_DT x 0.985 (sharp size optimum)
+  guess 0.7998: R_DT x 1.015 (sharp size optimum)
+[351-tournament-foot_main] call 7/10: history 72, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.16 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.30 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.08 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.30 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.36 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.95 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.60 ns > 15.0 ns
+  guess 0.7982: crossover: mean of the top-3 designs
+  guess 0.8034: extrapolate best + 1.0 x (best - 2nd): continue the last improving direction
+  guess 0.8019: extrapolate best + 0.5 x (best - 2nd): continue the last improving direction
+[351-tournament-foot_main] call 8/10: history 82, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.02 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.33 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.07 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.11 ns > 15.0 ns
+  guess 0.798: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.8013: R_DT x 1.015 (sharp size optimum)
+  guess 0.7999: R_DT x 0.985 (sharp size optimum)
+[351-tournament-foot_main] call 9/10: history 93, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.12 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.25 ns > 15.0 ns
+  invalid guess: pulse ends at 15.00 ns > 15.0 ns
+  invalid guess: pulse ends at 15.01 ns > 15.0 ns
+  guess 0.8058: crossover: mean of the top-3 designs
+[351-tournament-foot_main] call 10/10: history 104, 8 proposals + 3 guesses
+  invalid sdm1: pulse ends at 15.12 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.50 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.16 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.22 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.15 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.40 ns > 15.0 ns
+  invalid sdm1: pulse ends at 15.90 ns > 15.0 ns
+  guess 0.8112: ablator -5 % (sensitivity: thinner Be helped)
+  guess 0.8146: R_DT x 0.985 (sharp size optimum)
+  guess 0.8197: R_DT x 1.015 (sharp size optimum)
+[351-tournament-foot_main] done. best in campaign: 0.8197136857295425

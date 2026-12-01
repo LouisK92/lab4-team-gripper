@@ -20,7 +20,7 @@ import urllib.request
 
 import numpy as np
 
-from . import config, db, pulse, runner, space
+from . import config, db, guesses, pulse, runner, space
 
 API = "https://api.provigen.ai"
 MAX_HISTORY = 200
@@ -41,7 +41,8 @@ def _token() -> str:
 def _call(method: str, path: str, body: dict | None = None, timeout: int = 90):
     req = urllib.request.Request(API + path, method=method, data=json.dumps(body).encode() if body else None,
                                  headers={"Authorization": f"Bearer {_token()}", "Content-Type": "application/json"})
-    for attempt in range(6):
+    last = None
+    for attempt in range(8):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.status, json.loads(r.read())
@@ -51,7 +52,12 @@ def _call(method: str, path: str, body: dict | None = None, timeout: int = 90):
                 time.sleep(float(payload["retry_after_s"]) + 1)
                 continue
             return e.code, payload
-    return 429, {"error": "gave up after retries"}
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+            # flaky network (SSL handshake timeouts seen on 2026-12-01): back off and retry; the service is
+            # deterministic, so a retried request returns the same proposals
+            last = e
+            time.sleep(min(60, 5 * 2 ** attempt))
+    return 599, {"error": f"network: gave up after retries: {last}"}
 
 
 def usage() -> dict:
@@ -143,26 +149,37 @@ def propose(con, campaign_id: int, sp: list, history: list, batch: int) -> list[
 
 
 def run_campaign(name: str, parametrization: str, wavelength_nm: int, bounds: dict, fixed: dict,
-                 n_calls: int, batch: int = 8, parent: str | None = None, description: str = "") -> int:
-    """Propose -> run -> record, n_calls times. Proposals are merged with `fixed` before building designs."""
+                 n_calls: int, batch: int = 8, parent: str | None = None, description: str = "",
+                 hand_guesses: list | None = None, n_auto_guesses: int = 3) -> int:
+    """Propose -> run -> record, n_calls times. Proposals are merged with `fixed` before building designs.
+
+    Every batch also carries `n_auto_guesses` physics-intuition guesses (mf.guesses, source 'guess', rationale in
+    params['_why']); `hand_guesses` ([{"params": {...}, "why": str}]) run once with the first batch."""
     sp = space.sdm_space(bounds)
     con = db.connect()
     cid = db.campaign(con, name, wavelength_nm, parametrization, sp, fixed, parent, description)
     for call in range(n_calls):
         hist = select_history(con, parametrization, wavelength_nm, sp, fixed)
         props = propose(con, cid, sp, hist, batch)
-        print(f"[{name}] call {call + 1}/{n_calls}: history {len(hist)}, {len(props)} proposals", flush=True)
-        items, invalid = [], []
-        for p in props:
-            q = {**fixed, **p}
-            try:
-                items.append((parametrization, q, space.make_design(parametrization, q, wavelength_nm)))
-            except (pulse.PulseError, ValueError) as e:
-                invalid.append((q, str(e)))
-        for q, err in invalid:   # infeasible parameter combinations are recorded too (value null for SDM-1)
-            db.insert_invalid(con, cid, "sdm1", wavelength_nm, parametrization, q, err)
-            print(f"  invalid proposal: {err}")
-        runner.run_batch(items, cid, "sdm1")
+        gs = guesses.generate(hist, sp, n_auto_guesses, call) if n_auto_guesses else []
+        if call == 0 and hand_guesses:
+            gs = [{**g["params"], "_why": "hand: " + g.get("why", "")} for g in hand_guesses] + gs
+        print(f"[{name}] call {call + 1}/{n_calls}: history {len(hist)}, {len(props)} proposals + "
+              f"{len(gs)} guesses", flush=True)
+        for source, plist in (("sdm1", props), ("guess", gs)):
+            items = []
+            for p in plist:
+                q = {**fixed, **p}
+                try:
+                    items.append((parametrization, q, space.make_design(parametrization, q, wavelength_nm)))
+                except (pulse.PulseError, ValueError) as e:   # infeasible: recorded (null for SDM-1)
+                    db.insert_invalid(con, cid, source, wavelength_nm, parametrization, q, str(e))
+                    print(f"  invalid {source}: {e}")
+            rows = runner.run_batch(items, cid, source, verbose=False)
+            for r in rows:
+                if source == "guess":
+                    print(f"  guess {r['score'] if r['score'] is None else round(r['score'], 4)}: "
+                          f"{r['params'].get('_why', '')}", flush=True)
     best = con.execute("SELECT MAX(score_rhor) FROM runs WHERE campaign_id = ?", (cid,)).fetchone()[0]
     print(f"[{name}] done. best in campaign: {best}")
     return cid

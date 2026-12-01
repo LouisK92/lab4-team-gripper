@@ -61,5 +61,18 @@ for wl in config.WAVELENGTHS_NM:
     d = space.make_design("std:foot_main|1L", {**TARGET, "abl_rho_frac": 0.1}, wl)
     check(abs(d.layers[0][2] - 0.185) < 1e-9 and not d.check(), f"{wl} foam density {d.layers}")
 
+# corrected pulses: c = 0 reproduces the base standard pulse (up to the energy rescale)
+for wl in (351,):
+    E = config.energy_target_mj(wl)
+    for name in ("kidder", "foot_main"):
+        base = pulse.FAMILIES[name](E)
+        d = space.make_design(f"corr:{name}:20|1L", {**TARGET, **{f"c{i}": 0.0 for i in range(1, 21)}}, wl)
+        grid = np.linspace(0, 15, 3000)
+        check(np.allclose(np.interp(grid, base.t, base.p), np.interp(grid, d.pulse_t_ns, d.pulse_p_tw), atol=0.05),
+              f"corr:{name}: c = 0 does not reproduce the base pulse")
+        d2 = space.make_design(f"corr:{name}:20|1L", {**TARGET, **{f"c{i}": 0.3 * np.sin(i) for i in range(1, 21)}}, wl)
+        check(not d2.check() and len(d2.pulse_t_ns) <= 100, f"corr:{name} perturbed: {d2.check()}")
+        check(max(len(ln) for ln in deck.build_deck(d2).splitlines()) <= 80, f"corr:{name}: deck line > 80")
+
 print("selftest:", "OK" if not fails else f"{fails} failure(s)")
 sys.exit(1 if fails else 0)

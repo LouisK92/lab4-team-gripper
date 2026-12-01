@@ -26,7 +26,31 @@ if "--dry-run" in sys.argv:
     print(json.dumps(sp, indent=1))
     sys.exit(0)
 
+if "seed" in spec and "--no-seed" not in sys.argv:
+    # known-good start: the centre design + n small Gaussian perturbations (sigma = fraction of the box width)
+    import numpy as np
+    from mf import pulse, runner
+    con = db.connect()
+    cid = db.campaign(con, spec["name"], spec["wavelength_nm"], spec["parametrization"], space.sdm_space(bounds),
+                      spec["fixed"], spec.get("parent"), spec.get("description", ""))
+    sd = spec["seed"]
+    rng = np.random.default_rng(sd.get("rng", 1))
+    items = []
+    for i in range(sd.get("n", 15) + 1):
+        q = {**spec["fixed"], **sd["center"], "_seed": i}
+        if i > 0:
+            for k, b in bounds.items():
+                if isinstance(b, tuple) and not isinstance(b[0], str):
+                    q[k] = float(np.clip(q[k] + rng.normal() * sd.get("sigma_frac", 0.1) * (b[1] - b[0]), b[0], b[1]))
+        try:
+            items.append((spec["parametrization"], q, space.make_design(spec["parametrization"], q, spec["wavelength_nm"])))
+        except (pulse.PulseError, ValueError) as e:
+            db.insert_invalid(con, cid, "seed", spec["wavelength_nm"], spec["parametrization"], q, str(e))
+    print(f"seeding {len(items)} known-good + neighbours")
+    runner.run_batch(items, cid, "seed", verbose=False)
+
 print("SDM-1 usage before:", sdm1.usage())
 sdm1.run_campaign(spec["name"], spec["parametrization"], spec["wavelength_nm"], bounds, spec["fixed"], calls,
-                  parent=spec.get("parent"), description=spec.get("description", ""))
+                  parent=spec.get("parent"), description=spec.get("description", ""),
+                  hand_guesses=spec.get("guesses"), n_auto_guesses=spec.get("n_auto_guesses", 3))
 print("SDM-1 usage after:", sdm1.usage())

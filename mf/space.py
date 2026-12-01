@@ -2,6 +2,7 @@
 
 A parametrization name has the form  "<pulse>|<target>":
   pulse  : "std:<family>"      standard idea from mf.pulse.FAMILIES, kwargs = params prefixed "p_"
+           "corr:<family>:<K>" standard idea (p_ params) x 10^c(t), c1..cK uniform over the pulse (c = 0 -> base)
            "ku:<K>"            knots_uniform with K knots: params t_end, u1..uK  (log10 P/Pmax, <= -3.5 = pause)
            "kf:<K>"            knots_free with K knots: params d0..dK (ns increments), u1..uK
   target : "1L"                DT + one ablator layer: r_dt_um, abl_mat, abl_um, abl_rho_frac
@@ -47,6 +48,10 @@ def _pulse(kind: str, q: dict, E: float) -> pulse.Pulse:
             kw = {"levels": [kw.pop(f"l{i}") for i in range(1, n + 1)],
                   "durations": [kw.pop(f"d{i}") for i in range(1, n + 1)], **kw}
         return pulse.FAMILIES[arg](E, **kw)
+    if head == "corr":
+        fam, _, kk = arg.partition(":")
+        base = _pulse(f"std:{fam}", q, E)
+        return pulse.corrected(base, [q[f"c{i}"] for i in range(1, int(kk) + 1)], E)
     k = int(arg)
     u = [q[f"u{i}"] for i in range(1, k + 1)]
     if head == "ku":
@@ -72,6 +77,12 @@ def full_params(name: str, params: dict) -> dict:
     """params + the builder defaults of a standard family (as p_<arg>), so default-valued runs match a box."""
     import inspect
     pk = name.partition("|")[0]
+    if pk.startswith("corr:"):
+        fam, _, kk = pk[5:].partition(":")
+        out = full_params(f"std:{fam}|", params)
+        for i in range(1, int(kk) + 1):
+            out.setdefault(f"c{i}", 0.0)
+        return out
     if not pk.startswith("std:"):
         return {**OPTIONAL_DEFAULTS, **params}
     sig = inspect.signature(pulse.FAMILIES[pk[4:]])

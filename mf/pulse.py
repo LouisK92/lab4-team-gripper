@@ -229,6 +229,22 @@ def knots_free(E, dts, logp):
     return _clean(t, _scale_to_energy(t, shape, E))
 
 
+def corrected(base: Pulse, c, E, c_max: float = 1.0) -> Pulse:
+    """Known-good base pulse x 10^c(t): c(t) piecewise-linear with K = len(c) knots spread uniformly over
+    [0, base end] (both ends included). c = 0 reproduces the base exactly (then rescaled to E). Evaluated on the
+    union of base corners and correction knots, energy closure with clipping at P_max."""
+    c = np.clip(np.asarray(c, float), -c_max, c_max)
+    T = float(base.t[-1])
+    grid = np.linspace(0.0, T, len(c))
+    # add correction knots only where they keep >= DT_MIN from every base corner (base shape stays exact)
+    extra = [g for g in grid if np.min(np.abs(base.t - g)) >= DT_MIN]
+    t = np.unique(np.concatenate([base.t, extra]))
+    t = np.array([x for i, x in enumerate(t) if i == 0 or x - t[i - 1] >= DT_MIN - 1e-9])
+    shape = np.interp(t, base.t, base.p) * 10.0 ** np.interp(t, grid, c)
+    p = _scale_to_energy(t, shape, E)
+    return _clean(t, p)
+
+
 def fit_uniform(pulse: Pulse, k: int, t_end: float | None = None, E: float | None = None) -> tuple[Pulse, dict]:
     """Project any pulse onto `knots_uniform` with k knots (sampling at the knots, then energy closure).
     Returns the fitted pulse and error stats on a fine grid."""

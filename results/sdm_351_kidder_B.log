@@ -1,0 +1,183 @@
+SDM-1 usage before: {'tier': 'full', 'daily': {'used': 2, 'limit': 10000, 'remaining': 9998, 'resets_at': '2026-12-02T00:00:00Z'}, 'total': {'used': 2, 'limit': 10000, 'remaining': 9998}, 'per_minute': 10}
+[351-sdm-kidder-B] call 1/20: history 22, 8 proposals
+  invalid proposal: pulse ends at 16.21 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.63 ns > 15.0 ns
+  run   871 std:kidder|1L                ok       rhoR=0.4734 g/cm2 (8s) 
+  run   872 std:kidder|1L                ok       rhoR=0.2482 g/cm2 (9s) 
+  run   873 std:kidder|1L                ok       rhoR=0.6423 g/cm2 (9s) 
+  run   874 std:kidder|1L                ok       rhoR=0.8431 g/cm2 (9s) 
+  run   875 std:kidder|1L                ok       rhoR=0.8382 g/cm2 (10s) 
+  run   876 std:kidder|1L                ok       rhoR=0.8493 g/cm2 (10s) 
+[351-sdm-kidder-B] call 2/20: history 30, 8 proposals
+  invalid proposal: pulse ends at 15.89 ns > 15.0 ns
+  run   878 std:kidder|1L                ok       rhoR=0.8914 g/cm2 (10s) 
+  run   879 std:kidder|1L                ok       rhoR=0.8887 g/cm2 (10s) 
+  run   880 std:kidder|1L                ok       rhoR=0.8899 g/cm2 (10s) 
+  run   881 std:kidder|1L                ok       rhoR=0.8525 g/cm2 (11s) 
+  run   882 std:kidder|1L                ok       rhoR=0.8808 g/cm2 (11s) 
+  run   883 std:kidder|1L                ok       rhoR=0.7459 g/cm2 (12s) 
+  run   884 std:kidder|1L                ok       rhoR=0.7489 g/cm2 (12s) 
+[351-sdm-kidder-B] call 3/20: history 38, 8 proposals
+  invalid proposal: pulse ends at 15.16 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.15 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.16 ns > 15.0 ns
+  invalid proposal: pulse ends at 16.07 ns > 15.0 ns
+  run   889 std:kidder|1L                ok       rhoR=0.9014 g/cm2 (9s) 
+  run   890 std:kidder|1L                ok       rhoR=0.8730 g/cm2 (9s) 
+  run   891 std:kidder|1L                ok       rhoR=0.9039 g/cm2 (9s) 
+  run   892 std:kidder|1L                ok       rhoR=0.7231 g/cm2 (10s) 
+[351-sdm-kidder-B] call 4/20: history 46, 8 proposals
+  invalid proposal: pulse ends at 15.03 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.07 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.06 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.08 ns > 15.0 ns
+  run   897 std:kidder|1L                ok       rhoR=0.5887 g/cm2 (7s) 
+  run   898 std:kidder|1L                ok       rhoR=0.8983 g/cm2 (9s) 
+  run   899 std:kidder|1L                ok       rhoR=0.8705 g/cm2 (9s) 
+  run   900 std:kidder|1L                ok       rhoR=0.7480 g/cm2 (10s) 
+[351-sdm-kidder-B] call 5/20: history 54, 8 proposals
+  invalid proposal: pulse ends at 15.10 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.20 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.53 ns > 15.0 ns
+  run   904 std:kidder|1L                ok       rhoR=0.8668 g/cm2 (8s) 
+  run   905 std:kidder|1L                ok       rhoR=0.9020 g/cm2 (9s) 
+  run   906 std:kidder|1L                ok       rhoR=0.9042 g/cm2 (10s) 
+  run   907 std:kidder|1L                ok       rhoR=0.9058 g/cm2 (10s) 
+  run   908 std:kidder|1L                ok       rhoR=0.8110 g/cm2 (11s) 
+[351-sdm-kidder-B] call 6/20: history 62, 8 proposals
+  invalid proposal: pulse ends at 15.05 ns > 15.0 ns
+  run   910 std:kidder|1L                ok       rhoR=0.4864 g/cm2 (8s) 
+  run   911 std:kidder|1L                ok       rhoR=0.8253 g/cm2 (9s) 
+  run   912 std:kidder|1L                ok       rhoR=0.2310 g/cm2 (9s) 
+  run   913 std:kidder|1L                ok       rhoR=0.8499 g/cm2 (9s) 
+  run   914 std:kidder|1L                ok       rhoR=0.7893 g/cm2 (9s) 
+  run   915 std:kidder|1L                ok       rhoR=0.6770 g/cm2 (12s) 
+  run   916 std:kidder|1L                ok       rhoR=0.6642 g/cm2 (12s) 
+[351-sdm-kidder-B] call 7/20: history 70, 8 proposals
+  run   917 std:kidder|1L                ok       rhoR=0.8500 g/cm2 (9s) 
+  run   918 std:kidder|1L                ok       rhoR=0.7486 g/cm2 (9s) 
+  run   919 std:kidder|1L                ok       rhoR=0.8431 g/cm2 (10s) 
+  run   920 std:kidder|1L                ok       rhoR=0.8817 g/cm2 (11s) 
+  run   921 std:kidder|1L                ok       rhoR=0.6466 g/cm2 (11s) 
+  run   922 std:kidder|1L                ok       rhoR=0.6966 g/cm2 (11s) 
+  run   923 std:kidder|1L                ok       rhoR=0.8467 g/cm2 (12s) 
+  run   924 std:kidder|1L                ok       rhoR=0.5574 g/cm2 (13s) 
+[351-sdm-kidder-B] call 8/20: history 78, 8 proposals
+  invalid proposal: pulse ends at 15.10 ns > 15.0 ns
+  run   926 std:kidder|1L                ok       rhoR=0.8155 g/cm2 (9s) 
+  run   927 std:kidder|1L                ok       rhoR=0.8539 g/cm2 (10s) 
+  run   928 std:kidder|1L                ok       rhoR=0.8080 g/cm2 (10s) 
+  run   929 std:kidder|1L                ok       rhoR=0.8350 g/cm2 (11s) 
+  run   930 std:kidder|1L                ok       rhoR=0.8224 g/cm2 (11s) 
+  run   931 std:kidder|1L                ok       rhoR=0.7443 g/cm2 (11s) 
+  run   932 std:kidder|1L                ok       rhoR=0.8205 g/cm2 (12s) 
+[351-sdm-kidder-B] call 9/20: history 86, 8 proposals
+  invalid proposal: pulse ends at 15.37 ns > 15.0 ns
+  run   934 std:kidder|1L                ok       rhoR=0.7024 g/cm2 (8s) 
+  run   935 std:kidder|1L                ok       rhoR=0.7638 g/cm2 (9s) 
+  run   936 std:kidder|1L                ok       rhoR=0.8924 g/cm2 (10s) 
+  run   937 std:kidder|1L                ok       rhoR=0.8507 g/cm2 (11s) 
+  run   938 std:kidder|1L                ok       rhoR=0.7274 g/cm2 (12s) 
+  run   939 std:kidder|1L                ok       rhoR=0.8542 g/cm2 (12s) 
+  run   940 std:kidder|1L                ok       rhoR=0.8827 g/cm2 (12s) 
+[351-sdm-kidder-B] call 10/20: history 94, 8 proposals
+  invalid proposal: pulse ends at 15.18 ns > 15.0 ns
+  run   942 std:kidder|1L                ok       rhoR=0.8267 g/cm2 (9s) 
+  run   943 std:kidder|1L                ok       rhoR=0.7075 g/cm2 (10s) 
+  run   944 std:kidder|1L                ok       rhoR=0.9031 g/cm2 (11s) 
+  run   945 std:kidder|1L                ok       rhoR=0.7531 g/cm2 (11s) 
+  run   946 std:kidder|1L                ok       rhoR=0.8441 g/cm2 (11s) 
+  run   947 std:kidder|1L                ok       rhoR=0.8071 g/cm2 (12s) 
+  run   948 std:kidder|1L                ok       rhoR=0.8661 g/cm2 (12s) 
+[351-sdm-kidder-B] call 11/20: history 102, 8 proposals
+  invalid proposal: pulse ends at 15.01 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.03 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.01 ns > 15.0 ns
+  run   952 std:kidder|1L                ok       rhoR=0.6785 g/cm2 (8s) 
+  run   953 std:kidder|1L                ok       rhoR=0.8528 g/cm2 (10s) 
+  run   954 std:kidder|1L                ok       rhoR=0.6941 g/cm2 (11s) 
+  run   955 std:kidder|1L                ok       rhoR=0.8330 g/cm2 (11s) 
+  run   956 std:kidder|1L                ok       rhoR=0.7089 g/cm2 (11s) 
+[351-sdm-kidder-B] call 12/20: history 110, 8 proposals
+  invalid proposal: pulse ends at 15.24 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.01 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.11 ns > 15.0 ns
+  run   960 std:kidder|1L                ok       rhoR=0.8010 g/cm2 (8s) 
+  run   961 std:kidder|1L                ok       rhoR=0.8366 g/cm2 (8s) 
+  run   962 std:kidder|1L                ok       rhoR=0.8775 g/cm2 (10s) 
+  run   963 std:kidder|1L                ok       rhoR=0.7499 g/cm2 (10s) 
+  run   964 std:kidder|1L                ok       rhoR=0.8775 g/cm2 (12s) 
+[351-sdm-kidder-B] call 13/20: history 118, 8 proposals
+  invalid proposal: pulse ends at 15.02 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.29 ns > 15.0 ns
+  run   967 std:kidder|1L                ok       rhoR=0.7443 g/cm2 (7s) 
+  run   968 std:kidder|1L                ok       rhoR=0.8006 g/cm2 (9s) 
+  run   969 std:kidder|1L                ok       rhoR=0.7189 g/cm2 (10s) 
+  run   970 std:kidder|1L                ok       rhoR=0.3742 g/cm2 (11s) 
+  run   971 std:kidder|1L                ok       rhoR=0.7398 g/cm2 (11s) 
+  run   972 std:kidder|1L                ok       rhoR=0.8317 g/cm2 (11s) 
+[351-sdm-kidder-B] call 14/20: history 126, 8 proposals
+  invalid proposal: pulse ends at 15.27 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.13 ns > 15.0 ns
+  run   975 std:kidder|1L                ok       rhoR=0.8540 g/cm2 (9s) 
+  run   976 std:kidder|1L                ok       rhoR=0.8441 g/cm2 (10s) 
+  run   977 std:kidder|1L                ok       rhoR=0.6838 g/cm2 (11s) 
+  run   978 std:kidder|1L                ok       rhoR=0.8594 g/cm2 (11s) 
+  run   979 std:kidder|1L                ok       rhoR=0.5818 g/cm2 (12s) 
+  run   980 std:kidder|1L                ok       rhoR=0.8897 g/cm2 (12s) 
+[351-sdm-kidder-B] call 15/20: history 134, 8 proposals
+  invalid proposal: pulse ends at 15.11 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.08 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.07 ns > 15.0 ns
+  run   984 std:kidder|1L                ok       rhoR=0.7161 g/cm2 (8s) 
+  run   985 std:kidder|1L                ok       rhoR=0.8571 g/cm2 (8s) 
+  run   986 std:kidder|1L                ok       rhoR=0.8834 g/cm2 (9s) 
+  run   987 std:kidder|1L                ok       rhoR=0.8519 g/cm2 (10s) 
+  run   988 std:kidder|1L                ok       rhoR=0.7193 g/cm2 (11s) 
+[351-sdm-kidder-B] call 16/20: history 142, 8 proposals
+  invalid proposal: pulse ends at 15.16 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.00 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.27 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.02 ns > 15.0 ns
+  run   993 std:kidder|1L                ok       rhoR=0.6453 g/cm2 (8s) 
+  run   994 std:kidder|1L                ok       rhoR=0.8577 g/cm2 (8s) 
+  run   995 std:kidder|1L                ok       rhoR=0.3830 g/cm2 (10s) 
+  run   996 std:kidder|1L                ok       rhoR=0.8294 g/cm2 (11s) 
+[351-sdm-kidder-B] call 17/20: history 150, 8 proposals
+  invalid proposal: pulse ends at 15.05 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.04 ns > 15.0 ns
+  run   999 std:kidder|1L                ok       rhoR=0.7143 g/cm2 (8s) 
+  run  1000 std:kidder|1L                ok       rhoR=0.8251 g/cm2 (8s) 
+  run  1001 std:kidder|1L                ok       rhoR=0.7690 g/cm2 (9s) 
+  run  1002 std:kidder|1L                ok       rhoR=0.5673 g/cm2 (9s) 
+  run  1003 std:kidder|1L                ok       rhoR=0.8229 g/cm2 (10s) 
+  run  1004 std:kidder|1L                ok       rhoR=0.8369 g/cm2 (11s) 
+[351-sdm-kidder-B] call 18/20: history 158, 8 proposals
+  run  1005 std:kidder|1L                ok       rhoR=0.5697 g/cm2 (9s) 
+  run  1006 std:kidder|1L                ok       rhoR=0.6819 g/cm2 (9s) 
+  run  1007 std:kidder|1L                ok       rhoR=0.7980 g/cm2 (10s) 
+  run  1008 std:kidder|1L                ok       rhoR=0.8673 g/cm2 (10s) 
+  run  1009 std:kidder|1L                ok       rhoR=0.9000 g/cm2 (11s) 
+  run  1010 std:kidder|1L                ok       rhoR=0.8867 g/cm2 (12s) 
+  run  1011 std:kidder|1L                ok       rhoR=0.8260 g/cm2 (12s) 
+  run  1012 std:kidder|1L                ok       rhoR=0.8032 g/cm2 (13s) 
+[351-sdm-kidder-B] call 19/20: history 166, 8 proposals
+  invalid proposal: pulse ends at 15.01 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.18 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.03 ns > 15.0 ns
+  run  1016 std:kidder|1L                ok       rhoR=0.8642 g/cm2 (8s) 
+  run  1017 std:kidder|1L                ok       rhoR=0.8787 g/cm2 (8s) 
+  run  1018 std:kidder|1L                ok       rhoR=0.8884 g/cm2 (8s) 
+  run  1019 std:kidder|1L                ok       rhoR=0.8937 g/cm2 (10s) 
+  run  1020 std:kidder|1L                ok       rhoR=0.8711 g/cm2 (10s) 
+[351-sdm-kidder-B] call 20/20: history 174, 8 proposals
+  invalid proposal: pulse ends at 15.01 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.04 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.07 ns > 15.0 ns
+  invalid proposal: pulse ends at 15.10 ns > 15.0 ns
+  run  1025 std:kidder|1L                ok       rhoR=0.8751 g/cm2 (7s) 
+  run  1026 std:kidder|1L                ok       rhoR=0.8774 g/cm2 (7s) 
+  run  1027 std:kidder|1L                ok       rhoR=0.8532 g/cm2 (8s) 
+  run  1028 std:kidder|1L                ok       rhoR=0.7440 g/cm2 (10s) 
+[351-sdm-kidder-B] done. best in campaign: 0.9057549953533981
+SDM-1 usage after: {'tier': 'full', 'daily': {'used': 22, 'limit': 10000, 'remaining': 9978, 'resets_at': '2026-12-02T00:00:00Z'}, 'total': {'used': 22, 'limit': 10000, 'remaining': 9978}, 'per_minute': 10}

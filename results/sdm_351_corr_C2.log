@@ -1,0 +1,167 @@
+seeding 16 known-good + neighbours
+SDM-1 usage before: {'tier': 'full', 'daily': {'used': 47, 'limit': 10000, 'remaining': 9953, 'resets_at': '2026-12-02T00:00:00Z'}, 'total': {'used': 47, 'limit': 10000, 'remaining': 9953}, 'per_minute': 10}
+[351-sdm-corr-C2] call 1/25: history 134, 8 proposals
+  run  1434 corr:kidder:20|1L            ok       rhoR=0.9549 g/cm2 (11s) 
+  run  1435 corr:kidder:20|1L            ok       rhoR=0.9537 g/cm2 (11s) 
+  run  1436 corr:kidder:20|1L            ok       rhoR=0.9449 g/cm2 (11s) 
+  run  1437 corr:kidder:20|1L            ok       rhoR=0.9519 g/cm2 (11s) 
+  run  1438 corr:kidder:20|1L            ok       rhoR=0.9537 g/cm2 (11s) 
+  run  1439 corr:kidder:20|1L            ok       rhoR=0.9534 g/cm2 (11s) 
+  run  1440 corr:kidder:20|1L            ok       rhoR=0.9538 g/cm2 (11s) 
+  run  1441 corr:kidder:20|1L            ok       rhoR=0.7054 g/cm2 (12s) 
+[351-sdm-corr-C2] call 2/25: history 142, 8 proposals
+  run  1442 corr:kidder:20|1L            ok       rhoR=0.8359 g/cm2 (11s) 
+  run  1443 corr:kidder:20|1L            ok       rhoR=0.9540 g/cm2 (11s) 
+  run  1444 corr:kidder:20|1L            ok       rhoR=0.9550 g/cm2 (11s) 
+  run  1445 corr:kidder:20|1L            ok       rhoR=0.9527 g/cm2 (11s) 
+  run  1446 corr:kidder:20|1L            ok       rhoR=0.9550 g/cm2 (11s) 
+  run  1447 corr:kidder:20|1L            ok       rhoR=0.9535 g/cm2 (11s) 
+  run  1448 corr:kidder:20|1L            ok       rhoR=0.9516 g/cm2 (11s) 
+  run  1449 corr:kidder:20|1L            ok       rhoR=0.9540 g/cm2 (11s) 
+[351-sdm-corr-C2] call 3/25: history 150, 8 proposals
+  run  1450 corr:kidder:20|1L            ok       rhoR=0.9486 g/cm2 (11s) 
+  run  1451 corr:kidder:20|1L            ok       rhoR=0.9452 g/cm2 (11s) 
+  run  1452 corr:kidder:20|1L            ok       rhoR=0.9494 g/cm2 (11s) 
+  run  1453 corr:kidder:20|1L            ok       rhoR=0.9526 g/cm2 (11s) 
+  run  1454 corr:kidder:20|1L            ok       rhoR=0.9552 g/cm2 (11s) 
+  run  1455 corr:kidder:20|1L            ok       rhoR=0.9550 g/cm2 (11s) 
+  run  1456 corr:kidder:20|1L            ok       rhoR=0.9465 g/cm2 (11s) 
+  run  1457 corr:kidder:20|1L            ok       rhoR=0.9492 g/cm2 (11s) 
+[351-sdm-corr-C2] call 4/25: history 158, 8 proposals
+  run  1458 corr:kidder:20|1L            ok       rhoR=0.9559 g/cm2 (11s) 
+  run  1459 corr:kidder:20|1L            ok       rhoR=0.9542 g/cm2 (11s) 
+  run  1460 corr:kidder:20|1L            ok       rhoR=0.9543 g/cm2 (11s) 
+  run  1461 corr:kidder:20|1L            ok       rhoR=0.9549 g/cm2 (11s) 
+  run  1462 corr:kidder:20|1L            ok       rhoR=0.9472 g/cm2 (11s) 
+  run  1463 corr:kidder:20|1L            ok       rhoR=0.9526 g/cm2 (11s) 
+  run  1464 corr:kidder:20|1L            ok       rhoR=0.9528 g/cm2 (11s) 
+  run  1465 corr:kidder:20|1L            ok       rhoR=0.9552 g/cm2 (12s) 
+[351-sdm-corr-C2] call 5/25: history 166, 8 proposals
+  run  1466 corr:kidder:20|1L            ok       rhoR=0.9546 g/cm2 (13s) 
+  run  1467 corr:kidder:20|1L            ok       rhoR=0.9559 g/cm2 (13s) 
+  run  1468 corr:kidder:20|1L            ok       rhoR=0.9550 g/cm2 (13s) 
+  run  1469 corr:kidder:20|1L            ok       rhoR=0.9501 g/cm2 (13s) 
+  run  1470 corr:kidder:20|1L            ok       rhoR=0.9542 g/cm2 (14s) 
+  run  1471 corr:kidder:20|1L            ok       rhoR=0.9561 g/cm2 (14s) 
+  run  1472 corr:kidder:20|1L            ok       rhoR=0.9555 g/cm2 (14s) 
+  run  1473 corr:kidder:20|1L            ok       rhoR=0.9568 g/cm2 (14s) 
+[351-sdm-corr-C2] call 6/25: history 174, 8 proposals
+  run  1474 corr:kidder:20|1L            ok       rhoR=0.9574 g/cm2 (16s) 
+  run  1475 corr:kidder:20|1L            ok       rhoR=0.9562 g/cm2 (16s) 
+  run  1476 corr:kidder:20|1L            ok       rhoR=0.9553 g/cm2 (17s) 
+  run  1477 corr:kidder:20|1L            ok       rhoR=0.9547 g/cm2 (17s) 
+  run  1478 corr:kidder:20|1L            ok       rhoR=0.9554 g/cm2 (17s) 
+  run  1479 corr:kidder:20|1L            ok       rhoR=0.9566 g/cm2 (17s) 
+  run  1480 corr:kidder:20|1L            ok       rhoR=0.9562 g/cm2 (17s) 
+  run  1481 corr:kidder:20|1L            ok       rhoR=0.9568 g/cm2 (17s) 
+[351-sdm-corr-C2] call 7/25: history 182, 8 proposals
+  run  1482 corr:kidder:20|1L            ok       rhoR=0.9568 g/cm2 (17s) 
+  run  1483 corr:kidder:20|1L            ok       rhoR=0.9458 g/cm2 (17s) 
+  run  1484 corr:kidder:20|1L            ok       rhoR=0.9431 g/cm2 (17s) 
+  run  1485 corr:kidder:20|1L            ok       rhoR=0.9492 g/cm2 (17s) 
+  run  1486 corr:kidder:20|1L            ok       rhoR=0.9577 g/cm2 (17s) 
+  run  1487 corr:kidder:20|1L            ok       rhoR=0.9572 g/cm2 (17s) 
+  run  1488 corr:kidder:20|1L            ok       rhoR=0.9481 g/cm2 (17s) 
+  run  1489 corr:kidder:20|1L            ok       rhoR=0.9545 g/cm2 (17s) 
+[351-sdm-corr-C2] call 8/25: history 190, 8 proposals
+  run  1490 corr:kidder:20|1L            ok       rhoR=0.9572 g/cm2 (16s) 
+  run  1491 corr:kidder:20|1L            ok       rhoR=0.9567 g/cm2 (16s) 
+  run  1492 corr:kidder:20|1L            ok       rhoR=0.9566 g/cm2 (16s) 
+  run  1493 corr:kidder:20|1L            ok       rhoR=0.9554 g/cm2 (16s) 
+  run  1494 corr:kidder:20|1L            ok       rhoR=0.9565 g/cm2 (16s) 
+  run  1495 corr:kidder:20|1L            ok       rhoR=0.9567 g/cm2 (16s) 
+  run  1496 corr:kidder:20|1L            ok       rhoR=0.9558 g/cm2 (17s) 
+  run  1497 corr:kidder:20|1L            ok       rhoR=0.9565 g/cm2 (17s) 
+[351-sdm-corr-C2] call 9/25: history 198, 8 proposals
+  run  1498 corr:kidder:20|1L            ok       rhoR=0.7606 g/cm2 (15s) 
+  run  1499 corr:kidder:20|1L            ok       rhoR=0.9560 g/cm2 (16s) 
+  run  1500 corr:kidder:20|1L            ok       rhoR=0.8336 g/cm2 (16s) 
+  run  1501 corr:kidder:20|1L            ok       rhoR=0.9572 g/cm2 (16s) 
+  run  1502 corr:kidder:20|1L            ok       rhoR=0.9548 g/cm2 (16s) 
+  run  1503 corr:kidder:20|1L            ok       rhoR=0.9546 g/cm2 (16s) 
+  run  1504 corr:kidder:20|1L            ok       rhoR=0.9574 g/cm2 (16s) 
+  run  1505 corr:kidder:20|1L            ok       rhoR=0.9571 g/cm2 (17s) 
+[351-sdm-corr-C2] call 10/25: history 200, 8 proposals
+  run  1506 corr:kidder:20|1L            ok       rhoR=0.9574 g/cm2 (16s) 
+  run  1507 corr:kidder:20|1L            ok       rhoR=0.9581 g/cm2 (16s) 
+  run  1508 corr:kidder:20|1L            ok       rhoR=0.9547 g/cm2 (16s) 
+  run  1509 corr:kidder:20|1L            ok       rhoR=0.9567 g/cm2 (16s) 
+  run  1510 corr:kidder:20|1L            ok       rhoR=0.9590 g/cm2 (16s) 
+  run  1511 corr:kidder:20|1L            ok       rhoR=0.9580 g/cm2 (17s) 
+  run  1512 corr:kidder:20|1L            ok       rhoR=0.9398 g/cm2 (17s) 
+  run  1513 corr:kidder:20|1L            ok       rhoR=0.8715 g/cm2 (17s) 
+[351-sdm-corr-C2] call 11/25: history 200, 8 proposals
+  run  1514 corr:kidder:20|1L            ok       rhoR=0.8259 g/cm2 (15s) 
+  run  1515 corr:kidder:20|1L            ok       rhoR=0.9568 g/cm2 (16s) 
+  run  1516 corr:kidder:20|1L            ok       rhoR=0.9327 g/cm2 (16s) 
+  run  1517 corr:kidder:20|1L            ok       rhoR=0.9414 g/cm2 (16s) 
+  run  1518 corr:kidder:20|1L            ok       rhoR=0.9573 g/cm2 (17s) 
+  run  1519 corr:kidder:20|1L            ok       rhoR=0.9508 g/cm2 (17s) 
+  run  1520 corr:kidder:20|1L            ok       rhoR=0.9403 g/cm2 (17s) 
+  run  1521 corr:kidder:20|1L            ok       rhoR=0.9436 g/cm2 (17s) 
+[351-sdm-corr-C2] call 12/25: history 200, 8 proposals
+  run  1522 corr:kidder:20|1L            ok       rhoR=0.9466 g/cm2 (16s) 
+  run  1523 corr:kidder:20|1L            ok       rhoR=0.9355 g/cm2 (16s) 
+  run  1524 corr:kidder:20|1L            ok       rhoR=0.9560 g/cm2 (16s) 
+  run  1525 corr:kidder:20|1L            ok       rhoR=0.9343 g/cm2 (17s) 
+  run  1526 corr:kidder:20|1L            ok       rhoR=0.9199 g/cm2 (17s) 
+  run  1527 corr:kidder:20|1L            ok       rhoR=0.9397 g/cm2 (17s) 
+  run  1528 corr:kidder:20|1L            ok       rhoR=0.8417 g/cm2 (17s) 
+  run  1529 corr:kidder:20|1L            ok       rhoR=0.9424 g/cm2 (17s) 
+Traceback (most recent call last):
+  File "/home/orthodim/miniconda3/envs/nextExpHack26-env/lib/python3.12/urllib/request.py", line 1357, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/home/orthodim/miniconda3/envs/nextExpHack26-env/lib/python3.12/http/client.py", line 1386, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/home/orthodim/miniconda3/envs/nextExpHack26-env/lib/python3.12/http/client.py", line 1432, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/home/orthodim/miniconda3/envs/nextExpHack26-env/lib/python3.12/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/home/orthodim/miniconda3/envs/nextExpHack26-env/lib/python3.12/http/client.py", line 1141, in _send_output
+    self.send(msg)
+  File "/home/orthodim/miniconda3/envs/nextExpHack26-env/lib/python3.12/http/client.py", line 1085, in send
+    self.connect()
+  File "/home/orthodim/miniconda3/envs/nextExpHack26-env/lib/python3.12/http/client.py", line 1527, in connect
+    self.sock = self._context.wrap_socket(self.sock,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/orthodim/miniconda3/envs/nextExpHack26-env/lib/python3.12/ssl.py", line 455, in wrap_socket
+    return self.sslsocket_class._create(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/orthodim/miniconda3/envs/nextExpHack26-env/lib/python3.12/ssl.py", line 1054, in _create
+    self.do_handshake()
+  File "/home/orthodim/miniconda3/envs/nextExpHack26-env/lib/python3.12/ssl.py", line 1332, in do_handshake
+    self._sslobj.do_handshake()
+TimeoutError: _ssl.c:994: The handshake operation timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/orthodim/NextExpHack-26/marvel-fusion/scripts/sdm_campaign.py", line 53, in <module>
+    sdm1.run_campaign(spec["name"], spec["parametrization"], spec["wavelength_nm"], bounds, spec["fixed"], calls,
+  File "/home/orthodim/NextExpHack-26/marvel-fusion/mf/sdm1.py", line 153, in run_campaign
+    con = db.connect()
+                ^^^^^^^
+  File "/home/orthodim/NextExpHack-26/marvel-fusion/mf/sdm1.py", line 134, in propose
+    code, resp = _call("POST", "/v1/propose", body)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/orthodim/NextExpHack-26/marvel-fusion/mf/sdm1.py", line 46, in _call
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/orthodim/miniconda3/envs/nextExpHack26-env/lib/python3.12/urllib/request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/orthodim/miniconda3/envs/nextExpHack26-env/lib/python3.12/urllib/request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/orthodim/miniconda3/envs/nextExpHack26-env/lib/python3.12/urllib/request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/orthodim/miniconda3/envs/nextExpHack26-env/lib/python3.12/urllib/request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/home/orthodim/miniconda3/envs/nextExpHack26-env/lib/python3.12/urllib/request.py", line 1405, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/orthodim/miniconda3/envs/nextExpHack26-env/lib/python3.12/urllib/request.py", line 1360, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error _ssl.c:994: The handshake operation timed out>
