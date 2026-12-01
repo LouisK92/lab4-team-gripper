@@ -123,10 +123,19 @@ model_args=()
 [[ -n "$model" ]] && model_args=(-m "$model")
 
 set +e
+# The protocol's operator-input field names, so the local auto-operator behaves like the scored one.
+operator_fields="$(python3 -I - "$sandbox/$protocol_rel" <<'PY'
+import re, sys
+text = open(sys.argv[1]).read()
+m = re.search(r"^## Operator inputs\s*$(.*?)(?=^## )", text, re.S | re.M)
+print(",".join(re.findall(r"^\|\s*`([A-Za-z_][A-Za-z0-9_]*)`", m.group(1), re.M)) if m else "")
+PY
+)"
+echo "operator fields: ${operator_fields:-none}" >"$d_agent/operator_fields.txt"
 effort_args=()
 [[ -n "$effort" ]] && effort_args=(-c "model_reasoning_effort=\"$effort\"")
 mkdir -p "$sandbox/.prefect"   # the sandbox cannot write ~/.prefect (cost v0 one failed local run)
-(cd "$sandbox" && TEST_PROFILE="$workflow_profile" PREFECT_HOME="$sandbox/.prefect" RUNNER_NAME="agent-$version" UV_CACHE_DIR="$sandbox/.uv-cache" timeout "$((timeout_min * 60))" codex exec \
+(cd "$sandbox" && LOCAL_OPERATOR_FIELDS="$operator_fields" TEST_PROFILE="$workflow_profile" PREFECT_HOME="$sandbox/.prefect" RUNNER_NAME="agent-$version" UV_CACHE_DIR="$sandbox/.uv-cache" timeout "$((timeout_min * 60))" codex exec \
   --skip-git-repo-check \
   --sandbox workspace-write \
   -c sandbox_workspace_write.network_access=true \

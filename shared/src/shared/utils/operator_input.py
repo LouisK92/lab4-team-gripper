@@ -24,6 +24,7 @@ Example (in a phase):
 
 import json
 import os
+import random
 import sys
 import typing
 
@@ -39,8 +40,9 @@ PREFIX = "OPERATOR ACTION REQUIRED:"
 # A LOCAL run pauses on a temporary Prefect server that nobody can answer, so it fails after the timeout.
 # tools/run_local.sh sets LOCAL_OPERATOR:
 #   "ask"  : prompt in the terminal, a person types the answers
-#   "auto" : answer like the scored run's scripted operator: fields from LOCAL_OPERATOR_ANSWERS (JSON) or test
-#            values, every yes/no field on except `completed`
+#   "auto" : answer like the scored run's scripted operator: fields from LOCAL_OPERATOR_ANSWERS (JSON), else a NEW
+#            random test value per run for protocol-named fields (LOCAL_OPERATOR_FIELDS), every yes/no field on except
+#            `completed`; a required field the protocol does not name raises (the scored run would hang).
 # Deployed runs never have LOCAL_OPERATOR set: they pause on the platform exactly as before.
 
 
@@ -53,14 +55,23 @@ def _local_mode() -> str:
 
 
 def _auto_value(name: str, annotation: object) -> object:
+    """A test value like the scored run's scripted operator gives: new every run, never a fixed string."""
     if annotation is bool:
         return name != "completed"
     if typing.get_origin(annotation) is typing.Literal:
         return typing.get_args(annotation)[0]
+    if annotation in (int, float):
+        return annotation(round(random.uniform(60, 90), 1)) if annotation is float else random.randint(60, 90)
     if isinstance(annotation, type) and issubclass(annotation, str):
-        return f"LOCAL-{name.upper()}-001"
+        return f"{name[:2].upper()}{random.randint(100000, 999999)}"
     msg = f"LOCAL_OPERATOR=auto has no test value for field {name!r} ({annotation}); give it in LOCAL_OPERATOR_ANSWERS."
     raise ValueError(msg)
+
+
+def _protocol_fields() -> set[str] | None:
+    """LOCAL_OPERATOR_FIELDS: the protocol's "Operator inputs" field names (set by agent/run_agent.sh)."""
+    raw = os.environ.get("LOCAL_OPERATOR_FIELDS")
+    return None if raw is None else {f.strip() for f in raw.split(",") if f.strip()}
 
 
 def _local_answer[T: RunInput](mode: str, message: str, form: type[T], prefill: dict) -> T:
@@ -75,8 +86,23 @@ def _local_answer[T: RunInput](mode: str, message: str, form: type[T], prefill: 
             raw = input(f"    {name} ({field.annotation}){hint}: ").strip()
             values[name] = raw if raw else default
     else:
+        named = _protocol_fields()
         for name, field in fields.items():
-            values[name] = given[name] if name in given else prefill.get(name, _auto_value(name, field.annotation))
+            if name in given:
+                values[name] = given[name]
+            elif name in prefill:
+                values[name] = prefill[name]
+            elif field.annotation is bool or named is None or name in named:
+                values[name] = _auto_value(name, field.annotation)
+            elif field.is_required():
+                # The scored run's scripted operator leaves fields the protocol does not name EMPTY: the run would
+                # wait until the pause times out, log no RESULT, and fail the gate. Fail here, loudly, instead.
+                msg = (
+                    f"Form {form.__name__} has a required field {name!r} that the protocol does not name under "
+                    f"'Operator inputs' ({sorted(named)}). The scored operator leaves it empty and the scored run "
+                    "would hang until timeout. Remove the field, make it optional, or make it a yes/no field."
+                )
+                raise RuntimeError(msg)
     return form.model_validate({k: v for k, v in values.items() if v is not None})
 
 
