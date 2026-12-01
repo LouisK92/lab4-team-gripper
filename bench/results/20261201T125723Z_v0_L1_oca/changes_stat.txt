@@ -1,0 +1,16 @@
+ SUBMISSION.md                                    |    7 +
+ shared/src/shared/steps/bioshake/__init__.py     |    5 +
+ shared/src/shared/steps/bioshake/_helpers.py     |   30 +
+ shared/src/shared/steps/bioshake/_steps.py       |   13 +
+ shared/src/shared/steps/plate_reader/__init__.py |    5 +
+ shared/src/shared/steps/plate_reader/_helpers.py |   45 +
+ shared/src/shared/steps/plate_reader/_steps.py   |   32 +
+ w11-level-1/pyproject.toml                       |   41 +
+ w11-level-1/src/w11_level_1/__init__.py          |    1 +
+ w11-level-1/src/w11_level_1/__main__.py          |   13 +
+ w11-level-1/src/w11_level_1/phase_01_mix.py      |   11 +
+ w11-level-1/src/w11_level_1/phase_02_read.py     |   41 +
+ w11-level-1/src/w11_level_1/workflow.py          |   20 +
+ w11-level-1/uv.lock                              | 2718 ++++++++++++++++++++++
+ workflow-template.code-workspace                 |    4 +
+ 15 files changed, 2986 insertions(+)

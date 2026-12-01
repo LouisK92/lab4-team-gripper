@@ -1,18 +1,51 @@
 # Bench: how good is an agent version?
 
-Each `agent/run_agent.sh` call writes one folder `bench/results/<UTC time>_<version>_<label>_<stage>/`:
+Each `agent/run_agent.sh` call is one **attempt**, in its own folder:
+`bench/results/<UTC time>_<version>_L<level>_<stage>/`. The folder name is the attempt's ID. The level's
+workflow name stays the same in every attempt (`w11-level-1`, display name `Level 1`); the attempts differ by
+folder. Nothing an attempt writes lands in the repo root.
 
-| File | What |
-|---|---|
-| `meta.json` | version, level, stage, model, repo commit, start/end, codex exit code |
-| `prompt.md` | the exact prompt the agent got |
-| `transcript.jsonl` | the Codex session log (also the timed-run transcript format) |
-| `codex_events.jsonl`, `codex_stderr.log` | the raw `codex exec --json` output |
-| `usage.json` | token use per request (`scripts/codex_usage.py`) |
-| `final_message.md` | the agent's final summary |
-| `workflow/` | the code the agent wrote |
-| `local_logs/` | the local run logs (`tools/run_local.sh`) |
-| `sandbox/`, `codex_home/` | gitignored |
+| File | What | In git |
+|---|---|---|
+| `meta.json` | version, level, stage, model, effort, profile, repo commit, start/end, exit code | yes |
+| `prompt.md` | the exact prompt the agent got | yes |
+| `final_message.md` | the agent's own summary | yes |
+| `changes.patch`, `changes_stat.txt` | everything the agent wrote or changed (workflow + shared/steps), no uv.lock | yes |
+| `local_logs/` | its local run logs | yes |
+| `usage.json` | token use per request | yes |
+| `trace.txt` | the decisions: phases, steps, operator prompts/answers, errors, RESULT (by `summarize.py`) | yes |
+| `check.json` | our checker for the level (by `summarize.py`) | yes |
+| `transcript.jsonl`, `codex_events.jsonl` | the full agent conversation (about 600 KB) | no, local only |
+| `code/` | every file the agent wrote, at its repo path: the workflow `src/`, `shared/steps/`, `PLAN.md` | yes |
+| `workflow/`, `sandbox/`, `codex_home/` | full copies | no, local only |
+
+## Where to look: did the attempt do well?
+
+1. `check.json`: which of our checks pass
+2. `trace.txt`: what the run did (phases, steps, operator prompts and answers, RESULT)
+3. `local_logs/*.log`: full detail; the last log is the final run, earlier ones are the failed tries
+4. `code/`: how it does it (parameters, safe-state handling, prompt texts)
+5. `code/<workflow>/PLAN.md` (v1+): what it intended, the open choices it made
+6. `final_message.md`: what the agent claims; compare with 1 to 3
+7. `meta.json`, `usage.json`: time, tokens, settings
+8. `transcript.jsonl` (local only): how it got there
+
+`meta.json` has `"invalid": "<reason>"` for attempts that do not count (harness bugs).
+
+## Compare attempts
+
+```bash
+uv run bench/summarize.py --level 1        # writes trace.txt + check.json per attempt, and bench/RESULTS.md
+diff bench/results/<A>/trace.txt bench/results/<B>/trace.txt     # did they decide the same?
+diff bench/results/<A>/changes.patch bench/results/<B>/changes.patch
+```
+
+Checkers live in `bench/checks/level_<N>.py` (our reading of the protocol, not the official scoring).
+
+## Promote an attempt
+
+The repo root only holds the attempt we choose to deploy for a level (`w11-level-1/` etc.). Promote by applying
+its patch: `git apply bench/results/<A>/changes.patch` (then `uv sync --directory w11-level-1`).
 
 ## Metrics (per run)
 
@@ -32,6 +65,4 @@ Each `agent/run_agent.sh` call writes one folder `bench/results/<UTC time>_<vers
 
 ## Results
 
-| Run | Version | Level | Stage | Completed | Correct | Iterations | Time | Tokens | Notes |
-|---|---|---|---|---|---|---|---|---|---|
-| 20261201T122223Z_v0_L1_local | v0 | 1 | local | yes | not checked yet (looks right: clamp, carrier, barcode, RESULT) | 2 local runs | 3.5 min | 1.41 M in (96 % cached), 4.2 k out, 29 requests | 1st local run failed: sandbox could not write ~/.prefect (harness bug, fixed). Model gpt-6.2-sol. Changes outside `workflow/` (shared/steps) not saved in this run; saved as `changes.patch` from now on |
+See [RESULTS.md](RESULTS.md) (generated).

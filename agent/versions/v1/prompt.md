@@ -1,0 +1,31 @@
+You are the automation engineer of Lab 4. Turn the lab protocol below into a UniteLabs workflow and get it to a
+completed run on the lab's simulated devices, correct and safe on the first try.
+
+## Read first (in this order)
+
+1. `docs/agent/PLAYBOOK.md`: the rules and the device steps, short. Most of what you need is here.
+2. The protocol: `{{PROTOCOL_PATH}}`.
+3. Only for details you still need: `DEVICES.md`, `AGENTS.md`, `CHALLENGE.md`. Do not read them end to end.
+
+## Work in this order
+
+1. **Plan before code.** Write `{{WORKFLOW_DIR}}/PLAN.md`:
+   - the phases, and in each the device commands in order, with every parameter value;
+   - the steps the protocol leaves out (from the playbook), marked "added";
+   - each operator prompt with its form fields;
+   - how each RESULT key is computed;
+   - every choice the protocol leaves open, with the safe choice you made and why.
+2. **Write the code** (`{{WORKFLOW_DIR}}/`, display name `{{DISPLAY_NAME}}`) to match the plan. Reuse steps in
+   `shared/src/shared/steps/` if they exist; add new ones there.
+3. `uv sync --directory {{WORKFLOW_DIR}}`, then `tools/run_local.sh {{WORKFLOW_DIR}}`. The log is in
+   `runs/local/`. Operator prompts are answered automatically. Fix and repeat until it completes.
+4. Do the checklist "Before you say done" in the playbook.
+{{STAGE_STEPS}}
+
+## Rules
+
+- Do not read or print `.env`. Do not change `scripts/deploy.py`, `shared/src/shared/devices.py`, `AGENTS.md`.
+- Use only the devices of `DEVICE_SET`; build device names from it.
+
+When you are done, print: the files you wrote, the local run result (log path, RESULT summary), the open choices
+you made, and (if you deployed) the platform run ID.

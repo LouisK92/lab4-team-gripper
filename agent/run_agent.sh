@@ -19,6 +19,9 @@
 # Runs share the team's simulated devices: run ONE at a time.
 set -euo pipefail
 
+# Everything runs inside main(): bash reads the whole function first, so editing this file during a run is safe.
+main() {
+
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 version="" level="" protocol="" display_name="" workflow_dir="" profile="default"
 stage="" model="" effort="" timeout_min="" workflow_profile=""
@@ -48,7 +51,7 @@ if sys.argv[2] not in agent:
 p = {**agent["default"], **agent[sys.argv[2]]}
 for key, var in [("stage", "stage"), ("model", "model"), ("reasoning_effort", "effort"),
                  ("timeout_min", "timeout_min"), ("workflow_profile", "workflow_profile")]:
-    print(f'{var}="${{{var}:-{shlex.quote(str(p[key]))[1:-1] if str(p[key]) else ""}}}"')
+    print(f'[[ -n "${{{var}}}" ]] || {var}={shlex.quote(str(p[key]))}')
 PY
 )"
 
@@ -142,10 +145,14 @@ if [[ -n "$session" ]]; then
 fi
 # Everything the agent changed or added, relative to the sandbox base (workflow, shared/steps, ...):
 git -C "$sandbox" add -A && git -C "$sandbox" diff --cached --binary HEAD -- . ':(exclude).prefect' ':(exclude).uv-cache' \
-  ':(exclude)**/.venv' ':(exclude)runs' >"$out/changes.patch"
+  ':(exclude)**/.venv' ':(exclude)runs' ':(exclude)**/uv.lock' ':(exclude)**/__pycache__' >"$out/changes.patch"
 git -C "$sandbox" diff --cached --stat HEAD -- . ':(exclude).prefect' ':(exclude).uv-cache' ':(exclude)**/.venv' \
   ':(exclude)runs' >"$out/changes_stat.txt"
-[[ -d "$sandbox/$workflow_dir" ]] && rsync -a --exclude .venv "$sandbox/$workflow_dir/" "$out/workflow/"
+# code/: every file the agent wrote or changed, at its repo path (workflow src, shared/steps, PLAN.md, ...)
+git -C "$sandbox" diff --cached --name-only HEAD -- . ':(exclude).prefect' ':(exclude).uv-cache' ':(exclude)**/.venv' \
+  ':(exclude)runs' ':(exclude)**/uv.lock' ':(exclude)**/__pycache__' ':(exclude)SUBMISSION.md' | while read -r f; do
+  if [[ -f "$sandbox/$f" ]]; then mkdir -p "$out/code/$(dirname "$f")" && cp "$sandbox/$f" "$out/code/$f"; fi
+done
 [[ -d "$sandbox/runs/local" ]] && cp -R "$sandbox/runs/local" "$out/local_logs"
 rm -rf "$CODEX_HOME/auth.json"   # never keep the key in results
 
@@ -167,3 +174,6 @@ cat >"$out/meta.json" <<EOF
 }
 EOF
 echo "done: $out (codex exit $code)"
+}
+
+main "$@"

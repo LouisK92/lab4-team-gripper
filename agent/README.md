@@ -46,6 +46,8 @@ A new version = copy `versions/vN` to `versions/vN+1`, change one thing, run the
 | Version | Change | Status |
 |---|---|---|
 | v0 | Baseline: published repo + a plain task prompt. No extra knowledge, no shared steps, no checks. | L1 local: completed in 3.5 min, 2 local runs |
+| v1 | + `docs/agent/PLAYBOOK.md` (compact device steps, operator and RESULT rules, start state, safe states, `scaled()`), + plan-first prompt (`PLAN.md` before code, checklist before done). Still no prebuilt steps. | drafted, not run |
+| v2 (idea) | + tested `shared/steps/` per device from the best v0/v1 attempts | |
 
 ## Run
 

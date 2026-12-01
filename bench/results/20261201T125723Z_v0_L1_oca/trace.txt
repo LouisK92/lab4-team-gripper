@@ -1,0 +1,16 @@
+PHASE 01: Mix plate
+OPER  OPERATOR ACTION REQUIRED: Place the coated, washed 96-well plate on BioShake 3000-T elm - Sim 5, with A1 at the back left.
+OPER  LOCAL OPERATOR (auto) confirmed
+STEP  Mix plate on BioShake
+PHASE 02: Read and return plate
+STEP  Extend reader carrier
+OPER  OPERATOR ACTION REQUIRED: Move the washed plate from the BioShake to the extended carrier of Infinite 200 Pro - Sim 5, with A1 at the back left. Enter its barcode.
+OPER  LOCAL OPERATOR (auto) answered: {'barcode': 'LOCAL-BARCODE-001'}
+STEP  Retract reader carrier
+STEP  Read 96-well absorbance
+STEP  Extend reader carrier
+OPER  OPERATOR ACTION REQUIRED: Remove the washed plate from the extended carrier of Infinite 200 Pro - Sim 5 and keep it.
+OPER  LOCAL OPERATOR (auto) confirmed
+STEP  Retract reader carrier
+RESULT {"protocol": "L1", "plate": "LOCAL-BARCODE-001", "wavelength_nm": 492, "readings": {"A1": 0.0, "A2": 0.0007367168550425374, "A3": 0.0014746855660056778, "A4": 0.002213910394529728, "A5": 0.00295439562...
+exit code: 0

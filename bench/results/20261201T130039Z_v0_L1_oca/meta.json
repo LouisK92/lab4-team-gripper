@@ -1,0 +1,16 @@
+{
+  "run_id": "20261201T130039Z_v0_L1_oca",
+  "version": "v0",
+  "level": "1",
+  "protocol": "challenges/level-1-wash-check.md",
+  "stage": "oca",
+  "model": "codex default",
+  "reasoning_effort": "codex default",
+  "profile": "default",
+  "workflow_profile": "ea",
+  "repo_commit": "0b85712-dirty",
+  "started": "2026-12-01T13:00:39Z",
+  "ended": "2026-12-01T13:04:42Z",
+  "codex_exit_code": 0,
+  "invalid": "harness bug: TEST_PROFILE was 'ea' and stage 'oca' (profile parsing cut first/last letter); local runs may have failed for that reason"
+}
