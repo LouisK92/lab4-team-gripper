@@ -1,0 +1,27 @@
+# workflow: w90-mix-test
+# args: --duration 1 --no-read
+# started: 2026-12-01T12:09:44Z
+# git: c30f1fb (dirty)
+warning: The `if-necessary-or-explicit` pre-release mode is deprecated and will be removed in a future release. Use `if-necessary` instead.
+13:09:51.875 | INFO    | prefect - Starting temporary server on http://127.0.0.1:8153
+See https://docs.prefect.io/v3/concepts/server#how-to-guides for more information on running a dedicated Prefect server.
+13:09:55.400 | INFO    | Flow run 'offbeat-zebra' - Beginning flow run 'offbeat-zebra' for flow 'Workflow: Mix Test'
+13:09:55.428 | INFO    | Flow run 'offbeat-zebra' - Mix Test: 500 rpm for 1 s, secure_clamp=True, read=False
+13:09:55.487 | INFO    | Flow run 'amorphous-centipede' - Beginning subflow run 'amorphous-centipede' for flow 'Phase: 01: Mix'
+13:09:56.089 | INFO    | Flow run 'offbeat-zebra' - UniteLabs packages: {"unitelabs-sdk": "0.23.0"}
+13:10:01.858 | INFO    | Task run 'Step: Connect-a40' - Connecting to 'BioShake 3000-T elm - Sim 5' (service 2948904f-27ae-43c4-9fa6-6b2857b4145f)
+13:10:05.068 | INFO    | Task run 'Step: Connect-a40' - Finished in state Completed()
+13:10:06.416 | INFO    | Task run 'Step: List Commands-24b' -   shaker_controller: ['subscribe_current_speed', 'get_is_home_position_locked', 'get_target_acceleration', 'get_target_speed', 'subscribe_is_idle', 'emergency_stop', 'home', 'start', 'start_for_time', 'stop']
+13:10:07.252 | INFO    | Task run 'Step: List Commands-24b' -   clamp_controller: ['get_is_secured', 'release', 'secure']
+13:10:07.253 | INFO    | Task run 'Step: List Commands-24b' - Finished in state Completed()
+13:10:08.471 | INFO    | Task run 'Step: Secure Clamp-caf' - Clamp secured
+13:10:08.473 | INFO    | Task run 'Step: Secure Clamp-caf' - Finished in state Completed()
+13:10:08.477 | INFO    | Task run 'Step: Shake For Time-c0b' - Shaking at 500 rpm for 1 s ...
+13:10:11.266 | INFO    | Task run 'Step: Shake For Time-c0b' - Shake finished after 2.8 s (wall clock)
+13:10:11.267 | INFO    | Task run 'Step: Shake For Time-c0b' - Finished in state Completed()
+13:10:12.491 | INFO    | Task run 'Step: Release Clamp-579' - Clamp released
+13:10:12.494 | INFO    | Task run 'Step: Release Clamp-579' - Finished in state Completed()
+13:10:12.514 | INFO    | Flow run 'amorphous-centipede' - Finished in state Completed()
+13:10:12.521 | INFO    | Flow run 'offbeat-zebra' - Finished in state Completed()
+13:10:12.526 | INFO    | prefect - Stopping temporary server on http://127.0.0.1:8153
+# exit code: 0

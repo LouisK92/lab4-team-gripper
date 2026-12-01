@@ -230,3 +230,9 @@ shared/src/shared/_event.py
 # Written by @workflow at run time
 */context.json
 context.json
+
+# team-gripper: agent sandboxes and per-run codex homes (may hold secrets). runs/ logs ARE committed.
+bench/results/*/sandbox/
+bench/results/*/codex_home/
+!runs/**/*.log
+!bench/results/**/*.log

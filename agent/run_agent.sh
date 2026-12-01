@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+# Run one agent version on one protocol, in an isolated sandbox, and keep everything it did.
+#
+#   agent/run_agent.sh --version v0 --level 1                 # stage "local" (default): write + local run, no deploy
+#   agent/run_agent.sh --version v0 --level 1 --stage full    # also deploy and run on the platform
+#   agent/run_agent.sh --version v0 --protocol my-request.md --display-name "Level 8" --workflow-dir w08-unseen
+#
+# Isolation:
+#   - The sandbox is a fresh clone of the PUBLISHED event repo (tag event-v1): none of our level workflows,
+#     notes, or research, unless the version's overlay/ adds them on purpose.
+#   - Plus tools/ (shared by all versions) and agent/versions/<v>/overlay/ (the version's "system").
+#   - Codex gets its own CODEX_HOME per run: no personal ~/.codex config or instructions leak in.
+#
+# Output: bench/results/<UTC timestamp>_<version>_<label>/
+#   meta.json, prompt.md, codex_events.jsonl, transcript.jsonl, usage.json, final_message.md,
+#   workflow/ (the code the agent wrote), local_logs/ (the local run logs), sandbox/ (gitignored)
+#
+# Runs share the team's simulated devices: run ONE at a time.
+set -euo pipefail
+
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+version="" level="" protocol="" display_name="" workflow_dir="" stage="local" model=""
+timeout_min=40
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --version) version="$2"; shift 2 ;;
+    --level) level="$2"; shift 2 ;;
+    --protocol) protocol="$2"; shift 2 ;;
+    --display-name) display_name="$2"; shift 2 ;;
+    --workflow-dir) workflow_dir="$2"; shift 2 ;;
+    --stage) stage="$2"; shift 2 ;;
+    --model) model="$2"; shift 2 ;;
+    --timeout-min) timeout_min="$2"; shift 2 ;;
+    *) echo "unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+
+vdir="$repo/agent/versions/$version"
+[[ -n "$version" && -f "$vdir/prompt.md" ]] || { echo "need --version with agent/versions/<v>/prompt.md" >&2; exit 2; }
+command -v codex >/dev/null || { echo "codex CLI not installed (brew install codex)" >&2; exit 2; }
+
+if [[ -n "$level" ]]; then
+  protocol_rel="$(cd "$repo" && ls challenges/level-"$level"-*.md | head -1)"
+  display_name="${display_name:-Level $level}"
+  workflow_dir="${workflow_dir:-$(printf 'w%02d-level-%s' "$level" "$level")}"
+  label="L$level"
+elif [[ -n "$protocol" ]]; then
+  protocol_rel="request/$(basename "$protocol")"
+  [[ -n "$display_name" && -n "$workflow_dir" ]] || { echo "--protocol needs --display-name and --workflow-dir" >&2; exit 2; }
+  label="$(basename "$protocol" .md)"
+else
+  echo "need --level or --protocol" >&2; exit 2
+fi
+
+run_id="$(date -u +%Y%m%dT%H%M%SZ)_${version}_${label}_${stage}"
+out="$repo/bench/results/$run_id"
+sandbox="$out/sandbox"
+mkdir -p "$out"
+
+# --- sandbox: published repo + tools + version overlay + .env -------------------------------------------------
+git clone --quiet --branch event-v1 "$repo" "$sandbox" 2>/dev/null
+cp -R "$repo/tools" "$sandbox/tools"
+[[ -d "$vdir/overlay" ]] && cp -R "$vdir/overlay/." "$sandbox/"
+[[ -n "$protocol" ]] && { mkdir -p "$sandbox/request"; cp "$protocol" "$sandbox/$protocol_rel"; }
+cp "$repo/.env" "$sandbox/.env"
+
+# --- prompt ------------------------------------------------------------------------------------------------
+if [[ "$stage" == "full" ]]; then
+  stage_steps="5. Deploy: \`uv run scripts/deploy.py $workflow_dir\`.
+6. Run it on the platform: \`uv run scripts/run.py start $workflow_dir --follow\`. When it waits for an operator
+   (exit code 3), act as the operator: \`uv run scripts/run.py resume <run-id> --data '{...}' --follow\`, with
+   realistic test values for the fields. Repeat until the run is COMPLETED. Every platform run counts: find
+   mistakes locally first."
+else
+  stage_steps="Do NOT deploy and do NOT start platform runs. Stop after step 4."
+fi
+python3 -I - "$vdir/prompt.md" "$out/prompt.md" "$protocol_rel" "$workflow_dir" "$display_name" "$stage_steps" <<'EOF'
+import sys
+src, dst, proto, wf, name, steps = sys.argv[1:]
+text = open(src).read()
+for key, val in {"PROTOCOL_PATH": proto, "WORKFLOW_DIR": wf, "DISPLAY_NAME": name, "STAGE_STEPS": steps}.items():
+    text = text.replace("{{" + key + "}}", val)
+open(dst, "w").write(text)
+EOF
+
+# --- codex, isolated ---------------------------------------------------------------------------------------
+export CODEX_HOME="$out/codex_home"
+mkdir -p "$CODEX_HOME"
+openai_key="$(grep -E '^OPENAI_API_KEY=' "$repo/.env" | cut -d= -f2-)"
+[[ -n "$openai_key" ]] || { echo "OPENAI_API_KEY is empty in .env" >&2; exit 2; }
+printf '%s' "$openai_key" | codex login --with-api-key >/dev/null
+
+started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+model_args=()
+[[ -n "$model" ]] && model_args=(-m "$model")
+
+set +e
+(cd "$sandbox" && UV_CACHE_DIR="$sandbox/.uv-cache" timeout "$((timeout_min * 60))" codex exec \
+  --skip-git-repo-check \
+  --sandbox workspace-write \
+  -c sandbox_workspace_write.network_access=true \
+  --json \
+  --output-last-message "$out/final_message.md" \
+  ${model_args[@]+"${model_args[@]}"} \
+  - <"$out/prompt.md" >"$out/codex_events.jsonl" 2>"$out/codex_stderr.log")
+code=$?
+set -e
+ended="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+# --- collect -----------------------------------------------------------------------------------------------
+session="$(find "$CODEX_HOME/sessions" -name 'rollout-*.jsonl' 2>/dev/null | head -1)"
+if [[ -n "$session" ]]; then
+  cp "$session" "$out/transcript.jsonl"
+  (cd "$repo" && uv run scripts/codex_usage.py "$session" --level "${level:-0}" --owner "team-gripper" \
+     --timed-run-id "none" --out "$out/usage.json" >/dev/null) || echo "usage.json failed" >&2
+fi
+[[ -d "$sandbox/$workflow_dir" ]] && rsync -a --exclude .venv "$sandbox/$workflow_dir/" "$out/workflow/"
+[[ -d "$sandbox/runs/local" ]] && cp -R "$sandbox/runs/local" "$out/local_logs"
+rm -rf "$CODEX_HOME/auth.json"   # never keep the key in results
+
+cat >"$out/meta.json" <<EOF
+{
+  "run_id": "$run_id",
+  "version": "$version",
+  "level": "${level:-null}",
+  "protocol": "$protocol_rel",
+  "stage": "$stage",
+  "model": "${model:-codex default}",
+  "repo_commit": "$(git -C "$repo" rev-parse --short HEAD)$(git -C "$repo" diff --quiet || echo '-dirty')",
+  "started": "$started",
+  "ended": "$ended",
+  "codex_exit_code": $code
+}
+EOF
+echo "done: $out (codex exit $code)"
