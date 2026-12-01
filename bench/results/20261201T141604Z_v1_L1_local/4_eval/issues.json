@@ -1,0 +1,102 @@
+{
+  "findings": [
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "9",
+      "problem": "Device selection always constructs simulator names and assumes a hyphen-delimited device-set identifier, so it cannot reliably resolve the required devices in a real device set.",
+      "evidence": "code/w11-level-1/src/w11_level_1/workflow.py:18-20; run.log:16"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "33",
+      "problem": "The shaker clamp is released after the leave-ECO command without verifying that ECO is inactive and the shaker is idle and homed.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:18-20; code/shared/src/shared/steps/bioshake/_helpers.py:43-47; run.log:18-23"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Reader failure recovery",
+      "problem": "Reader handlers only log and re-raise, so a failed or cancelled carrier motion leaves retraction unverified and an interrupted acquisition can leave the read running without a state check or recovery.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:38-41,54-65,87-94; code/w11-level-1/src/w11_level_1/phase_03_return.py:15-18,27-37; SAFETY.md:14,27-28,75-77"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Shaker failure recovery",
+      "problem": "Shaker recovery covers only securing and shaking, so a failed clamp release ends with the clamp unresolved and no state check to establish whether the plate can safely be removed.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:19-21,38-60; SAFETY.md:15,87-89"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Device command deadlines",
+      "problem": "The workflow sets operator deadlines but no explicit device-command deadlines, so a stalled SDK command can prevent the error handler and safe-state recovery from running.",
+      "evidence": "code/shared/src/shared/steps/bioshake/_helpers.py:8-47; code/shared/src/shared/steps/reader/_helpers.py:8-26; SAFETY.md:147-148"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "28",
+      "problem": "Plate custody is reconstructed in separate phase-local variables with no run-wide record or error handler, so an error or cancellation between phases can lose the last confirmed location from the failure report.",
+      "evidence": "code/w11-level-1/src/w11_level_1/workflow.py:23-26; code/w11-level-1/src/w11_level_1/phase_01_mix.py:14,23,29,63; code/w11-level-1/src/w11_level_1/phase_02_read.py:35-43,95; code/w11-level-1/src/w11_level_1/phase_03_return.py:13-20; SAFETY.md:23,136-138"
+    },
+    {
+      "priority": "P2",
+      "severity": "minor",
+      "item": "4",
+      "problem": "The shaker-loading and reader-unloading forms expose a built-in `confirmed` field that the protocol does not name.",
+      "evidence": "protocol.md:33-37; code/w11-level-1/src/w11_level_1/operator.py:8-13; run.log:26,60"
+    },
+    {
+      "priority": "P2",
+      "severity": "major",
+      "item": "16/17/21",
+      "problem": "Failure information stays in log messages with generic recovery wording, incomplete device states, and no explicit reader-timeout instruction to leave the carrier extended and check for a partially transferred plate.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:41-61; code/w11-level-1/src/w11_level_1/phase_02_read.py:87-94; code/w11-level-1/src/w11_level_1/phase_03_return.py:30-37; SAFETY.md:30-32,48-49"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "34",
+      "problem": "The acquisition unconditionally uses the simulator's 10 flashes, with no path for the required 25 flashes on real hardware.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:58-61; SAFETY.md:73-74,185; run.log:52"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "Acquisition metadata validation",
+      "problem": "The validator accepts the response without checking its reported wavelength or bandwidth, and the result labels the readings with the requested wavelength even if the reply disagrees.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:22-29,64-75; protocol.md:29; run.log:51"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "19",
+      "problem": "A real `OVER` reading aborts result generation as an invalid value instead of preserving that well as null with an over-range flag.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:22-29,66-86; SAFETY.md:60-61"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "20/35",
+      "problem": "The RESULT line omits provenance and quality flags, so a consumer reading that line alone loses the run linkage, acquisition settings, below-accuracy warning, and repeated-column warning.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:71-86; SAFETY.md:62-67,171,186; run.log:52-53"
+    },
+    {
+      "priority": "P3",
+      "severity": "minor",
+      "item": "Step provenance",
+      "problem": "The structured provenance stops at acquisition and lacks timestamped custody transitions, a shake-end time linked to read start, and the final transfer to the operator.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:35-40,62-63; code/w11-level-1/src/w11_level_1/phase_02_read.py:79-85; code/w11-level-1/src/w11_level_1/phase_03_return.py:26-39; SAFETY.md:65-67; run.log:32,52,64-66"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "Branch coverage",
+      "problem": "The sole logged test used automatic affirmative transfers and one valid above-threshold acquisition, leaving the assay-pass branch, human confirmation behavior, invalid input, and timeout, cancellation, device-error, and cleanup paths unverified.",
+      "evidence": "run.log:7,26,44,51-53,60,64-69; code/w11-level-1/src/w11_level_1/operator.py:8-13; code/w11-level-1/src/w11_level_1/phase_01_mix.py:41-61; code/w11-level-1/src/w11_level_1/phase_02_read.py:22-29,49-52,69-94; code/w11-level-1/src/w11_level_1/phase_03_return.py:30-37"
+    }
+  ]
+}

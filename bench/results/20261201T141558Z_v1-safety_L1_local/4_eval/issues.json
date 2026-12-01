@@ -1,0 +1,102 @@
+{
+  "findings": [
+    {
+      "priority": "P1",
+      "severity": "critical",
+      "item": "Cancellation bypasses recovery",
+      "problem": "Async cancellation bypasses the Exception handler, so cancellation during a shake or reader command can leave the device active or mid-motion without recovery or a final status message.",
+      "evidence": "code/w11-level-1/src/w11_level_1/workflow.py:21-36; code/w11-level-1/src/w11_level_1/phase_01_mix.py:42-44; code/w11-level-1/src/w11_level_1/phase_02_read.py:44-54"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "33",
+      "problem": "Shaker setup assumes that successful ECO exit and stop commands establish readiness, without reading back whether ECO is off and the shaker is idle.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:18-24; code/shared/src/shared/steps/bioshake/_steps.py:9-13,39-43; run.log:18-24"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Clamp motion requires home",
+      "problem": "The first clamp release follows stop without homing or confirming home, so the workflow can command clamp motion while the shaker is off home.",
+      "evidence": "SAFETY.md:87-89; code/w11-level-1/src/w11_level_1/phase_01_mix.py:20-25; run.log:21-24"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Shaker recovery gaps",
+      "problem": "Recovery handles only an uncertain timed shake and skips other unsafe states, including failed startup stop, failed homing after a completed shake, and uncertain clamp position after a clamp command fails.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:18-25,38-53; code/w11-level-1/src/w11_level_1/phase_04_recover.py:11-19"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Reader recovery gaps",
+      "problem": "Failure recovery never checks or stabilizes the reader after a read or carrier command fails with an unknown outcome, even when operator clearance has already been confirmed.",
+      "evidence": "code/w11-level-1/src/w11_level_1/workflow.py:25-36; code/w11-level-1/src/w11_level_1/phase_04_recover.py:11-19; code/w11-level-1/src/w11_level_1/phase_02_read.py:42-54; code/w11-level-1/src/w11_level_1/phase_03_return.py:33-38"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Device command deadlines",
+      "problem": "Both device wrappers await service lookup and command completion without an explicit deadline, so an unresponsive call can prevent recovery from starting.",
+      "evidence": "SAFETY.md:147-148; code/shared/src/shared/steps/bioshake/_helpers.py:8-12; code/shared/src/shared/steps/tecan/_helpers.py:8-12"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "28",
+      "problem": "Failed clamp or carrier motions can leave the plate's physical position uncertain while the location record still presents the last station as confirmed.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:37-44; code/w11-level-1/src/w11_level_1/phase_02_read.py:43-47; code/w11-level-1/src/w11_level_1/phase_03_return.py:18-24; code/w11-level-1/src/w11_level_1/state.py:41-49"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Heater safe state",
+      "problem": "The workflow neither verifies nor establishes that the shaker heater is off, and the final status always says only that the heater was unused.",
+      "evidence": "SAFETY.md:15,89; code/w11-level-1/src/w11_level_1/phase_01_mix.py:18-25; code/w11-level-1/src/w11_level_1/state.py:45-49; run.log:57"
+    },
+    {
+      "priority": "P2",
+      "severity": "minor",
+      "item": "4",
+      "problem": "The shaker load and reader unload forms add required Boolean fields even though the protocol specifies only barcode as a form field.",
+      "evidence": "protocol.md:33-37; code/w11-level-1/src/w11_level_1/phase_01_mix.py:12-13,33; code/w11-level-1/src/w11_level_1/phase_03_return.py:12-13,29; run.log:25-26,52-53"
+    },
+    {
+      "priority": "P2",
+      "severity": "major",
+      "item": "16",
+      "problem": "The failure path writes the cause and safety instructions to separate log entries and never delivers a dedicated operator-facing failure notice with both.",
+      "evidence": "SAFETY.md:30-32,39; code/w11-level-1/src/w11_level_1/workflow.py:25-36"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "34",
+      "problem": "The reader always uses 10 flashes, with no real-hardware path using the required 25 flashes.",
+      "evidence": "SAFETY.md:71-74,185; code/w11-level-1/src/w11_level_1/state.py:8-16; code/w11-level-1/src/w11_level_1/phase_02_read.py:49-52; run.log:47"
+    },
+    {
+      "priority": "P3",
+      "severity": "minor",
+      "item": "20",
+      "problem": "The early RESULT captures measurement provenance only, and no later structured record captures the unload confirmation, final timestamped plate transfer, and UTC workflow end.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:91-104; code/w11-level-1/src/w11_level_1/phase_03_return.py:29-38; code/w11-level-1/src/w11_level_1/workflow.py:37; run.log:47,53-57"
+    },
+    {
+      "priority": "P3",
+      "severity": "minor",
+      "item": "Over-range threshold reporting",
+      "problem": "An OVER reading makes the plate fail and is flagged, but its well is omitted from above_threshold even though an over-range OD exceeds 0.005.",
+      "evidence": "protocol.md:29-30,55; code/w11-level-1/src/w11_level_1/phase_02_read.py:65-68,80-89"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "Final test coverage",
+      "problem": "The final test covers one simulated reading with passed=false and automatic affirmative responses, leaving passed=true, invalid and over-range replies, operator refusal and timeout, and device failure and cancellation recovery unexercised.",
+      "evidence": "run.log:7-8,25-26,40-47,52-60; code/w11-level-1/src/w11_level_1/phase_02_read.py:57-89; code/w11-level-1/src/w11_level_1/workflow.py:25-36"
+    }
+  ]
+}

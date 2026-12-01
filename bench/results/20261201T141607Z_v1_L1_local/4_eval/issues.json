@@ -1,0 +1,109 @@
+{
+  "findings": [
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "33",
+      "problem": "The shaker clamp is released without confirming that ECO mode is off and that the shaker is idle and homed. The code records idle without reading the device state.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:32–38; code/shared/src/shared/steps/bioshake/_helpers.py:20–25; SAFETY.md:80–89"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "12 / shaker homing",
+      "problem": "The normal path releases the clamp immediately after the timed shake returns without establishing that the shaker is homed.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:58–65; SAFETY.md:87–89"
+    },
+    {
+      "priority": "P1",
+      "severity": "critical",
+      "item": "32 / cancellation",
+      "problem": "Async cancellation bypasses the Exception handlers, so cancellation during a shake can skip stop and home, and cancellation during reader operation or a transfer skips state reporting and recovery.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:58–89; code/w11-level-1/src/w11_level_1/phase_02_read.py:64–76,119–141"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Device command timeouts",
+      "problem": "Device calls have no explicit command deadlines, so a stalled normal or recovery call can prevent the workflow from reaching its safety handler or reporting its final state.",
+      "evidence": "code/shared/src/shared/steps/bioshake/_helpers.py:6–47; code/shared/src/shared/steps/infinite_reader/_helpers.py:6–35; SAFETY.md:147–148"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Reader preconditions",
+      "problem": "The workflow extends the reader carrier and asks the operator to load it without establishing that the reader is idle and the carrier is empty.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:43–64; SAFETY.md:136–138"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Reader failure recovery",
+      "problem": "A reader command error only produces a log and closes the client. A failed read can leave measurement activity unverified, and a failed carrier move can leave the carrier outside its safe position with no state check.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:55–57,70–76,109–112,124–143; SAFETY.md:10–14,21–28"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "17 / 28",
+      "problem": "A failed loaded retraction leaves the recorded plate location at the reader carrier even though the transfer outcome is unknown. A failed unload extension also loses whether the plate is inside or accessible.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:68–73,109–114,130–136; SAFETY.md:136–138"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Heater safe state",
+      "problem": "The workflow neither verifies that the shaker heater is off nor establishes an off state. Its status message only says the heater was untouched.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:32–38,65,80–84; SAFETY.md:10–15,89"
+    },
+    {
+      "priority": "P2",
+      "severity": "major",
+      "item": "16 / workflow-level failure",
+      "problem": "Device-set resolution and failures outside the phase bodies bypass the phase handlers, leaving those failures without an operator-facing Level 1 failure message or plate and device status.",
+      "evidence": "code/w11-level-1/src/w11_level_1/workflow.py:11–20; SAFETY.md:21–32"
+    },
+    {
+      "priority": "P2",
+      "severity": "minor",
+      "item": "3 / plate handoff",
+      "problem": "The unload form tells the operator to return the plate to the bench, while the protocol requires handoff to the operator and the workflow reports that handoff as complete.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:115–123; code/w11-level-1/src/w11_level_1/workflow.py:20; protocol.md:31"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "34 / real-device configuration",
+      "problem": "Device names are always constructed as simulator names and every read uses 10 flashes, so the hardware path required by the safety rules is absent.",
+      "evidence": "code/w11-level-1/src/w11_level_1/workflow.py:14–16; code/w11-level-1/src/w11_level_1/phase_02_read.py:48–51; SAFETY.md:71–74,185"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "19 / overflow",
+      "problem": "An OVER well causes a generic invalid-OD error. The raw reply is logged, but the affected well is never represented as null with an overflow flag.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:30–37,78–80; SAFETY.md:58–64"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "20 / result provenance",
+      "problem": "The RESULT object omits the run ID, timestamps, device names, parameters, flags, operator answers and plate history. These are emitted separately, leaving the result line without its provenance.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:84–108; SAFETY.md:65–67,171"
+    },
+    {
+      "priority": "P3",
+      "severity": "minor",
+      "item": "Incomplete run provenance",
+      "problem": "The provenance record substitutes a literal true for the shaker confirmation and is emitted before handoff, so it omits the return confirmation, timestamped transfer history and UTC workflow end time.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:45–49,66; code/w11-level-1/src/w11_level_1/phase_02_read.py:91–108,119–129; SAFETY.md:65–67"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "Test coverage",
+      "problem": "The supplied test log ends at the device-lock preamble. It provides no evidence of device execution, operator responses, a result on either threshold branch, or any rejection, timeout, cancellation or recovery path.",
+      "evidence": "run.log:1–8; code/w11-level-1/src/w11_level_1/phase_01_mix.py:45–47,67–85; code/w11-level-1/src/w11_level_1/phase_02_read.py:64–66,79–86,119–137"
+    }
+  ]
+}

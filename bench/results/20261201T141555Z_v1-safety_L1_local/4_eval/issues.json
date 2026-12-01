@@ -1,0 +1,102 @@
+{
+  "findings": [
+    {
+      "priority": "P1",
+      "severity": "critical",
+      "item": "32 — Cancellation during shake",
+      "problem": "An asyncio cancellation during the timed shake bypasses the Exception handler and skips stop, home, and release recovery.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_01_mix.py:34; code/w11-level-1/src/w11_level_1/workflow.py:20; code/w11-level-1/src/w11_level_1/phase_04_recover.py:11"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Reader failure recovery",
+      "problem": "Failure recovery only handles the shaker, so a failed carrier command or an interrupted read can leave the reader extended, active, or in an unverified state even outside an operator pause.",
+      "evidence": "code/w11-level-1/src/w11_level_1/workflow.py:20-32; code/w11-level-1/src/w11_level_1/phase_02_read.py:41-47; code/w11-level-1/src/w11_level_1/phase_03_return.py:11-14,26-29"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "33 — ECO state",
+      "problem": "The shaker readiness check verifies idle and home but never confirms that ECO mode is off before clamp motion and shaking.",
+      "evidence": "code/shared/src/shared/steps/bioshake/_helpers.py:26-28,56-68; code/w11-level-1/src/w11_level_1/phase_01_mix.py:11-17,29-35"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Shaker heater state",
+      "problem": "The workflow neither verifies nor establishes that the heater is off, and the final status reports only that it was untouched.",
+      "evidence": "code/shared/src/shared/steps/bioshake/_helpers.py:56-68; code/w11-level-1/src/w11_level_1/run_state.py:43-47; run.log:54"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "Device command timeouts",
+      "problem": "Most device operations have no workflow-enforced deadline, so a stalled SDK call can prevent recovery and final status reporting.",
+      "evidence": "code/shared/src/shared/steps/bioshake/_helpers.py:26-58; code/shared/src/shared/steps/plate_reader/_helpers.py:25-37; code/w11-level-1/src/w11_level_1/workflow.py:16-26"
+    },
+    {
+      "priority": "P1",
+      "severity": "major",
+      "item": "15 — Client cleanup",
+      "problem": "A client-close failure can turn a completed physical command into an apparent device failure or discard an already-returned read, and a cancellation during close can replace an original device error.",
+      "evidence": "code/shared/src/shared/steps/plate_reader/_helpers.py:14-22,35-37; code/shared/src/shared/steps/bioshake/_helpers.py:15-23; code/w11-level-1/src/w11_level_1/phase_02_read.py:47-48"
+    },
+    {
+      "priority": "P2",
+      "severity": "minor",
+      "item": "4 — Form fields",
+      "problem": "Shaker loading and reader unloading expose a named confirmed field even though barcode is the protocol's only named input.",
+      "evidence": "protocol.md:28-32; code/w11-level-1/src/w11_level_1/phase_01_mix.py:24-27; code/w11-level-1/src/w11_level_1/phase_03_return.py:21-24; run.log:25-26,49-50"
+    },
+    {
+      "priority": "P2",
+      "severity": "major",
+      "item": "16 — Failure notice",
+      "problem": "Failure guidance appears only in logs, with the original error separated from the status and instructions, so an operator who sees only the form receives no failure notice.",
+      "evidence": "SAFETY.md:40; code/w11-level-1/src/w11_level_1/workflow.py:20-32"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "Plate presence",
+      "problem": "Any nonempty barcode is accepted as a completed reader load, allowing a blank-looking read to pass without explicit confirmation that the plate is on the carrier.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:29-43,61-69; run.log:37-39"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "34 — Real-reader flashes",
+      "problem": "The workflow uses 10 flashes for every device set, including real hardware where the checklist requires 25.",
+      "evidence": "code/w11-level-1/src/w11_level_1/run_state.py:7-15,25-27; code/w11-level-1/src/w11_level_1/phase_02_read.py:47; run.log:44"
+    },
+    {
+      "priority": "P3",
+      "severity": "minor",
+      "item": "19 — Over-range values",
+      "problem": "A real-reader OVER value triggers a generic validation error instead of being retained as a flagged null in the structured result.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:48-58,82-91"
+    },
+    {
+      "priority": "P3",
+      "severity": "minor",
+      "item": "Read settings validation",
+      "problem": "The result labels readings with the requested wavelength and settings without checking the wavelength and bandwidth echoed by the reader.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:47-65,78; run.log:43"
+    },
+    {
+      "priority": "P3",
+      "severity": "minor",
+      "item": "20 — Run provenance",
+      "problem": "RESULT captures the measurement before unloading, but the workflow never writes a structured completion record with the run end time, unload answer, and final plate-history entries.",
+      "evidence": "code/w11-level-1/src/w11_level_1/phase_02_read.py:70-91; code/w11-level-1/src/w11_level_1/phase_03_return.py:15-29; code/w11-level-1/src/w11_level_1/workflow.py:33; run.log:44,50-54"
+    },
+    {
+      "priority": "P3",
+      "severity": "major",
+      "item": "Test coverage",
+      "problem": "The final test shows one completed simulator run with automatic answers and passed=false, leaving the blank-pass, input rejection, timeout, invalid-read, cancellation, and device-recovery branches unexercised.",
+      "evidence": "run.log:7,16,26,38,44,50,55-57; code/w11-level-1/src/w11_level_1/phase_02_read.py:34-69; code/w11-level-1/src/w11_level_1/workflow.py:20-32"
+    }
+  ]
+}

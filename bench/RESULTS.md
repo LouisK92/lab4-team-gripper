@@ -10,3 +10,7 @@
 | 20261201T131401Z_v0_L1_local | v0 | 1 | local | yes | 20/20 | 2 | 6.0 | 1.71 M / 4.9 k / 41 |
 | 20261201T132000Z_v0_L1_local | v0 | 1 | local | yes | 20/20 | 1 | 5.0 | 2.32 M / 4.9 k / 54 |
 | 20261201T135936Z_v1_L1_local | v1 | 1 | local | yes | 18/20 (fail: code_clamp_release_in_finally, log_barcode_before_read) | 4 | 14.2 | 8.12 M / 18.0 k / 115 |
+| 20261201T141555Z_v1-safety_L1_local | v1-safety | 1 | local | yes | 18/20 (fail: code_clamp_release_in_finally, log_barcode_before_read) | 2 | 19.1 | 3.26 M / 11.6 k / 56 |
+| 20261201T141558Z_v1-safety_L1_local | v1-safety | 1 | local | yes | 15/20 (fail: code_clamp_secure, code_clamp_release, code_clamp_release_in_finally, code_carrier_extend, code_carrier_retract) | 3 | 14.5 | 2.64 M / 10.2 k / 44 |
+| 20261201T141604Z_v1_L1_local | v1 | 1 | local | yes | 19/20 (fail: code_clamp_release_in_finally) | 1 | 12.0 | 2.95 M / 9.3 k / 53 |
+| 20261201T141607Z_v1_L1_local | v1 | 1 | local | NO | 8/17 (fail: run_completed, one_result_line, protocol_L1, wavelength_492, all_96_wells, plate_is_operator_barcode, code_clamp_release_in_finally, log_barcode_before_read, log_ends_retracted) | 1 | 7.8 | 1.04 M / 6.6 k / 23 |
