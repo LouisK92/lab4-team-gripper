@@ -1,0 +1,326 @@
+diff --git a/SUBMISSION.md b/SUBMISSION.md
+new file mode 100644
+index 0000000..615cbcf
+--- /dev/null
++++ b/SUBMISSION.md
+@@ -0,0 +1,7 @@
++# Lab 4 workflow submission
++
++| Level | Workflow slug | Verification |
++| --- | --- | --- |
++| 1 | `w11-level-1` | Local logs in `runs/local/` |
++
++The workflow uses the device set configured for the local runner.
+diff --git a/shared/src/shared/steps/bioshake/__init__.py b/shared/src/shared/steps/bioshake/__init__.py
+new file mode 100644
+index 0000000..e6efe0b
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/__init__.py
+@@ -0,0 +1,3 @@
++from ._steps import mix_plate
++
++__all__ = ["mix_plate"]
+diff --git a/shared/src/shared/steps/bioshake/_helpers.py b/shared/src/shared/steps/bioshake/_helpers.py
+new file mode 100644
+index 0000000..2f02775
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/_helpers.py
+@@ -0,0 +1,19 @@
++from unitelabs.sdk import Client
++
++from shared.devices import check_device
++
++
++async def get_service(device: str):
++    service_id = check_device(device)
++    client = Client()
++    return await client.get_service(service_id), client
++
++
++async def shake_plate(device: str, speed: int, duration: int) -> None:
++    shaker, _ = await get_service(device)
++    await shaker.configuration_service.leave_eco_mode()
++    await shaker.clamp_controller.secure()
++    try:
++        await shaker.shaker_controller.start_for_time(speed=speed, acceleration=5, duration=duration)
++    finally:
++        await shaker.clamp_controller.release()
+diff --git a/shared/src/shared/steps/bioshake/_steps.py b/shared/src/shared/steps/bioshake/_steps.py
+new file mode 100644
+index 0000000..3dcf3c6
+--- /dev/null
++++ b/shared/src/shared/steps/bioshake/_steps.py
+@@ -0,0 +1,10 @@
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from . import _helpers
++
++
++@step(name="Mix plate on BioShake", cache_policy=NONE)
++async def mix_plate(device: str, speed: int, duration: int) -> None:
++    get_logger().info("Mixing plate for %s s at %s rpm", duration, speed)
++    await _helpers.shake_plate(device, speed, duration)
+diff --git a/shared/src/shared/steps/tecan/__init__.py b/shared/src/shared/steps/tecan/__init__.py
+new file mode 100644
+index 0000000..5d70999
+--- /dev/null
++++ b/shared/src/shared/steps/tecan/__init__.py
+@@ -0,0 +1,3 @@
++from ._steps import extend_carrier, read_absorbance, retract_carrier
++
++__all__ = ["extend_carrier", "read_absorbance", "retract_carrier"]
+diff --git a/shared/src/shared/steps/tecan/_helpers.py b/shared/src/shared/steps/tecan/_helpers.py
+new file mode 100644
+index 0000000..24f095c
+--- /dev/null
++++ b/shared/src/shared/steps/tecan/_helpers.py
+@@ -0,0 +1,36 @@
++from unitelabs.sdk import Client
++
++from shared.devices import check_device
++
++
++async def get_service(device: str):
++    service_id = check_device(device)
++    client = Client()
++    return await client.get_service(service_id), client
++
++
++async def extend_carrier(device: str) -> None:
++    reader, _ = await get_service(device)
++    await reader.carrier_controller.extend()
++
++
++async def retract_carrier(device: str) -> None:
++    reader, _ = await get_service(device)
++    await reader.carrier_controller.retract()
++
++
++async def read_absorbance(device: str, wavelength: int, wells: list[str]) -> dict[str, float]:
++    reader, _ = await get_service(device)
++    result = await reader.measurement_controller.read_absorbance(
++        wavelength=wavelength,
++        reference_wavelength=0,
++        bandwidth=10,
++        flashes=10,
++        settle_time=0,
++        plate_layout="96",
++        wells=wells,
++    )
++    readings = dict(zip(result["WellIds"], result["Absorbances"], strict=True))
++    if set(readings) != set(wells) or len(result["WellIds"]) != len(wells):
++        raise ValueError("The reader did not return exactly one reading per requested well.")
++    return {well: readings[well] for well in wells}
+diff --git a/shared/src/shared/steps/tecan/_steps.py b/shared/src/shared/steps/tecan/_steps.py
+new file mode 100644
+index 0000000..24402f5
+--- /dev/null
++++ b/shared/src/shared/steps/tecan/_steps.py
+@@ -0,0 +1,22 @@
++from prefect.cache_policies import NONE
++from unitelabs.sdk import get_logger, step
++
++from . import _helpers
++
++
++@step(name="Extend reader carrier", cache_policy=NONE)
++async def extend_carrier(device: str) -> None:
++    get_logger().info("Extending reader carrier")
++    await _helpers.extend_carrier(device)
++
++
++@step(name="Retract reader carrier", cache_policy=NONE)
++async def retract_carrier(device: str) -> None:
++    get_logger().info("Retracting reader carrier")
++    await _helpers.retract_carrier(device)
++
++
++@step(name="Read plate absorbance", cache_policy=NONE)
++async def read_absorbance(device: str, wavelength: int, wells: list[str]) -> dict[str, float]:
++    get_logger().info("Reading %s wells at %s nm", len(wells), wavelength)
++    return await _helpers.read_absorbance(device, wavelength, wells)
+diff --git a/w11-level-1/pyproject.toml b/w11-level-1/pyproject.toml
+new file mode 100644
+index 0000000..7cecbf3
+--- /dev/null
++++ b/w11-level-1/pyproject.toml
+@@ -0,0 +1,41 @@
++[project]
++name = "w11-level-1"
++version = "1.0.1"
++description = "Level 1 plate wash check."
++requires-python = ">=3.12"
++dependencies = [
++    "shared",
++    "unitelabs-sdk[automate]~=0.23.0",
++]
++
++[project.optional-dependencies]
++test = ["pytest", "pytest-asyncio", "pytest-cov"]
++dev = ["ruff", "pre-commit", "commitizen"]
++
++[project.scripts]
++workflow = "w11_level_1.__main__:main"
++
++# Workflow-product metadata: display name, entrypoint.
++# `entrypoint` is `<file>:<func>` relative to the workflow's source dir.
++# scripts/deploy.py prefixes the bundle path (<wf-dir>/src/<pkg>/) at deploy time.
++[tool.unitelabs.workflow]
++display_name = "Level 1"
++entrypoint = "workflow.py:wash_check_flow"
++tags = []
++
++[tool.uv]
++default-groups = "all"
++prerelease = "if-necessary-or-explicit"
++
++[[tool.uv.index]]
++name = "unitelabs"
++url = "https://gitlab.com/api/v4/groups/1009252/-/packages/pypi/simple"
++authenticate = "auto"
++
++[tool.uv.sources]
++shared = { path = "../shared", editable = true }
++unitelabs-sdk = { index = "unitelabs" }
++
++[build-system]
++requires = ["uv_build>=0.4,<0.10"]
++build-backend = "uv_build"
+diff --git a/w11-level-1/src/w11_level_1/__init__.py b/w11-level-1/src/w11_level_1/__init__.py
+new file mode 100644
+index 0000000..301530f
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/__init__.py
+@@ -0,0 +1 @@
++"""Level 1 plate wash check."""
+diff --git a/w11-level-1/src/w11_level_1/__main__.py b/w11-level-1/src/w11_level_1/__main__.py
+new file mode 100644
+index 0000000..f266df3
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/__main__.py
+@@ -0,0 +1,12 @@
++import asyncio
++
++from .workflow import wash_check_flow
++
++
++def main() -> None:
++    """Run the Level 1 wash check."""
++    asyncio.run(wash_check_flow())
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/w11-level-1/src/w11_level_1/phase_01_mix.py b/w11-level-1/src/w11_level_1/phase_01_mix.py
+new file mode 100644
+index 0000000..266eb1d
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/phase_01_mix.py
+@@ -0,0 +1,10 @@
++from unitelabs.sdk import phase
++
++from shared.steps.bioshake import mix_plate
++from shared.utils.operator_input import operator_confirm
++
++
++@phase(name="01: Mix plate")
++async def phase_mix(shaker: str) -> None:
++    await operator_confirm(f"Place the coated and washed 96-well plate on {shaker}, then confirm.")
++    await mix_plate(shaker, speed=500, duration=60)
+diff --git a/w11-level-1/src/w11_level_1/phase_02_read.py b/w11-level-1/src/w11_level_1/phase_02_read.py
+new file mode 100644
+index 0000000..b697085
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/phase_02_read.py
+@@ -0,0 +1,35 @@
++from prefect.input import RunInput
++from unitelabs.sdk import phase
++
++from shared.steps.tecan import extend_carrier, read_absorbance, retract_carrier
++from shared.utils.operator_input import ask_operator, operator_confirm
++
++WAVELENGTH_NM = 492
++WELLS = [f"{row}{column}" for row in "ABCDEFGH" for column in range(1, 13)]
++
++
++class PlateLoaded(RunInput):
++    barcode: str
++
++
++@phase(name="02: Read and return plate")
++async def phase_read(shaker: str, reader: str) -> tuple[str, dict[str, float]]:
++    await extend_carrier(reader)
++    try:
++        loaded = await ask_operator(
++            f"Move the washed plate from {shaker} to the extended carrier on {reader}. "
++            "Align A1 with the carrier's A1 position and enter the plate barcode.",
++            PlateLoaded,
++        )
++    finally:
++        await retract_carrier(reader)
++
++    try:
++        readings = await read_absorbance(reader, WAVELENGTH_NM, WELLS)
++    finally:
++        await extend_carrier(reader)
++        try:
++            await operator_confirm(f"Remove the washed plate from the extended carrier on {reader} and keep it.")
++        finally:
++            await retract_carrier(reader)
++    return loaded.barcode, readings
+diff --git a/w11-level-1/src/w11_level_1/workflow.py b/w11-level-1/src/w11_level_1/workflow.py
+new file mode 100644
+index 0000000..69669d5
+--- /dev/null
++++ b/w11-level-1/src/w11_level_1/workflow.py
+@@ -0,0 +1,34 @@
++import json
++from statistics import mean
++
++from unitelabs.sdk import get_logger, workflow
++
++from shared.devices import current_device_set
++
++from .phase_01_mix import phase_mix
++from .phase_02_read import WAVELENGTH_NM, phase_read
++
++THRESHOLD = 0.005
++
++
++@workflow(name="Level 1")
++async def wash_check_flow() -> None:
++    logger = get_logger()
++    logger.info("Starting Level 1 wash check")
++    number = current_device_set().split("-")[1]
++    shaker = f"BioShake 3000-T elm - Sim {number}"
++    reader = f"Infinite 200 Pro - Sim {number}"
++
++    await phase_mix(shaker)
++    barcode, readings = await phase_read(shaker, reader)
++    above_threshold = [well for well, value in readings.items() if value > THRESHOLD]
++    result = {
++        "protocol": "L1",
++        "plate": barcode,
++        "wavelength_nm": WAVELENGTH_NM,
++        "readings": readings,
++        "mean": mean(readings.values()),
++        "above_threshold": above_threshold,
++        "passed": not above_threshold,
++    }
++    logger.info("RESULT %s", json.dumps(result, allow_nan=False))
+diff --git a/workflow-template.code-workspace b/workflow-template.code-workspace
+index d9248a0..97a941f 100644
+--- a/workflow-template.code-workspace
++++ b/workflow-template.code-workspace
+@@ -4,6 +4,10 @@
+       "name": "Workflow: w01-hello-world",
+       "path": "w01-hello-world"
+     },
++    {
++      "name": "Workflow: w11-level-1",
++      "path": "w11-level-1"
++    },
+     {
+       "name": "Shared",
+       "path": "shared"

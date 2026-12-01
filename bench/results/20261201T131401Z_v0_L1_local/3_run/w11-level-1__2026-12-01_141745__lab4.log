@@ -1,0 +1,41 @@
+# workflow: w11-level-1
+# args: 
+# who: lab4
+# profile: real (time_scale 1.0)
+# started: 2026-12-01T13:17:45Z
+# git: 15b4346 (dirty)
+# operator: auto 
+warning: The `if-necessary-or-explicit` pre-release mode is deprecated and will be removed in a future release. Use `if-necessary` instead.
+14:17:48.712 | INFO    | prefect - Starting temporary server on http://127.0.0.1:8679
+See https://docs.prefect.io/v3/concepts/server#how-to-guides for more information on running a dedicated Prefect server.
+14:17:55.064 | WARNING | prefect.server - Unable to write to memo_store.toml at /Users/louis.kummerle/.prefect/memo_store.toml after block auto-registration: PermissionError(1, 'Operation not permitted').
+ Subsequent server start ups will perform block auto-registration, which may result in slower server startup.
+14:17:55.559 | INFO    | Flow run 'amethyst-boa' - Beginning flow run 'amethyst-boa' for flow 'Workflow: Level 1'
+14:17:55.570 | INFO    | Flow run 'amethyst-boa' - Starting Level 1 wash check
+14:17:55.657 | INFO    | Flow run 'prophetic-malamute' - Beginning subflow run 'prophetic-malamute' for flow 'Phase: 01: Mix plate'
+14:17:55.658 | INFO    | Flow run 'prophetic-malamute' - OPERATOR ACTION REQUIRED: Place the coated and washed 96-well plate on BioShake 3000-T elm - Sim 5, then confirm.
+14:17:55.658 | INFO    | Flow run 'prophetic-malamute' - LOCAL OPERATOR (auto) confirmed
+14:17:55.695 | INFO    | Task run 'Step: Mix plate on BioShake-3e8' - Mixing plate for 60 s at 500 rpm
+14:17:56.080 | INFO    | Flow run 'amethyst-boa' - UniteLabs packages: {"unitelabs-sdk": "0.23.0"}
+14:19:15.270 | INFO    | Task run 'Step: Mix plate on BioShake-3e8' - Finished in state Completed()
+14:19:15.301 | INFO    | Flow run 'prophetic-malamute' - Finished in state Completed()
+14:19:15.335 | INFO    | Flow run 'origami-salmon' - Beginning subflow run 'origami-salmon' for flow 'Phase: 02: Read and return plate'
+14:19:15.337 | INFO    | Task run 'Step: Extend reader carrier-157' - Extending reader carrier
+14:19:22.042 | INFO    | Task run 'Step: Extend reader carrier-157' - Finished in state Completed()
+14:19:22.043 | INFO    | Flow run 'origami-salmon' - OPERATOR ACTION REQUIRED: Move the washed plate from BioShake 3000-T elm - Sim 5 to the extended carrier on Infinite 200 Pro - Sim 5. Align A1 with the carrier's A1 position and enter the plate barcode.
+14:19:22.045 | INFO    | Flow run 'origami-salmon' - LOCAL OPERATOR (auto) answered: {'barcode': 'LOCAL-BARCODE-001'}
+14:19:22.047 | INFO    | Task run 'Step: Retract reader carrier-03b' - Retracting reader carrier
+14:19:27.046 | INFO    | Task run 'Step: Retract reader carrier-03b' - Finished in state Completed()
+14:19:27.051 | INFO    | Task run 'Step: Read plate absorbance-434' - Reading 96 wells at 492 nm
+14:19:37.060 | INFO    | Task run 'Step: Read plate absorbance-434' - Finished in state Completed()
+14:19:37.063 | INFO    | Task run 'Step: Extend reader carrier-ce3' - Extending reader carrier
+14:19:44.416 | INFO    | Task run 'Step: Extend reader carrier-ce3' - Finished in state Completed()
+14:19:44.417 | INFO    | Flow run 'origami-salmon' - OPERATOR ACTION REQUIRED: Remove the washed plate from the extended carrier on Infinite 200 Pro - Sim 5 and keep it.
+14:19:44.418 | INFO    | Flow run 'origami-salmon' - LOCAL OPERATOR (auto) confirmed
+14:19:44.422 | INFO    | Task run 'Step: Retract reader carrier-4a2' - Retracting reader carrier
+14:19:48.925 | INFO    | Task run 'Step: Retract reader carrier-4a2' - Finished in state Completed()
+14:19:48.946 | INFO    | Flow run 'origami-salmon' - Finished in state Completed()
+14:19:48.947 | INFO    | Flow run 'amethyst-boa' - RESULT {"protocol": "L1", "plate": "LOCAL-BARCODE-001", "wavelength_nm": 492, "readings": {"A1": 0.0, "A2": 0.0007367168550425374, "A3": 0.0014746855660056778, "A4": 0.002213910394529728, "A5": 0.0029543956240535405, "A6": 0.0036961455599637317, "A7": 0.004439164529744682, "A8": 0.005183456883130119, "A9": 0.0059290269922557095, "A10": 0.006675879251813448, "A11": 0.007424018079206888, "A12": 0.00817344791470801, "B1": 0.0, "B2": 0.0007367168550425374, "B3": 0.0014746855660056778, "B4": 0.002213910394529728, "B5": 0.0029543956240535405, "B6": 0.0036961455599637317, "B7": 0.004439164529744682, "B8": 0.005183456883130119, "B9": 0.0059290269922557095, "B10": 0.006675879251813448, "B11": 0.007424018079206888, "B12": 0.00817344791470801, "C1": 0.0, "C2": 0.0007367168550425374, "C3": 0.0014746855660056778, "C4": 0.002213910394529728, "C5": 0.0029543956240535405, "C6": 0.0036961455599637317, "C7": 0.004439164529744682, "C8": 0.005183456883130119, "C9": 0.0059290269922557095, "C10": 0.006675879251813448, "C11": 0.007424018079206888, "C12": 0.00817344791470801, "D1": 0.0, "D2": 0.0007367168550425374, "D3": 0.0014746855660056778, "D4": 0.002213910394529728, "D5": 0.0029543956240535405, "D6": 0.0036961455599637317, "D7": 0.004439164529744682, "D8": 0.005183456883130119, "D9": 0.0059290269922557095, "D10": 0.006675879251813448, "D11": 0.007424018079206888, "D12": 0.00817344791470801, "E1": 0.0, "E2": 0.0007367168550425374, "E3": 0.0014746855660056778, "E4": 0.002213910394529728, "E5": 0.0029543956240535405, "E6": 0.0036961455599637317, "E7": 0.004439164529744682, "E8": 0.005183456883130119, "E9": 0.0059290269922557095, "E10": 0.006675879251813448, "E11": 0.007424018079206888, "E12": 0.00817344791470801, "F1": 0.0, "F2": 0.0007367168550425374, "F3": 0.0014746855660056778, "F4": 0.002213910394529728, "F5": 0.0029543956240535405, "F6": 0.0036961455599637317, "F7": 0.004439164529744682, "F8": 0.005183456883130119, "F9": 0.0059290269922557095, "F10": 0.006675879251813448, "F11": 0.007424018079206888, "F12": 0.00817344791470801, "G1": 0.0, "G2": 0.0007367168550425374, "G3": 0.0014746855660056778, "G4": 0.002213910394529728, "G5": 0.0029543956240535405, "G6": 0.0036961455599637317, "G7": 0.004439164529744682, "G8": 0.005183456883130119, "G9": 0.0059290269922557095, "G10": 0.006675879251813448, "G11": 0.007424018079206888, "G12": 0.00817344791470801, "H1": 0.0, "H2": 0.0007367168550425374, "H3": 0.0014746855660056778, "H4": 0.002213910394529728, "H5": 0.0029543956240535405, "H6": 0.0036961455599637317, "H7": 0.004439164529744682, "H8": 0.005183456883130119, "H9": 0.0059290269922557095, "H10": 0.006675879251813448, "H11": 0.007424018079206888, "H12": 0.00817344791470801}, "mean": 0.0040750706375378394, "above_threshold": ["A8", "A9", "A10", "A11", "A12", "B8", "B9", "B10", "B11", "B12", "C8", "C9", "C10", "C11", "C12", "D8", "D9", "D10", "D11", "D12", "E8", "E9", "E10", "E11", "E12", "F8", "F9", "F10", "F11", "F12", "G8", "G9", "G10", "G11", "G12", "H8", "H9", "H10", "H11", "H12"], "passed": false}
+14:19:48.955 | INFO    | Flow run 'amethyst-boa' - Finished in state Completed()
+14:19:48.960 | INFO    | prefect - Stopping temporary server on http://127.0.0.1:8679
+# exit code: 0

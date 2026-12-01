@@ -179,4 +179,4 @@ EOF
 echo "done: $out (codex exit $code)"
 }
 
-main "$@"
+main "$@"; exit $?

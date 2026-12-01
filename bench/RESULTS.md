@@ -7,3 +7,5 @@
 | 20261201T130039Z_v0_L1_oca | v0 | 1 | oca | yes | INVALID (harness bug: TEST_PROFILE was 'ea' and stage 'oca' (profile ...) | 2 | 4.0 | 1.27 M / 4.1 k / 34 |
 | 20261201T130443Z_v0_L1_oca | v0 | 1 | local | yes | INVALID (harness bug: TEST_PROFILE was 'ea' and stage 'oca'; script e...) | 2 | 4.4 | 1.46 M / 4.8 k / 34 |
 | 20261201T131009Z_v0_L1_local | v0 | 1 | local | yes | 20/20 | 1 | 3.9 | 1.00 M / 4.0 k / 26 |
+| 20261201T131401Z_v0_L1_local | v0 | 1 | local | yes | 20/20 | 2 | 6.0 | 1.71 M / 4.9 k / 41 |
+| 20261201T132000Z_v0_L1_local | v0 | 1 | local | yes | 20/20 | 1 | 5.0 | 2.32 M / 4.9 k / 54 |

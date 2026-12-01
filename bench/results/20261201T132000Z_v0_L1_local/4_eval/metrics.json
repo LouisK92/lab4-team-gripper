@@ -1,0 +1,10 @@
+{
+  "completed": true,
+  "local_runs": 1,
+  "minutes": 4.98,
+  "input_tokens": 2322134,
+  "output_tokens": 4949,
+  "requests": 54,
+  "checks": "20/20",
+  "invalid": null
+}
