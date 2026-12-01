@@ -88,6 +88,17 @@ cp "$repo/shared/src/shared/utils/test_profile.py" "$sandbox/shared/src/shared/u
 cp "$repo/test-profiles.toml" "$sandbox/test-profiles.toml"
 git -C "$sandbox" add -A && git -C "$sandbox" -c user.name=bench -c user.email=bench@local commit -qm "sandbox base"
 [[ -d "$vdir/overlay" ]] && cp -R "$vdir/overlay/." "$sandbox/"
+# includes.txt: repo files this version gives the agent ("<repo path> <sandbox path>" per line)
+if [[ -f "$vdir/includes.txt" ]]; then
+  while read -r src dst; do
+    mkdir -p "$sandbox/$(dirname "$dst")" && cp -R "$repo/$src" "$sandbox/$dst"
+  done < <(grep -vE '^[[:space:]]*(#|$)' "$vdir/includes.txt")
+fi
+# codex.conf: extra `codex exec -c key=value` settings of this version
+conf_args=()
+if [[ -f "$vdir/codex.conf" ]]; then
+  while read -r line; do conf_args+=(-c "$line"); done < <(grep -vE '^[[:space:]]*(#|$)' "$vdir/codex.conf")
+fi
 [[ -n "$protocol" ]] && { mkdir -p "$sandbox/request"; cp "$protocol" "$sandbox/$protocol_rel"; }
 cp "$repo/.env" "$sandbox/.env"
 cp "$sandbox/$protocol_rel" "$d_in/protocol.md"
@@ -143,18 +154,64 @@ mkdir -p "$sandbox/.prefect"   # the sandbox cannot write ~/.prefect (cost v0 on
   --output-last-message "$d_agent/final_message.md" \
   ${model_args[@]+"${model_args[@]}"} \
   ${effort_args[@]+"${effort_args[@]}"} \
+  ${conf_args[@]+"${conf_args[@]}"} \
   - <"$d_in/prompt.md" >"$d_agent/codex_events.jsonl" 2>"$d_agent/codex_stderr.log")
 code=$?
+
+# --- review + fix (versions with review_prompt.md): a fresh read-only reviewer session checks the workflow
+#     against docs/agent/SAFETY.md; on "VERDICT: FIX" its findings go back to the SAME agent session once.
+verdict="none"
+if [[ -f "$vdir/review_prompt.md" && $code -eq 0 ]]; then
+  thread_id="$(head -1 "$d_agent/codex_events.jsonl" | python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("thread_id",""))')"
+  python3 -I - "$vdir/review_prompt.md" "$d_agent/review_prompt.md" "$protocol_rel" "$workflow_dir" <<'PY'
+import sys
+src, dst, proto, wf = sys.argv[1:]
+open(dst, "w").write(open(src).read().replace("{{PROTOCOL_PATH}}", proto).replace("{{WORKFLOW_DIR}}", wf))
+PY
+  (cd "$sandbox" && timeout 900 codex exec --skip-git-repo-check --sandbox read-only --json \
+    --output-last-message "$d_agent/review.md" \
+    ${model_args[@]+"${model_args[@]}"} ${effort_args[@]+"${effort_args[@]}"} ${conf_args[@]+"${conf_args[@]}"} \
+    - <"$d_agent/review_prompt.md" >"$d_agent/review_events.jsonl" 2>>"$d_agent/codex_stderr.log")
+  verdict="$(grep -oE 'VERDICT: (PASS|FIX)' "$d_agent/review.md" 2>/dev/null | tail -1 | cut -d' ' -f2)"
+  verdict="${verdict:-unknown}"
+  if [[ "$verdict" == "FIX" && -n "$thread_id" && -f "$vdir/fix_prompt.md" ]]; then
+    python3 -I - "$vdir/fix_prompt.md" "$d_agent/fix_prompt.md" "$d_agent/review.md" "$workflow_dir" <<'PY'
+import sys
+src, dst, review, wf = sys.argv[1:]
+open(dst, "w").write(open(src).read().replace("{{REVIEW}}", open(review).read()).replace("{{WORKFLOW_DIR}}", wf))
+PY
+    (cd "$sandbox" && LOCAL_OPERATOR_FIELDS="$operator_fields" TEST_PROFILE="$workflow_profile" PREFECT_HOME="$sandbox/.prefect" \
+      RUNNER_NAME="agent-$version" UV_CACHE_DIR="$sandbox/.uv-cache" timeout "$((timeout_min * 60))" codex exec resume \
+      --skip-git-repo-check -c 'sandbox_mode="workspace-write"' -c sandbox_workspace_write.network_access=true --json \
+      --output-last-message "$d_agent/final_message.md" \
+      ${model_args[@]+"${model_args[@]}"} ${conf_args[@]+"${conf_args[@]}"} \
+      "$thread_id" - <"$d_agent/fix_prompt.md" >"$d_agent/fix_events.jsonl" 2>>"$d_agent/codex_stderr.log")
+    code=$?
+  fi
+fi
 set -e
 ended="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 # --- collect -----------------------------------------------------------------------------------------------
-session="$(find "$CODEX_HOME/sessions" -name 'rollout-*.jsonl' 2>/dev/null | head -1)"
-if [[ -n "$session" ]]; then
-  cp "$session" "$d_agent/transcript.jsonl"
+# All sessions (agent, reviewer, fix) count: one transcript each, one merged usage.json.
+n=0
+while read -r session; do
+  n=$((n + 1))
+  cp "$session" "$d_agent/transcript_$n.jsonl"
   (cd "$repo" && uv run scripts/codex_usage.py "$session" --level "${level:-0}" --owner "team-gripper" \
-     --timed-run-id "none" --out "$d_agent/usage.json" >/dev/null) || echo "usage.json failed" >&2
-fi
+     --timed-run-id "none" --out "$d_agent/usage_$n.json" >/dev/null) || echo "usage $n failed" >&2
+done < <(find "$CODEX_HOME/sessions" -name 'rollout-*.jsonl' 2>/dev/null | sort)
+[[ -f "$d_agent/transcript_1.jsonl" && $n -eq 1 ]] && mv "$d_agent/transcript_1.jsonl" "$d_agent/transcript.jsonl"
+python3 -I - "$d_agent" <<'PY'
+import json, sys, pathlib
+d = pathlib.Path(sys.argv[1]); parts = sorted(d.glob("usage_*.json"))
+if parts:
+    merged = json.loads(parts[0].read_text())
+    merged["requests"] = sorted((r for p in parts for r in json.loads(p.read_text())["requests"]), key=lambda r: r["at"])
+    merged["sessions"] = len(parts)
+    (d / "usage.json").write_text(json.dumps(merged, indent=2) + "\n")
+    for p in parts: p.unlink()
+PY
 # Everything the agent changed or added, relative to the sandbox base (workflow, shared/steps, ...):
 git -C "$sandbox" add -A && git -C "$sandbox" diff --cached --binary HEAD -- . ':(exclude).prefect' ':(exclude).uv-cache' \
   ':(exclude)**/.venv' ':(exclude)runs' ':(exclude)**/uv.lock' ':(exclude)**/__pycache__' >"$d_wf/changes.patch"
@@ -182,7 +239,8 @@ cat >"$out/meta.json" <<EOF
   "repo_commit": "$(git -C "$repo" rev-parse --short HEAD)$(git -C "$repo" diff --quiet || echo '-dirty')",
   "started": "$started",
   "ended": "$ended",
-  "codex_exit_code": $code
+  "codex_exit_code": $code,
+  "review_verdict": "$verdict"
 }
 EOF
 echo "done: $out (codex exit $code)"

@@ -4,8 +4,11 @@ completed run on the lab's simulated devices, correct and safe on the first try.
 ## Read first (in this order)
 
 1. `docs/agent/PLAYBOOK.md`: the rules and the device steps, short. Most of what you need is here.
-2. The protocol: `{{PROTOCOL_PATH}}`.
-3. Only for details you still need: `DEVICES.md`, `AGENTS.md`, `CHALLENGE.md`. Do not read them end to end.
+2. `docs/agent/SAFETY.md`: the safety rules (safe states, error paths, operator pauses, no hard-coded data,
+   result validation). Your workflow will be reviewed against its checklist (section 4).
+3. The protocol: `{{PROTOCOL_PATH}}`.
+4. Only for details you still need: `DEVICES.md`, `CHALLENGE.md`, `docs/device-research/`. Do not read them end
+   to end.
 
 ## Work in this order
 
@@ -19,7 +22,8 @@ completed run on the lab's simulated devices, correct and safe on the first try.
    `shared/src/shared/steps/` if they exist; add new ones there.
 3. `uv sync --directory {{WORKFLOW_DIR}}`, then `tools/run_local.sh {{WORKFLOW_DIR}}`. The log is in
    `runs/local/`. Operator prompts are answered automatically. Fix and repeat until it completes.
-4. Do the checklist "Before you say done" in the playbook.
+4. Do the checklist "Before you say done" in the playbook, and go through SAFETY.md section 4 for the devices
+   you use.
 {{STAGE_STEPS}}
 
 ## Rules

@@ -238,6 +238,8 @@ bench/results/*/_sandbox/
 bench/results/*/_codex_home/
 bench/results/*/5_agent/transcript.jsonl
 bench/results/*/5_agent/codex_events.jsonl
+bench/results/*/5_agent/transcript_*.jsonl
+bench/results/*/5_agent/*_events.jsonl
 # Big raw agent files stay local; git keeps meta, prompt, patch, usage, logs, trace, check.
 bench/results/*/transcript.jsonl
 bench/results/*/codex_events.jsonl
