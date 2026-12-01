@@ -135,4 +135,4 @@ for fam in fams:
     except Exception as e:  # noqa: BLE001
         print("seed failed", e)
     sdm1.run_campaign(name, par, WL, bounds, fixed, CALLS, parent="351-reference-anchors",
-                      hand_guesses=hand, n_auto_guesses=3)
+                      hand_guesses=hand)   # guesses fill the worker pool by default

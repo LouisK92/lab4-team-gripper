@@ -69,28 +69,34 @@ def _job(design: Design, timeout_s: float):
     return run_design(design, timeout_s)
 
 
+POOL_SIZE = min(14, max(1, (os.cpu_count() or 2) - 2))   # 16 cores; ~150 MB per worker since the mmap parser
+
+
 def run_batch(items, campaign_id: int, source: str, workers: int | None = None, timeout_s: float = 1800,
               dedupe: bool = True, verbose: bool = True) -> list[dict]:
-    """items: list of (parametrization, params, Design). Runs in parallel, records every run, returns rows."""
+    """items: list of (parametrization, params, Design[, source]). Runs in ONE parallel pool, records every run
+    (an item's own source overrides `source`), returns rows."""
     con = db.connect()
-    workers = workers or min(10, max(1, (os.cpu_count() or 2) - 2))   # RAM: ~7 GB box
+    workers = workers or POOL_SIZE
     out, todo = [], []
-    for par, params, d in items:
+    for it in items:
+        par, params, d = it[:3]
+        src = it[3] if len(it) > 3 else source
         hit = db.find_by_key(con, d.key()) if dedupe else None
         if hit is not None and hit["status"] != "failed":
             out.append({"run_id": hit["id"], "cached": True, "score": hit["score_rhor"], "status": hit["status"],
-                        "params": params, "parametrization": par})
+                        "params": params, "parametrization": par, "source": src})
         else:
-            todo.append((par, params, d))
+            todo.append((par, params, d, src))
     with ProcessPoolExecutor(max_workers=workers) as ex:
-        futs = {ex.submit(_job, d, timeout_s): (par, params, d) for par, params, d in todo}
+        futs = {ex.submit(_job, d, timeout_s): (par, params, d, src) for par, params, d, src in todo}
         for f in as_completed(futs):
-            par, params, d = futs[f]
+            par, params, d, src = futs[f]
             res = f.result()
-            rid = db.insert_run(con, campaign_id, source, par, params, d, res)
+            rid = db.insert_run(con, campaign_id, src, par, params, d, res)
             score = (res.get("diagnostics") or {}).get("score_rhor") if res["status"] == "ok" else None
             row = {"run_id": rid, "cached": False, "score": score, "status": res["status"], "params": params,
-                   "parametrization": par, "error": res.get("error"), "violations": res.get("violations"),
+                   "parametrization": par, "source": src, "error": res.get("error"), "violations": res.get("violations"),
                    "runtime_s": res.get("runtime_s")}
             out.append(row)
             if verbose:

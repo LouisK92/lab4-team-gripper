@@ -52,5 +52,5 @@ if "seed" in spec and "--no-seed" not in sys.argv:
 print("SDM-1 usage before:", sdm1.usage())
 sdm1.run_campaign(spec["name"], spec["parametrization"], spec["wavelength_nm"], bounds, spec["fixed"], calls,
                   parent=spec.get("parent"), description=spec.get("description", ""),
-                  hand_guesses=spec.get("guesses"), n_auto_guesses=spec.get("n_auto_guesses", 3))
+                  hand_guesses=spec.get("guesses"), n_auto_guesses=spec.get("n_auto_guesses"))
 print("SDM-1 usage after:", sdm1.usage())

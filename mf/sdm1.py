@@ -150,11 +150,14 @@ def propose(con, campaign_id: int, sp: list, history: list, batch: int) -> list[
 
 def run_campaign(name: str, parametrization: str, wavelength_nm: int, bounds: dict, fixed: dict,
                  n_calls: int, batch: int = 8, parent: str | None = None, description: str = "",
-                 hand_guesses: list | None = None, n_auto_guesses: int = 3) -> int:
+                 hand_guesses: list | None = None, n_auto_guesses: int | None = None) -> int:
     """Propose -> run -> record, n_calls times. Proposals are merged with `fixed` before building designs.
 
-    Every batch also carries `n_auto_guesses` physics-intuition guesses (mf.guesses, source 'guess', rationale in
-    params['_why']); `hand_guesses` ([{"params": {...}, "why": str}]) run once with the first batch."""
+    Every batch also carries physics-intuition guesses (mf.guesses, source 'guess', rationale in params['_why']);
+    by default as many as fill the worker pool (pool 14, batch 8 -> 6 guesses), so each call is ONE parallel
+    round. `hand_guesses` ([{"params": {...}, "why": str}]) run once with the first batch."""
+    if n_auto_guesses is None:
+        n_auto_guesses = max(0, runner.POOL_SIZE - batch)
     sp = space.sdm_space(bounds)
     con = db.connect()
     cid = db.campaign(con, name, wavelength_nm, parametrization, sp, fixed, parent, description)
@@ -166,20 +169,21 @@ def run_campaign(name: str, parametrization: str, wavelength_nm: int, bounds: di
             gs = [{**g["params"], "_why": "hand: " + g.get("why", "")} for g in hand_guesses] + gs
         print(f"[{name}] call {call + 1}/{n_calls}: history {len(hist)}, {len(props)} proposals + "
               f"{len(gs)} guesses", flush=True)
+        items = []   # proposals and guesses together: one pool, one round per call
         for source, plist in (("sdm1", props), ("guess", gs)):
-            items = []
             for p in plist:
                 q = {**fixed, **p}
                 try:
-                    items.append((parametrization, q, space.make_design(parametrization, q, wavelength_nm)))
+                    items.append((parametrization, q, space.make_design(parametrization, q, wavelength_nm), source))
                 except (pulse.PulseError, ValueError) as e:   # infeasible: recorded (null for SDM-1)
                     db.insert_invalid(con, cid, source, wavelength_nm, parametrization, q, str(e))
                     print(f"  invalid {source}: {e}")
-            rows = runner.run_batch(items, cid, source, verbose=False)
-            for r in rows:
-                if source == "guess":
-                    print(f"  guess {r['score'] if r['score'] is None else round(r['score'], 4)}: "
-                          f"{r['params'].get('_why', '')}", flush=True)
+        t0 = time.time()
+        rows = runner.run_batch(items, cid, "sdm1", verbose=False)
+        best_s = max([r["score"] or 0 for r in rows if r["source"] == "sdm1"], default=0)
+        best_g = max([r["score"] or 0 for r in rows if r["source"] == "guess"], default=0)
+        print(f"  {len(rows)} runs in {time.time() - t0:.0f}s | best sdm1 {best_s:.4f} | best guess {best_g:.4f}",
+              flush=True)
     best = con.execute("SELECT MAX(score_rhor) FROM runs WHERE campaign_id = ?", (cid,)).fetchone()[0]
     print(f"[{name}] done. best in campaign: {best}")
     return cid
